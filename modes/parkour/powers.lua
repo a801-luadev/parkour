@@ -74,10 +74,12 @@ local function addShamanObject(id, x, y, ...)
 	return obj
 end
 
-local function clearCooldownSlot(player, index)
-	if not cooldownSlots[player] then return end
-	tfm.exec.removeImage(cooldownSlots[player][index], true)
-	cooldownSlots[player][index] = nil
+local function clearCooldownSlot(player, index, id)
+	local slots = cooldownSlots[player]
+	-- The slot may have been reset (player left) and reused since
+	if not slots or slots[index] ~= id then return end
+	tfm.exec.removeImage(id, true)
+	slots[index] = nil
 end
 
 function checkCooldown(player, name, long, img, scale, show)
@@ -98,8 +100,9 @@ function checkCooldown(player, name, long, img, scale, show)
 		end
 
 		local slotIndex = #cooldownSlots[player] + 1
-		cooldownSlots[player][slotIndex] = tfm.exec.addImage(img, ":1", slotIndex * 30, 384, player, scale, scale, 0, 1, 0.5, 0.5)
-		addNewTimer(long, clearCooldownSlot, player, slotIndex)
+		local id = tfm.exec.addImage(img, ":1", slotIndex * 30, 384, player, scale, scale, 0, 1, 0.5, 0.5)
+		cooldownSlots[player][slotIndex] = id
+		addNewTimer(long, clearCooldownSlot, player, slotIndex, id)
 	end
 
 	return true
