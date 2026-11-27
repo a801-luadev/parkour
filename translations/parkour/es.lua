@@ -190,8 +190,6 @@ translations.es = {
 	halloween_potion_limit_reached = "<R>Has alcanzado el limite de pociones! No puedes añadir mas materiales a el caldero.",
 	halloween_materials_limited = "<ROSE>Tus materiales han sido ajustados para garantizarte <B>%s</B> pociones. Los materiales sobrantes permanecen en tu inventario.",
 
-	-- Lemonade
-
 	-- Miscellaneous
 	afk_popup = "\n<p align='center'><font size='30'><bv><b>ESTÁS EN MODO AFK</b></bv>\nMUÉVETE PARA REAPARECER</font>\n\n<font size='30'><u><t>Recordatorios:</t></u></font>\n\n<font size='15'><r>¡Los jugadores con una línea roja sobre ellos no quieren ayuda!\n¡Trollear/bloquear a otros jugadores en parkour NO está permitido!<d>\n¡Únete a nuestro <cep><a href='event:discord'>servidor de discord</a></cep>!\n¿Quieres contribuir con código? Vé a nuestro <cep><a href='event:github'>repositorio de github</a></cep>\n¿Tienes un buen mapa para enviar? Envíalo a nuestro <cep><a href='event:map_submission'>hilo de presentaciones de mapas</a></cep>\n¡Checkea nuestro <cep><a href='event:forum'>hilo oficial</a></cep> para más información!\n¡Ayúdanos <cep><a href='event:donate'>donando!</a></cep>",
 	options = "<p align='center'><font size='20'>Opciones de Parkour</font></p>\n\nUsar teclado <b>QWERTY</b> (desactivar si usas <b>AZERTY</b>)\n\nUsar la tecla <J><a href='event:keyboardmort:'><u><b>%s</b></u></a></J> como atajo para <b>/mort</b> (desactivar si usas <b>DEL</b>)\n\nMostrar tiempos de espera de tus poderes\n\nMostrar botones de interfaz\n\nMensaje de bienvenida\n\nMostrar mensajes al completar un mapa\n\nMostrar indicador para no recibir ayuda\n\nDesactivar teclas para todas las interfaces (ranking, ayuda, tienda, etc.)",
@@ -228,6 +226,9 @@ translations.es = {
 	help_badge_11 = "Este jugador tiene un record de 45 mapas en una hora.",
 	help_badge_12 = "Este jugador tiene un record de 50 mapas en una hora.",
 	help_badge_13 = "Este jugador tiene un record de 55 mapas en una hora.",
+	help_badge_14 = "Este jugador tiene un record de 60 mapas en una hora.",
+	help_badge_15 = "Este jugador tiene un record de 65 mapas en una hora.",
+	help_badge_16 = "Este jugador tiene un record de 70 mapas en una hora.",
 	help_badge_17 = "Este jugador verificó su cuenta de discord en el servidor oficial de parkour (escribe <b>!discord</b>).",
 	help_badge_18 = "Este jugador tuvo el tiempo más rápido en 1 mapa.",
 	help_badge_19 = "Este jugador tuvo el tiempo más rápido en 5 mapas.",
@@ -238,6 +239,10 @@ translations.es = {
 	help_badge_24 = "Este jugador tuvo el tiempo más rápido en 30 mapas.",
 	help_badge_25 = "Este jugador tuvo el tiempo más rápido en 35 mapas.",
 	help_badge_26 = "Este jugador tuvo el tiempo más rápido en 40 mapas.",
+	help_badge_27 = "Este jugador tuvo el tiempo más rápido en 45 mapas.",
+	help_badge_28 = "Este jugador tuvo el tiempo más rápido en 50 mapas.",
+	help_badge_29 = "Este jugador tuvo el tiempo más rápido en 55 mapas.",
+	help_badge_30 = "Este jugador tuvo el tiempo más rápido en 60 mapas.",
 	help_badge_31 = "Este jugador ha comprado esta insignia en el festival de la limonada.",
 	help_badge_32 = "Este jugador ha comprado esta insignia en el evento de Halloween.",
 	make_public = "hacer público",
@@ -253,7 +258,6 @@ translations.es = {
 	yes = "Sí",
 	no = "No",
 	idk = "No lo sé",
-	vote_map = "<font color='#ffffff' size='13'><b>¿Te gusta este mapa? <font size='14'><a href='event:mapPollYes'><PT>Sí</a> <a href='event:mapPollidk'><N>No lo sé</a> <a href='event:mapPollNo'><R>No</a>",
 	unknown = "Desconocido",
 	hidden_player = "Jugador anónimo",
 	powers = "Poderes",

@@ -31,8 +31,6 @@ translations.id = {
 	help_contribute = "<font size='14'>\n<p align='center'>Tim managemen parkour menyukai kode sumber terbuka karena itu  <t>membantu komunitas</t>. anda bisa <o>melihat</o> dan <o>memodifikasi</o> kode sumber dari <o><u><a href='event:github'>GitHub</a></u></o>.\n\nMemelihara modul <t>sepenuhnya bersifat sukarela</t>, sehingga bantuan mengenai <t>kode</t>, <t>laporan bug</t>, <t>saran</t> dan <t>pembuatan peta</t> selalu <u>diterima dan dihargai</u>.\nanda bisa <vp>melaporkan bug</vp> dan <vp>memberikan saran</vp> pada <o><u><a href='event:discord'>Discord</a></u></o> dan/atau <o><u><a href='event:github'>GitHub</a></u></o>.\nanda bisa <vp>mengirimkan peta anda</vp> di <o><u><a href='event:map_submission'>Forum Thread</a></u></o> kami.\n\nMemelihara parkour memang tidak mahal, tapi juga tidak gratis. Kami akan senang jika anda bisa membantu kami dengan <t>berdonasi berapapun jumlahnya</t> <o><u><a href='event:donate'>disini</a></u></o>.\n<u>Semua donasi akan digunakan untuk meningkatkan modul.</u></p>",
 	help_changelog = "<font size='13'><p align='center'><o>Versi 2.14.0 - 24/10/2023</o></p>\n\n<font size='11'>• <font size='13'>Menambahkan sistem toko, memungkinkan pemain untuk mendapakan koin dengan menyelesaikan peta dan membeli skin kotak kecil, kotak besar, balon, trampolin dan  papan cokelat",
 
-	-- Report Window
-
 	-- Congratulation messages
 	reached_level = "<d>Selamat! Kamu telah menyelesaikan level <vp>%s</vp>. (<t>%ss</t>)",
 	finished = "<d><o>%s</o> telah menyelesaikan parkour dalam <vp>%s</vp> detik, <fc>selamat!",
@@ -94,10 +92,6 @@ translations.id = {
 	found_gift4 = "<ch>Selamat kepada <J>%s</J> yang memenangkan <J>%s</J> koin! Semangat Natal bersinar terang!",
 	found_gift5 = "<ch>Hadiah dari Santa telah memberkahi <J>%s</J> dengan <J>%s</J> koin yang memukau!",
 
-	-- Halloween
-
-	-- Lemonade
-
 	-- Miscellaneous
 	afk_popup = "\n<p align='center'><font size='30'><bv><b>ANDA DALAM MODE AFK</b></bv>\nPINDAH UNTUK RESPAWN</font>\n\n<font size='30'><u><t>Pengingat:</t></u></font>\n\n<font size='15'><r>Pemain dengan simbol merah tidak menginginkan bantuan!\nTrolling/pemblokiran pemain lain di parkur TIDAK dizinkan!<d>\nBergabung dengan <cep><a href='event:discord'>discord server</a> kami</cep>!\nIngin berkontribusi dengan kode? Lihat <cep><a href='event:github'>repository github</a> kami</cep>\nKamu memiliki peta bagus untuk diajukan? Posting di <cep><a href='event:map_submission'>topik pengajuan peta</a> kami</cep>\nCek <cep><a href='event:forum'>topik resmi</a></cep> kami untuk informasi lebih lanjut!\nDukung kami dengan <cep><a href='event:donate'>donasi!</a></cep>",
 	options = "<p align='center'><font size='20'>Opsi Parkour</font></p>\n\nGunakan keyboard <b>QWERTY</b> (nonaktifkan jika <b>AZERTY</b>)\n\nTekan <J><a href='event:keyboardmort:'><u><b>%s</b></u></a></J> hotkey untuk <b>/mort</b> (jika dinonaktifkan menjadi <b>DEL</b>)\n\nPerlihatkan cooldown kemampuan anda\n\nTampilkan tombol antarmuka\n\nPesan sambutan\n\nAktifkan pengumuman penyelesaian peta\n\nAktifkan simbol tidak memerlukan bantuan\n\nDisable all UI (leaderboard, help, shop etc.) hotkeys",
@@ -157,7 +151,6 @@ translations.id = {
 	yes = "Ya",
 	no = "Tidak",
 	idk = "Tidak tahu",
-	vote_map = "<font color='#ffffff' size='13'><b>Apakah anda menyukai peta ini? <font size='14'><a href='event:mapPollYes'><PT>Ya</a> <a href='event:mapPollidk'><N>Tidak tahu</a> <a href='event:mapPollNo'><R>Tidak</a>",
 	unknown = "Tidak diketahui",
 	powers = "Kemampuan",
 	press = "<vp>Tekan %s",

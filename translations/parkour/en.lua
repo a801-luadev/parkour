@@ -20,7 +20,7 @@ translations.en = {
 	npc_already_have = "<r>You already have this.",
 	max_power_keys = "<v>[#] <r>You can only have at most %s powers in the same key.",
 	room_name_length = "<ROSE><b>[ERROR]</b> The room name exceeds the allowed length of <b>45</b> characters. Please choose a shorter name.",
-	bad_outfit = "<r>Spirit fur is disabled in #parkour because it affects everyone's game performance.",
+	bad_outfit = "<r>Spirit fur is disabled in #parkour because it negatively impacts everyone's game performance.",
 	insufficient_coins = "<v>[#] <r>You don't have enough coins.",
 	insufficient_event_coins = "<r>Hmm, something's off. Mind checking your bag again?",
 
@@ -90,7 +90,7 @@ translations.en = {
 	report_tfm = "<r>Your report is outside of our scope. Please, report it through /report so Transformice staff can take action.",
 	report_invalid = "<r>Invalid report reason.",
 	nohelp = "<r>You are now telling others you don't want help by enabling red-line. Press <v>F</v> to toggle it.",
-	quest_map = "<ch>Your quest map @%s is here!",
+	quest_map = "<ch>Your quest map <j>@%s</j> is here!",
 	powers_disabled = "<r>Powers are disabled in this room.",
 	powers_enabled = "<vp>Powers are enabled again.",
 	review_enabled = "<v>[#] <d>Review mode is enabled.",
@@ -304,7 +304,6 @@ translations.en = {
 	yes = "Yes",
 	no = "No",
 	idk = "I don't know",
-	vote_map = "<font color='#ffffff' size='13'><b>Do you like this map? <font size='14'><a href='event:mapPollYes'><PT>Yes</a> <a href='event:mapPollidk'><N>I don't know</a> <a href='event:mapPollNo'><R>No</a>",
 	unknown = "Unknown",
 	hidden_player = "Anonymous Player",
 	powers = "Powers",
@@ -359,4 +358,5 @@ translations.en = {
 	link = "Soul mate",
 	shop_power = "Shop Power",
 	ladder = "Ladder",
+	stop = "Stop",
 }

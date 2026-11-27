@@ -261,7 +261,6 @@ translations.jp = {
 	yes = "はい",
 	no = "いいえ",
 	idk = "わからない",
-	vote_map = "<font color='#ffffff' size='13'><b>このマップは気に入りましたか<font size='14'><a href='event:mapPollYes'><PT>はい</a> <a href='event:mapPollidk'><N>わからない</a> <a href='event:mapPollNo'><R>いいえ</a>",
 	unknown = "不明",
 	hidden_player = "匿名プレイヤー",
 	powers = "パワー",

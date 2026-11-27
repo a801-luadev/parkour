@@ -28,8 +28,6 @@ translations.ro = {
 	help_contribute = "<font size='14'>\n<p align='center'>Echipa parkour adoră codul open source deoarece <t>ajută comunitatea</t>. Poți <o>vedea</o> și <o>modifica</o> codul sursă pe <o><u><a href='event:github'>GitHub</a></u></o>.\n\nÎntreținerea modulului este <t>strict voluntară</t>, așa că orice ajutor în legătură cu <t>codul</t>, <t>probleme ale jocului</t>, <t>sugestii</t> și <t>crearea de hărți</t> este mereu <u>primită și apreciată</u>.\nPoți <vp>raporta probleme</vp> și <vp>da sugestii</vp> pe <o><u><a href='event:discord'>Discord</a></u></o> și/sau <o><u><a href='event:github'>GitHub</a></u></o>.\nPoți să <vp>trimiți hărțile</vp> în discuția <o><u><a href='event:map_submission'>de pe forum</a></u></o>.\n\nÎntreținerea parkourului nu este scumpă, dar nici gratis. Am aprecia dacă ne-ai ajuta <t>donând orice sumă</t> <o><u><a href='event:donate'>aici</a></u></o>.\n<u>Toate donațiile vor duce la îmbunătățirea modulului.</u></p>",
 	help_changelog = "<font size='13'><p align='center'><o>Version 2.10.0 - 17/04/2021</o></p>\n\n<font size='11'>• <font size='13'><b><j>TREI</J></b> titluri Transformice noi care pot fi deblocate doar jucând <font color='#1A7EC9'><b>#parkour</b></font>!</font>\n• Două statusuri noi adăugate profilului.\n• Ajustări minore de text.",
 
-	-- Report Window
-
 	-- Congratulation messages
 	reached_level = "<d>Felicitări! Ai atins nivelul <vp>%s</vp>. (<t>%ss</t>)",
 	finished = "<d><o>%s</o> a terminat parkour în <vp>%s</vp> secunde, <fc>felicitări!",
@@ -49,14 +47,6 @@ translations.ro = {
 	tempbanned = "<r>Ai fost banat de la #parkour pentru %s minute.",
 	forum_topic = "<rose>Pentru mai multe informații despre modul vizitează link-ul: %s",
 	report = "<j>Vrei să raportezi un jucător? <t><b>!report Username#0000 [reason]</b></t>",
-
-	-- Quests
-
-	-- Christmas
-
-	-- Halloween
-
-	-- Lemonade
 
 	-- Miscellaneous
 	afk_popup = "\n<p align='center'><font size='30'><bv><b>EȘTI ÎN MODUL AFK</b></bv>\nMIȘCĂ-TE PENTRU A JUCA</font>\n\n<font size='30'><u><t>Reamintire:</t></u></font>\n\n<font size='15'><r>Jucătorii cu o linie roșie deasupra lor nu doresc ajutor!\nTrolling/blocarea altor jucători în parkour NU este permisă!<d>\nAlătură-te <cep><a href='event:discord'>serverului nostru de discord</a></cep>!\nVrei să contribui cu cod? Vizitează <cep><a href='event:github'>pagina noastră github</a></cep>\nAi o hartă bună? Posteaz-o în <cep><a href='event:map_submission'>firul pentru hărți parkour</a></cep>\nVerifică <cep><a href='event:forum'>firul oficial</a></cep> pentru mai multe informații!\nAjută-ne <cep><a href='event:donate'>donând!</a></cep>",
@@ -117,7 +107,6 @@ translations.ro = {
 	yes = "Da",
 	no = "Nu",
 	idk = "Nu știu bro, nu-s de aici",
-	vote_map = "<font color='#ffffff' size='13'><b>Îți place această hartă? <font size='14'><a href='event:mapPollYes'><PT>Da</a> <a href='event:mapPollidk'><N>Nu știu</a> <a href='event:mapPollNo'><R>Nu</a>",
 	unknown = "Necunoscut",
 	powers = "Puteri",
 	press = "<vp>Apasă %s",

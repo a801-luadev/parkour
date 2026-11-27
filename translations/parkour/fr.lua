@@ -31,8 +31,6 @@ translations.fr = {
 	help_contribute = "<font size='14'>\n<p align='center'>L'équipe de direction de parkour aime l'open-source car <t>cela aide la communauté</t>. Vous pouvez <o>voir</o> et <o>modifier</o> le code source sur <o><u><a href='event:github'>GitHub</a></u></o>.\n\nEntretenir le module est <t>strictement volontaire</t>, donc toute aide regardant le <t>développement</t>, <t>des signalements de bugs</t>, <t>des suggestions</t> et <t>la création de maps</t> est toujours <u>la bienvenue et apprécié</u>.\nVous pouvez <vp>signaler des bugs</vp> et <vp>faire des suggestions</vp> sur le <o><u><a href='event:discord'>Discord</a></u></o> et/ou <o><u><a href='event:github'>GitHub</a></u></o>.\nVous pouvez <vp>proposer des cartes</vp> sur le <o><u><a href='event:map_submission'>Forum</a></u></o>.\n\nEntretenir le module n'est pas cher, mais ce n'est pas non plus gratuit. Nous apprécierons si vous nous aidiez en <t>faisant un don</t> <o><u><a href='event:donate'>ici</a></u></o>.\n<u>Toutes les donations iront directement dans l'amélioration du module.</u></p>",
 	help_changelog = "<font size='13'><p align='center'><o>Version 2.15.0 - 1/12/2023</o></p>\n\n<font size='11'>• <font size='13'>Système de quêtes implémenté. (Appuyez sur <J><B>,</B></J> pour ouvrir l’interface des quêtes.)\n\n<font size='11'>• <font size='13'>Ajout d’une option de désactiver les touches de commande pour afficher les interfaces de classement, d’aide, du magasin etc.\n\n<font size='11'>• <font size='13'>Ajout de la commande <B><J>!cp [NomDuJoueur#Tag]</J></B> pour établir votre point de sauvegarde comme celui du joueur mentionné.",
 
-	-- Report Window
-
 	-- Congratulation messages
 	reached_level = "<d>Félicitations ! Vous avez complété le niveau <vp>%s</vp>. (<t>%ss</t>)",
 	finished = "<d><o>%s</o> a fini le parkour en <vp>%s</vp> secondes, <fc>félicitations!",
@@ -94,10 +92,6 @@ translations.fr = {
 	found_gift4 = "<ch>Félicitations à <J>%s</J> d'avoir gagné <J>%s</J> pièces! L'esprit de Noël embaume l'air !",
 	found_gift5 = "<ch>Le cadeau de Noël a englouti <J>%s</J> de <J>%s</J> scintillantes pièces !",
 
-	-- Halloween
-
-	-- Lemonade
-
 	-- Miscellaneous
 	afk_popup = "\n<p align='center'><font size='30'><bv><b>VOUS ÊTES DÉSORMAIS AFK</b></bv>\nBOUGEZ POUR REAPPARAÎTRE</font>\n\n<font size='30'><u><t>Rappels:</t></u></font>\n\n<font size='15'><r>Les joueurs avec une ligne rouge au-dessus d'eux ne veulent pas d'aide!\nTroller/bloquer des joueurs est interdit dans parkour!<d>\nRejoins notre <cep><a href='event:discord'>serveur Discord</a></cep>!\nEnvie de contribuer au code? Viens voir notre <cep><a href='event:github'>GitHub</a></cep>\nTu as une bonne carte à nous proposer? Viens la poster sur notre <cep><a href='event:map_submission'>sujet de proposition de cartes</a></cep>\nJettes un oeil à notre <cep><a href='event:forum'>sujet officiel</a></cep> pour plus d'informations!\nSoutiens le module en faisant un <cep><a href='event:donate'>don!</a></cep>",
 	options = "<p align='center'><font size='20'>Options de Parkour</font></p>\n\nUtiliser le clavier <b>QWERTY</b> (désactiver si votre clavier est en <b>AZERTY</b>)\n\nUtiliser <J><a href='event:keyboardmort:'><u><b>%s</b></u></a></J> comme raccourci pour <b>/mort</b> (désactiver pour <b>DEL</b>)\n\nAffiche le temps de recharge de vos compétences\n\nMontrer les boutons d'interface\n\nMessage de bienvenue\n\nAffiche les annonces des cartes achevées\n\nAffichage d'un indicateur pour ne pas être aidé.\n\nDésactiver les touches de contrôle pour tous les interfaces (classement, aide, magasin, etc.)",
@@ -157,7 +151,6 @@ translations.fr = {
 	yes = "Oui",
 	no = "Non",
 	idk = "Je ne sais pas",
-	vote_map = "<font color='#ffffff' size='13'><b>Aimez-vous cette carte? <font size='14'><a href='event:mapPollYes'><PT>Oui</a> <a href='event:mapPollidk'><N>Je ne sais pas</a> <a href='event:mapPollNo'><R>Non</a>",
 	unknown = "Inconnu",
 	powers = "Pouvoirs",
 	press = "<vp>Appuyer sur %s",

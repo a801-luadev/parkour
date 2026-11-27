@@ -120,10 +120,6 @@ translations.pl = {
 	found_gift4 = "<ch> Gratulacje dla <J>%s</J> wygranej <J>%s</J> ,monet!  Duch Bożego narodzenia jaśnieje!",
 	found_gift5 = "<ch> Prezentem od świętego Mikołaja został obdarowany <J>%s</J> a w nim <J>%s</J> olśniewających monet!",
 
-	-- Halloween
-
-	-- Lemonade
-
 	-- Miscellaneous
 	afk_popup = "\n<p align='center'><font size='30'><bv><b>JESTEŚ W TRYBIE AFK</b></bv>\nPORUSZAJ SIĘ, ABY GRAĆ DALEJ</font>\n\n<font size='30'><u><t>Przypomnienie:</t></u></font>\n\n<font size='15'><r>Gracze z czerwoną linią nad nimi nie chcą pomocy!\nTrollowanie/blokowanie innych graczy na parkour jest zabronione!<d>\nDołącz na nasz <cep><a href='event:discord'>serwer discord</a></cep>!\nChcesz współtworzyć kod?  Zobacz nasz <cep><a href='event:github'> github </a></cep>\nCzy masz dobrą mapę do przesłania?  Opublikuj ją w naszym <cep><a href='event:map_submission'>temacie przesyłania map</a></cep>\nSprawdź nasz <cep><a href='event:forum'>watek na forum</a></cep> żeby dowiedzieć się więcej\nWesprzyj nas przez <cep><a href='event:donate'>darowizmy!</a></cep>",
 	options = "<p align='center'><font size='20'>Parkour Opcje</font></p>\n\nUżyj <b>QWERTY</b> klawiatura (wyłącz jeśli <b>AZERTY</b>)\n\nUżyj klawisza<J><a href='event:keyboardmort:'><u><b>%s</b></u></a></J> zamiast <b>/mort</b> (wyłącz <b>DEL</b>)\n\nPokaż swoje czasy odnowienia mocy\n\nPokaż ustawienia przycisków\n\nPowitalna wiadomość\n\nPokaż ogłoszenia o ukończeniu mapy\n\nPokaż symbol bez pomocy\n\nWylączoną klawisze dla całego interfejsu (tabela liderów, pomoc, sklep, itd.)",
@@ -184,7 +180,6 @@ translations.pl = {
 	yes = "Tak",
 	no = "Nie",
 	idk = "Nie wiem",
-	vote_map = "<font color='#ffffff' size='13'><b>Podoba ci się ta mapa? <font size='14'><a href='event:mapPollYes'><PT>Tak</a> <a href='event:mapPollidk'><N>Nie wiem</a> <a href='event:mapPollNo'><R>Nie</a>",
 	unknown = "Nieznany",
 	powers = "Moce",
 	press = "<vp>Naciśnij %s",
