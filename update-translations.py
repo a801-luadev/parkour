@@ -31,11 +31,14 @@ def csv_url_to_lua(url):
 				translations[lang][key] = value.replace('\n', '\\n').replace('"', '\\"')
 
 	for lang, pairs in translations.items():
-		with open(f"translations/parkour/{lang}.lua", "w", encoding="utf-8") as f:
+		with open(f"translations/parkour/{lang}.lua", "w", encoding="utf-8", newline="\n") as f:
 			f.write(f"translations.{lang} = {{\n")
-			for k, v in pairs.items():
+			items = list(pairs.items())
+			for i, (k, v) in enumerate(items):
 				if v == True:
-					f.write(f"\n\t{k}\n")
+					# skip section headers with no keys in this language
+					if i + 1 < len(items) and items[i + 1][1] != True:
+						f.write(f"\n\t{k}\n")
 				else:
 					f.write(f"\t{k} = \"{v}\",\n")
 			f.write("}\n")
