@@ -62,34 +62,10 @@ translations.id = {
 	nohelp = "<r>Anda sekarang memberi tahu orang lain bahwa Anda tidak ingin bantuan dengan mengaktifkan garis merah. Tekan <v>F</v> untuk mengalihkan.",
 	quest_map = "<ch>Peta quest Anda @%s ada di sini!",
 
-	-- Easter Eggs
-	easter_egg_0 = "<ch>Jadi penghitung waktu mundur dimulai...",
-	easter_egg_1 = "<ch>Kurang dari 24 jam lagi!",
-	easter_egg_2 = "<ch>Woah, anda terlalu cepat! Apakah anda bersemangat?",
-	easter_egg_3 = "<ch>Sebuah kejutan sedang menunggu...",
-	easter_egg_4 = "<ch>Apakah anda mengetahui apa yang akan terjadi...?",
-	easter_egg_5 = "<ch>Jam terus berjalan...",
-	easter_egg_6 = "<ch>Kejutannya sudah dekat!",
-	easter_egg_7 = "<ch>Perayaannya akan segera dimulai...",
-	easter_egg_8 = "<ch>Cek jam anda, apakah sudah waktunya?",
-	easter_egg_9 = "<ch>Hati-hati, waktu terus berlalu...",
-	easter_egg_10 = "<ch>Cukup duduk dan rileks, itu akan terjadi besok!",
-	easter_egg_11 = "<ch>Ayo pergi tidur lebih cepat, itu akan membuat waktu lebih cepat!",
-	easter_egg_12 = "<ch>Kesabaran adalah sebuah kebajikan",
-	easter_egg_13 = "<ch>https://youtu.be/9jK-NcRmVcw",
+	-- Anniversary
 	anniversary = "<bv>Koin parkour berlipat dua minggu depan (waktu Prancis) dan semua kekuatan tersedia untuk minggu ulang tahun parkour!",
 	anniversary_start = "<rose>INILAH MINGGU ULANG TAHUN PARKOUR! Koin parkour berlipat dua dan semua kekuatan telah diaktifkan. Terima kasih atas semua dukungan dan telah memainkan modul ini!",
 	anniversary_end = "<rose>Minggu ulang tahun Parkour telah berakhir. Terima kasih atas semua dukungan dan telah memainkan modul ini!",
-
-	-- Records
-	records_enabled = "<v>[#] <d>Mode rekor diaktifkan di room ini. Statistik tidak dihitung dan kekuatan tidak diaktifkan!\nAnda bisa mencari informasi lebih lanjut mengenai rekor di <b>%s</b>",
-	records_admin = "<v>[#] <d>Anda adalah admin di ruangan rekor ini. Anda bisa menggunakan perintah <b>!map</b>, <b>!setcp</b>, <b>!pw</b> dan <b>!time</b>.",
-	records_completed = "<v>[#] <d>Anda telah menyelesaikan peta! Jika anda ingin mengulangi-nya lagi, ketik <b>!redo</b>.",
-	records_submit = "<v>[#] <d>Wow! Sepertinya anda memiliki waktu tercepat di ruangan. Jika anda ingin mengirimkan rekor anda, ketik <b>!submit</b>.",
-	records_invalid_map = "<v>[#] <r>Sepertinya ruangan ini tidak masuk dalam rotasi parkour... Anda tidak bisa mengirim rekor ini!",
-	records_not_fastest = "<v>[#] <r>Sepertinya anda bukan pemain tercepat di ruangan ini...",
-	records_already_submitted = "<v>[#] <r>Anda sudah mengirimkan rekor anda untuk peta ini!",
-	records_submitted = "<v>[#] <d>Rekor anda untuk peta <b>%s</b> telah dikirim.",
 
 	-- Quests
 	daily_q = "Harian",

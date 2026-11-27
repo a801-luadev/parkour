@@ -103,34 +103,10 @@ translations.en = {
 	npc_sell_skin_sale = "<v>This skin is on sale!",
 	golem_around = "<CH>Someone is using golem power, you can hold <V>SPACE <CH>key to get help!",
 
-	-- Easter Eggs
-	easter_egg_0 = "<ch>Finally the countdown begins...",
-	easter_egg_1 = "<ch>Less than 24 hours remaining!",
-	easter_egg_2 = "<ch>Woah, you're quite early! Aren't you too excited?",
-	easter_egg_3 = "<ch>A surprise is waiting...",
-	easter_egg_4 = "<ch>Do you know what's about to happen...?",
-	easter_egg_5 = "<ch>The clock keeps ticking...",
-	easter_egg_6 = "<ch>The time is near!",
-	easter_egg_7 = "<ch>The party is about to begin...",
-	easter_egg_8 = "<ch>Check your clock, is it time yet?",
-	easter_egg_9 = "<ch>Be careful, time is passing...",
-	easter_egg_10 = "<ch>Just sit back and relax, it'll be tomorrow in no time!",
-	easter_egg_11 = "<ch>Let's go to bed early, it'll make the time go faster!",
-	easter_egg_12 = "<ch>Patience is a virtue",
-	easter_egg_13 = "<ch>https://youtu.be/9jK-NcRmVcw",
+	-- Anniversary
 	anniversary = "<bv>Double parkour coins next week (France time) and all powers are available for parkour's birthday week!",
 	anniversary_start = "<rose>IT'S PARKOUR'S BIRTHDAY WEEK! Double parkour coins and all powers have been activated. Thank you for all the support and for playing this module!",
 	anniversary_end = "<rose>Parkour's birthday week has ended. Thank you for all the support and for playing this module!",
-
-	-- Records
-	records_enabled = "<v>[#] <d>Records mode is enabled in this room. Stats won't count and powers aren't enabled!\nYou can find more information about records in <b>%s</b>",
-	records_admin = "<v>[#] <d>You're an administrator of this records room. You can use the commands <b>!map</b>, <b>!setcp</b>, <b>!pw</b> and <b>!time</b>.",
-	records_completed = "<v>[#] <d>You've completed the map! If you would like to re-do it, type <b>!redo</b>.",
-	records_submit = "<v>[#] <d>Wow! Looks like you had the fastest time in the room. If you would like to submit your record, type <b>!submit</b>.",
-	records_invalid_map = "<v>[#] <r>Looks like this map is not in parkour rotation... You can't submit a record for it!",
-	records_not_fastest = "<v>[#] <r>Looks like you're not the fastest player in the room...",
-	records_already_submitted = "<v>[#] <r>You already submitted your record for this map!",
-	records_submitted = "<v>[#] <d>Your record for the map <b>%s</b> has been submitted.",
 
 	-- Quests
 	daily_q = "Daily",

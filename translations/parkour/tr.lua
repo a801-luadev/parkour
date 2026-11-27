@@ -103,34 +103,10 @@ translations.tr = {
 	npc_sell_skin_sale = "<v>Bu eşya indirimde!",
 	golem_around = "<CH>Birisi golem gücünü kullanıyor, <V>BOŞLUK <CH>tuşuna basılı tutarak yardım alabilirsin!",
 
-	-- Easter Eggs
-	easter_egg_0 = "<ch>Ve geri sayım başlıyor...",
-	easter_egg_1 = "<ch>24 saatten daha az kaldı!",
-	easter_egg_2 = "<ch>Vay be, bayağı erkencisin! Çok mu heyecanlandın?",
-	easter_egg_3 = "<ch>Bir sürprizim var...",
-	easter_egg_4 = "<ch>Birazdan ne olacak biliyor musun...?",
-	easter_egg_5 = "<ch>Saat işliyor...",
-	easter_egg_6 = "<ch>Sürpriz yakın!",
-	easter_egg_7 = "<ch>Parti başlamak üzere...",
-	easter_egg_8 = "<ch>Saatini kontrol et, zamanı geldi mi?",
-	easter_egg_9 = "<ch>Dikkatli ol, zaman geçiyor...",
-	easter_egg_10 = "<ch>Arkana yaslan ve rahatla, yarın vaktinde devam edecek!",
-	easter_egg_11 = "<ch>Hadi artık yat, böylece zaman daha hızlı geçecek!",
-	easter_egg_12 = "<ch>Sabır erdemdir",
-	easter_egg_13 = "<ch>https://youtu.be/9jK-NcRmVcw",
+	-- Anniversary
 	anniversary = "<bv>Gelecek hafta (Fransa saatiyle) iki kat Parkour coin aktif ve Parkour'un doğum günü haftasında tüm güçler açık!",
 	anniversary_start = "<rose>PARKUR'UN DOĞUM GÜNÜ HAFTASI BAŞLADI! İki kat parkur parası ve tüm güçler etkinleştirildi. Tüm desteğiniz ve bu modülü oynadığınız için teşekkürler!",
 	anniversary_end = "<rose>Parkur'un doğum günü haftası sona erdi. Tüm desteğiniz ve bu modülü oynadığınız için teşekkürler!",
-
-	-- Records
-	records_enabled = "<v>[#] <d>Rekor modu bu odada açık. İstatistikleriniz bu odada sayılmaz ve güçlerinizi kullanamazsınız!\nRekorlar hakkında daha fazla bilgi edinmek için <b>%s</b>  .",
-	records_admin = "<v>[#] <d>Bu rekor odasının yöneticisisiniz. <b>!map</b>, <b>!setcp</b>, <b>!pw</b> ve <b>!time</b> komutlarını kullanabilirsiniz.",
-	records_completed = "<v>[#] <d>Haritayı tamamladınız! Eğer tekrar yapmak istiyorsanız <b>!redo</b> yazabilirsiniz.",
-	records_submit = "<v>[#] <d>Harika! Görünüşe göre bu haritayı en kısa sürede siz tamamladınız. Rekorunuzu göndermek isterseniz <b>!submit</b> yazın.",
-	records_invalid_map = "<v>[#] <r>Görünüşe göre bu harita parkur biçiminde değil... Bu harita için rekor gönderemezsiniz!",
-	records_not_fastest = "<v>[#] <r>Görünüşe göre odada bu haritayı en kısa sürede bitiren siz değilsiniz...",
-	records_already_submitted = "<v>[#] <r>Bu harita için zaten bir rekor gönderdin!",
-	records_submitted = "<v>[#] <d>Rekorunuz bu harita için <b>%s</b> olarak gönderildi.",
 
 	-- Quests
 	daily_q = "Günlük",

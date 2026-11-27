@@ -103,34 +103,10 @@ translations.br = {
 	npc_sell_skin_sale = "<v>Essa skin está em promoção!",
 	golem_around = "<CH>Alguém está usando o poder de golem, você pode segurar a tecla <V>ESPAÇO <CH>para receber ajuda!",
 
-	-- Easter Eggs
-	easter_egg_0 = "<ch>E a contagem regressiva começa...",
-	easter_egg_1 = "<ch>Menos de 24 horas restantes!",
-	easter_egg_2 = "<ch>Eita, você está muito adiantado! Está muito ansioso?",
-	easter_egg_3 = "<ch>Uma surpresa está no forno...",
-	easter_egg_4 = "<ch>Você sabe o que está prestes a acontecer...?",
-	easter_egg_5 = "<ch>O tempo está passando...",
-	easter_egg_6 = "<ch>A surpresa está próxima!",
-	easter_egg_7 = "<ch>A festa está prestes a começar...",
-	easter_egg_8 = "<ch>Que horas são? Já deu a hora?",
-	easter_egg_9 = "<ch>Atente-se, o tempo está passando...",
-	easter_egg_10 = "<ch>Apenas sente e relaxe, será amanhã sem horário definido!",
-	easter_egg_11 = "<ch>Vamos para a cama mais cedo, o tempo vai passar mais rápido!",
-	easter_egg_12 = "<ch>Paciência é uma virtude",
-	easter_egg_13 = "<ch>https://youtu.be/9jK-NcRmVcw",
+	-- Anniversary
 	anniversary = "<bv>Teremos o dobro de moedas parkour na próxima semana (horário da França) e todos os poderes disponiveis para a semana de aniversário!!",
 	anniversary_start = "<rose>É A SEMANA DE ANIVERSÁRIO DO PARKOUR! Dobro de moedas e todos os poderes liberados. Muito obrigado por todo apoio e por jogarem esse module!",
 	anniversary_end = "<rose>A semana de aniversário do parkour acabou. Muito obrigado por todo apoio e por jogarem esse module!",
-
-	-- Records
-	records_enabled = "<v>[#] <d>Modo Records está ativado nesta sala. Dados não serão contados e poderes não estão ativados!\nVocê poderá encontrar mais informações sobre records em <b>%s</b>",
-	records_admin = "<v>[#] <d>Você é um administrador desta sala de records. Você pode usar os comandos <b>!map</b>, <b>!setcp</b>, <b>!pw</b> e <b>!time</b>.",
-	records_completed = "<v>[#] <d>Você completou o mapa! Se você quiser jogar nele novamente, digite <b>!redo</b>.",
-	records_submit = "<v>[#] <d>Wow! Parece que você teve o melhor tempo nesta sala. Se você quiser enviar o record, digite <b>!submit</b>.",
-	records_invalid_map = "<v>[#] <r>Parece que este mapa não está na rotação de mapas do parkour... Você não pode enviar um recorde para ele",
-	records_not_fastest = "<v>[#] <r>Parece que você não é o jogador mais rápido na sala...",
-	records_already_submitted = "<v>[#] <r>Você já enviou seu recorde para este mapa!",
-	records_submitted = "<v>[#] <d>Seu recorde para o mapa <b>%s</b> foi enviado.",
 
 	-- Quests
 	daily_q = "Diária",

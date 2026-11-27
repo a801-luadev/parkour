@@ -10,7 +10,6 @@ local fetching_player_room = {}
 local roompw = {}
 local init_time = os.time()
 local visitors = { _len=0 }
-local next_easter_egg = os.time() + math.random(30, 60) * 60 * 1000
 
 onEvent("RoomDataLoaded", function(player, commu, room_name)
 	local requesters = fetching_player_room[player]
@@ -595,18 +594,6 @@ onEvent("PlayerDataParsed", function(player, data)
 
 		if disable_powers then
 			translatedChatMessage("powers_disabled", player)
-		end
-	end
-end)
-
-onEvent("Loop", function()
-	local now = os.time()
-
-	if now >= next_easter_egg then
-		next_easter_egg = now + math.random(30, 60) * 60 * 1000
-
-		if os.date("%d/%m/%Y", now + 60 * 60 * 1000) == "28/02/2021" then
-			translatedChatMessage("easter_egg_" .. math.random(0, 13))
 		end
 	end
 end)

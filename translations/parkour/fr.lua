@@ -62,34 +62,10 @@ translations.fr = {
 	nohelp = "<r>Vous affichez désormais une barre rouge indiquant que vous ne souhaitez pas d'aide. Appuyez sur <v>F</v> pour l'activer ou la désactiver.",
 	quest_map = "<ch>La carte @%s pour une de vos quêtes est là !",
 
-	-- Easter Eggs
-	easter_egg_0 = "<ch>Le compte à rebours a commencé...",
-	easter_egg_1 = "<ch>Il reste moins de 24 heures !",
-	easter_egg_2 = "<ch>Wow, tu es en avance ! Tu es très excité(e) ?",
-	easter_egg_3 = "<ch>Une surprise t'attend...",
-	easter_egg_4 = "<ch>Tu sais ce qu'il va se passer...?",
-	easter_egg_5 = "<ch>L'horloge tourne...",
-	easter_egg_6 = "<ch>La surprise est proche !",
-	easter_egg_7 = "<ch>La fête va commencer...",
-	easter_egg_8 = "<ch>Regarde l'heure, est-ce le moment ?",
-	easter_egg_9 = "<ch>Fais attention, le temps passe...",
-	easter_egg_10 = "<ch>Assis-toi et relax, ce sera demain dans peu de temps !",
-	easter_egg_11 = "<ch>Allons dormir plus tôt, ça accélérera le temps !",
-	easter_egg_12 = "<ch>La patience est une vertue",
-	easter_egg_13 = "<ch>https://youtu.be/9jK-NcRmVcw",
+	-- Anniversary
 	anniversary = "<bv>Pour l'anniversaire de parkour, les pièces compteront double (heure française) et tous les pouvoirs seront débloqués !",
 	anniversary_start = "<rose>C'EST LA SEMAINE D'ANNIVERSAIRE DE PARKOUR ! Les pièces comptent double et tous les pouvoirs sont débloqués. Nous vous remercions de nous soutenir et de jouer à parkour !",
 	anniversary_end = "<rose>La semaine d'anniversaire de parkour s'est achevée. Un grand merci à tous pour votre soutien et votre fidélité à parkour !",
-
-	-- Records
-	records_enabled = "<v>[#] <d>Le mode de records a été activé dans ce salon. Les statistiques ne compteront pas et les pouvoirs sont désactivés !\nTu peux trouver plus d'informations à propos des records sur <b>%s</b>",
-	records_admin = "<v>[#] <d>Tu es un administrateur de ce salon de records. Vous pouvez utiliser les commandes <b>!map</b>, <b>!pw</b> et <b>!time</b>.",
-	records_completed = "<v>[#] <d>Tu as complété la carte ! Si tu veux la refaire, ecrivez <b>!redo</b>.",
-	records_submit = "<v>[#] <d>Wow ! On dirait que tu as fait le temps le plus rapide dans ce salon. Si tu veux envoyez voter record, écris <b>!submit</b>.",
-	records_invalid_map = "<v>[#] <r>On dirait que cette carte n'est pas dans la rotation de parkour... Tu ne peux pas envoyer de records pour celle-ci!",
-	records_not_fastest = "<v>[#] <r>On dirait que tu n'es pas le joueur le plus rapide dans ce salon...",
-	records_already_submitted = "<v>[#] <r>Tu as déjà envoyé ton record pour cette carte!",
-	records_submitted = "<v>[#] <d>Ton record pour la carte <b>%s</b> a été envoyé.",
 
 	-- Quests
 	daily_q = "Quotidien",

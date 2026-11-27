@@ -50,32 +50,6 @@ translations.he = {
 	forum_topic = "<rose>למידע נוסף אודות פארקור כנסו לקישור: %s",
 	report = "<j>רוצים לדווח על שחקן? <t><b>!report Username#0000 [reason]</b></t>",
 
-	-- Easter Eggs
-	easter_egg_0 = "<ch>הספירה מתחילה...",
-	easter_egg_1 = "<ch>פחות מ24 שעות נותרו!",
-	easter_egg_2 = "<ch>וואו, הגעת מוקדם! גם אתה מתרגש?",
-	easter_egg_3 = "<ch>הפתעה מחכה...",
-	easter_egg_4 = "<ch>אתה יודע מה הולך לקרות...?",
-	easter_egg_5 = "<ch>השעון ממשיך לתקתק...",
-	easter_egg_6 = "<ch>ההפתעה קרבה!",
-	easter_egg_7 = "<ch>המסיבה עוד רגע מתחילה...",
-	easter_egg_8 = "<ch>תסתכל בשעות, כבר הגיע הזמן?",
-	easter_egg_9 = "<ch>תיזהר, הזמן עובר מהר...",
-	easter_egg_10 = "<ch>פשוט שב ותירגע, מחר יגיע במהרה!",
-	easter_egg_11 = "<ch>לך לישון מוקדם, זה יגרום לזמן לעבור מהר יותר!",
-	easter_egg_12 = "<ch>סבלנות היא מעלה",
-	easter_egg_13 = "<ch>https://youtu.be/9jK-NcRmVcw",
-
-	-- Records
-	records_enabled = "<v>[#] <d>מצב שיאים הופעל בחדר זה. סטטיסטיקה לא תיחשב וכוחות לא יפעלו. תוכלו למצוא מידע נוסף על שיאים ב <b>%s</b>",
-	records_admin = "<v>[#] <d>הנך מנהל של חדר השיאים הזה. אתה יכול להשתמש בפקודות <b>!map</b>, <b>!setcp</b>, <b>!pw</b> ו-<b>!time</b>.",
-	records_completed = "<v>[#] <d>השלמתם את המפה! אם ברצונכם להשלימה שוב, כתבו <b>!redo</b>.",
-	records_submit = "<v>[#] <d>וואו! נראה שיש לכם את הזמן הכי מהיר בחדר. אם ברצונכם להגיש את השיא, כתבו <b>!submit</b>.",
-	records_invalid_map = "<v>[#] <r>נראה כי מפה זו אינה חלק ממפות פארקור... אינכם יכולים להגיש שיא בשבילה!",
-	records_not_fastest = "<v>[#] <r>נראה כי אינך השחקן הכי מהיר בחדר...",
-	records_already_submitted = "<v>[#] <r>כבר הגשת את השיא שלך בשביל מפה זו!",
-	records_submitted = "<v>[#] <d>השיא שלך למפה <b>%s</b> הוגש.",
-
 	-- Quests
 
 	-- Christmas

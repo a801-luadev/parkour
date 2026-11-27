@@ -62,34 +62,10 @@ translations.hu = {
 	nohelp = "<r>Most jelzed a többieknek, hogy nem kérsz segítséget azzal, hogy bekapcsoltad a piros vonalat. Nyomd meg ezt <v>F</v> hogy megváltoztasd.",
 	quest_map = "<ch>A küldetés pályád @%s itt van!",
 
-	-- Easter Eggs
-	easter_egg_0 = "<ch>Szóval a visszaszámlálás elkezdődött...",
-	easter_egg_1 = "<ch>Kevesebb, mint 24 óra maradt hátra!",
-	easter_egg_2 = "<ch>Wow, korán érkeztél! Túl izgatott vagy?",
-	easter_egg_3 = "<ch>A meglepetés már vár...",
-	easter_egg_4 = "<ch>Tudod, hogy mi fog történni...?",
-	easter_egg_5 = "<ch>Az óra ketyeg tovább...",
-	easter_egg_6 = "<ch>A meglepetés már közel!",
-	easter_egg_7 = "<ch>A party épphogy kezdődik...",
-	easter_egg_8 = "<ch>Csekkold az órád, eljött már az idő?",
-	easter_egg_9 = "<ch>Légy óvatos, az idő eltelik...",
-	easter_egg_10 = "<ch>Csak dőlj hátra és pihenj, nemsoká holnap lesz!",
-	easter_egg_11 = "<ch>Feküdj le hamar, úgy gyorsabban telik az idő!",
-	easter_egg_12 = "<ch>A türelem egy jó tulajdonság",
-	easter_egg_13 = "<ch>https://youtu.be/9jK-NcRmVcw",
+	-- Anniversary
 	anniversary = "<bv>Dupla parkour érmék jövő héten (francia idő szerint) és minden képesség elérhető a parkour szülinapi hetén!",
 	anniversary_start = "<rose>A PARKOUR SZÜLINAPI HETE VAN! Dupla érmék és minden képesség aktiválva van. Köszönjük a támogatást, és hogy játszol a modulon!",
 	anniversary_end = "<rose>A parkour szülinapi hete véget ért. Parkour's birthday week has ended. Köszönjük a támogatást, és hogy játszol a modulon!",
-
-	-- Records
-	records_enabled = "<v>[#] <d>Rekord mód lett aktiválva ebben a szobában. Az adatok nem számítanak és a képességek nem engedélyezettek!\nTöbb információt találhatsz a Rekordról itt: <b>%s</b>",
-	records_admin = "<v>[#] <d>Egy adminisztrátor vagy ebben a Rekord szobában. Használhatod a <b>!map</b>, <b>!setcp</b>, <b>!pw</b> és <b>!time</b> parancsokat.",
-	records_completed = "<v>[#] <d>Teljesítetted a pályát! Ha újra akarod csinálni, írd be: <b>!redo</b>.",
-	records_submit = "<v>[#] <d>Hűha! Úgy tűnik, te voltál a leggyorsabb a szobában. Ha be szeretnéd küldeni a rekordod, írd be: <b>!submit</b>.",
-	records_invalid_map = "<v>[#] <r>Úgy tűnik, hogy ez a pálya nincs a Parkour körforgásában... Nem tudod benyújtani a rekordod!",
-	records_not_fastest = "<v>[#] <r>Úgy tűnik, nem te vagy a leggyorsabb játékos a szobában...",
-	records_already_submitted = "<v>[#] <r>Már beküldted a rekordod ehhez a pályához!",
-	records_submitted = "<v>[#] <d>A <b>%s</b> rekordod ehhez a pályához be lett küldve.",
 
 	-- Quests
 	daily_q = "Napi",

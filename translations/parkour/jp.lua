@@ -97,34 +97,10 @@ translations.jp = {
 	npc_sell_skin = "<v>このスキンが欲しいって？この種類のコインを持ってきて。",
 	npc_sell_skin_sale = "<v>このスキンはセール中です！",
 
-	-- Easter Eggs
-	easter_egg_0 = "<ch>いよいよカウントダウンが始まった...",
-	easter_egg_1 = "<ch>残り24時間を切った！",
-	easter_egg_2 = "<ch>わあ、ずいぶん早いね！ワクワクしすぎじゃない？",
-	easter_egg_3 = "<ch>サプライズが待っている...",
-	easter_egg_4 = "<ch>これから何が起こるんだろうね…？",
-	easter_egg_5 = "<ch>時間は刻々と過ぎていく...",
-	easter_egg_6 = "<ch>もうすぐだよ！",
-	easter_egg_7 = "<ch>パーティーは今にも始まるよ...",
-	easter_egg_8 = "<ch>時間を確認して。まだか？",
-	easter_egg_9 = "<ch>気をつけよう、時間は過ぎていく...",
-	easter_egg_10 = "<ch>リラックスして。すぐに明日が来るよ。",
-	easter_egg_11 = "<ch>早く寝よう！早く明日になってほしい！",
-	easter_egg_12 = "<ch>忍耐は美徳",
-	easter_egg_13 = "<ch>https://youtu.be/9jK-NcRmVcw",
+	-- Anniversary
 	anniversary = "<bv>来週（フランス時間）Parkourコインが2倍になり、Parkourの誕生週にはすべてのパワーが使用可能になります！",
 	anniversary_start = "<rose>Parkourの誕生週です！Parkourコインが2倍になり、すべてのパワーが使用可能です。応援とこのモジュールをプレイしていただきありがとうございます。",
 	anniversary_end = "<rose>Parkourの誕生週が終了しました。応援とこのモジュールをプレイしていただきありがとうございます。",
-
-	-- Records
-	records_enabled = "<v>[#] <d>このルームではRecordsモードが有効です。パワーは無効で、statsも保存されません。\nRecordsについて詳しくはこちら：<b>%s</b>",
-	records_admin = "<v>[#] <d>あなたはこのルームの管理者です。「<b>!map</b>」、 「<b>!setcp</b>」、「 <b>!pw</b>」、「<b>!time</b>」というコマンドを使うことができます。",
-	records_completed = "<v>[#] <d>マップをクリアしました！やり直したい場合は、「<b>!redo</b>」と入力してください。",
-	records_submit = "<v>[#] <d>すごい！このルームで最速タイムを出したようですね。記録を提出したい場合、「<b>!submit</b>」と入力してください。",
-	records_invalid_map = "<v>[#] <r>このマップはParkourのローテーションに入っていないようです。記録は提出できません。",
-	records_not_fastest = "<v>[#] <r>このルームの一番速いプレイヤーはあなたではないようです...。",
-	records_already_submitted = "<v>[#] <r>このマップの記録はすでに提出されています！",
-	records_submitted = "<v>[#] <d>マップ<b>%s</b>の記録が提出されました。",
 
 	-- Quests
 	daily_q = "デイリー",
