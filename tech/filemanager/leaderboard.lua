@@ -1,5 +1,5 @@
 -- Reads and writes leaderboard strings: rows of {id, name, score, community}
--- with fields joined by \2 and rows by \1, the same layout SplitRW uses.
+-- with fields joined by \2 and rows by \1
 -- A global since modules are close to the 200 locals limit.
 do
   local gmatch, concat, tonumber = string.gmatch, table.concat, tonumber

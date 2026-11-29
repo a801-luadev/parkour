@@ -2,7 +2,7 @@ local files = {
 	init = 17, -- ranks, maps, maps2, maps3, maps4, maps5, map_polls
 	leaderboard = 77, -- ranking, weekly
 	sanction = 84, -- sanction
-	shop = 54, -- shop
+	shop = 64, -- shop
 	npc = 51, -- npc, xml
 }
 

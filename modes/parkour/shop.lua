@@ -585,125 +585,136 @@ do
 	end
 
 	local sort, max = table.sort, math.max
-	local in_shop, last_id = {}, 0
+	local last_id = 0
 	local should_save = false
 	local room_skins_last_id = 9000
 
+	-- Each shop tab is its built-in skins without a currency (the default),
+	-- the room's unsaved skins, the file's skins in the file's order (shop
+	-- order, by price), then the built-in currency skins: no sort on load.
+	-- heads / tails: the built-in skins without / with a currency, per tab
+	local heads, tails = {}, {}
+
+	-- the tab's default first, then by price
+	local function byPrice(a, b)
+		if a == b then return false end
+		if default_skins_by_cat[a.tab] == a.id then return true end
+		if default_skins_by_cat[b.tab] == b.id then return false end
+		return a.price < b.price
+	end
+
 	local function prepareSkins()
-		local tab
 		for i=0, 9 do
 			shop_items[i]._len = #shop_items[i]
+			heads[i], tails[i] = {}, {}
 		end
+		local list
 		for id, skin in next, shop_skins do
 			skin.id = id
 			skin.price = skin.price or -1
 			skin.so = skin.so or default_skins_by_cat[skin.tab] or 0
-			tab = shop_items[skin.tab]
-			tab._len = tab._len + 1
-			tab[tab._len] = skin
-			in_shop[id] = true
+			list = skin.currency and tails[skin.tab] or heads[skin.tab]
+			list[#list + 1] = skin
 			last_id = max(last_id, id)
+		end
+		for i=1, 9 do
+			sort(heads[i], byPrice)
+			sort(tails[i], byPrice)
 		end
 		shop_state.last_id = last_id
 	end
 
-	local function shopSorter(a, b)
-		if default_skins_by_cat[a.tab] == a.id then
-			return true
-		end
-		if default_skins_by_cat[b.tab] == b.id then
-			return false
-		end
-		if a.currency and not b.currency then
-			return false
-		end
-		if not a.currency and b.currency then
-			return true
-		end
-		return a.price < b.price
-	end
+	prepareSkins()
 
-	local function reorderShop()
-		for i=1, 7 do
-			sort(shop_items[i], shopSorter)
+	-- order: the file's skins in the file's order (ShopRW.decode)
+	local function fillTabs(order, count)
+		local list, old
+		local lens = {}
+		for tab=1, 9 do
+			if tab ~= 8 then
+				list = shop_items[tab]
+				lens[tab] = list._len
+				list._len = 0
+				for _, skin in ipairs(heads[tab]) do
+					list._len = list._len + 1
+					list[list._len] = skin
+				end
+			end
 		end
-		sort(shop_items[9], shopSorter)
-	end
-
-	local function prepareFileSkins(skins, map, start, last)
-		local tab, id, skin
-		for i=start, last do
-			id = map[i]
-			if id and not in_shop[id] then
-				skin = skins[id]
-				tab = shop_items[skin.tab]
-				tab._len = tab._len + 1
-				tab[tab._len] = skin
-				in_shop[id] = true
+		for _, skin in next, room_skins do
+			list = shop_items[skin.tab]
+			list._len = list._len + 1
+			list[list._len] = skin
+		end
+		local skin
+		for index=1, count do
+			skin = order[index]
+			-- a built-in skin's id in the file: the built-in one is listed
+			if not shop_skins[skin.id] then
+				list = shop_items[skin.tab]
+				list._len = list._len + 1
+				list[list._len] = skin
+			end
+		end
+		for tab=1, 9 do
+			if tab ~= 8 then
+				list = shop_items[tab]
+				for _, skin in ipairs(tails[tab]) do
+					list._len = list._len + 1
+					list[list._len] = skin
+				end
+				for index=list._len + 1, lens[tab] do
+					list[index] = nil
+				end
 			end
 		end
 	end
 
-	prepareSkins()
-	reorderShop()
+	-- the built-in skins until the file loads
+	fillTabs({}, 0)
 
 	onEvent("GameDataLoaded", function(data)
-		if data.shop then
-			-- data changed
-			if SplitRW.shouldParse(data.shop, shop_state) then
-				-- reset state, we need to re-parse everything
-				shop_state = {
-					items = shop_state.items, -- reuse existing tables
-					ts = data.shop.ts,
-					last_id = data.shop.last_id,
-				}
-			elseif shop_state.parsed then
-				-- there's no change and everything is already parsed
-				-- we are ready to make changes
-				if should_save then
-					should_save = false
+		local shop = data.shop
+		if not shop then return end
 
-					local last_id = shop_state.last_id
-					for key, skin in next, room_skins do
-						last_id = last_id + 1
-						skin.id = last_id
-						in_shop[skin.id] = true -- all room_skins are added in shop
-						SplitRW.update(shop_state, skin, "shop")
-					end
+		if shop_state.ts and shop_state.ts >= shop.ts then
+			-- the file we have: the room's skins can be saved into it
+			if should_save then
+				should_save = false
 
-					-- This is fine since everything is saved in file_skins now
-					room_skins = {}
-					room_skins_last_id = 9000
+				local last_id = shop_state.last_id
+				for key, skin in next, room_skins do
+					last_id = last_id + 1
+					skin.id = last_id
+					file_skins[last_id] = skin
+				end
+				-- they're in file_skins now, and stay where they are in the tabs
+				room_skins = {}
+				room_skins_last_id = 9000
 
-					local updated = SplitRW.dump(shop_state)
-					if not updated then
-						return
-					end
+				shop.skins = ShopRW.encode(file_skins)
+				shop.last_id = last_id
+				shop.ts = os.time()
+				-- what we save is what we have: no decode when it loads back
+				shop_state.last_id, shop_state.ts = last_id, shop.ts
 
-					data.shop.skins = updated
-					data.shop.last_id = last_id
-					data.shop.ts = os.time()
+				eventSavingFile(nil, data, "shop")
 
-					eventSavingFile(nil, data, "shop")
-
-					for player in next, in_room do
-						if ranks.admin[player] then
-							sendChatFmt("<rose>Room skins have been saved, new shop last_id is %s", player, last_id)
-						end
+				for player in next, in_room do
+					if ranks.admin[player] then
+						sendChatFmt("<rose>Room skins have been saved, new shop last_id is %s", player, last_id)
 					end
 				end
-				return
 			end
-
-			file_skins = SplitRW.parse(data.shop.skins, shop_state, 300, "shop")
-
-			prepareFileSkins(file_skins, shop_state.indexMap, shop_state.prev, shop_state.index - 1)
-			reorderShop()
-
-			if shop_state.parsed then
-				translatedChatMessage("shop_loaded")
-			end
+			return
 		end
+
+		shop_state.ts, shop_state.last_id = shop.ts, shop.last_id
+		-- the same tables for skins already here (equipped skins, tabs)
+		local _, order, count = ShopRW.decode(shop.skins, file_skins)
+		fillTabs(order, count)
+		shop_state.parsed = true
+		translatedChatMessage("shop_loaded")
 	end)
 
 	local actions, pactions = {}, {}
@@ -800,13 +811,11 @@ do
 		skin.id = room_skins_last_id
 		room_skins[skin.id] = skin
 
-		local objId = default_skins_by_cat[category]
 		local scale = tonumber(args[4])
 		local x = tonumber(args[5])
 		local y = tonumber(args[6])
 		local shopScale = tonumber(args[7]) or scale
 
-		skin.so = objId
 		skin.img = image
 		skin.scale = scale
 		skin.x = x
@@ -870,11 +879,9 @@ do
 		end
 
 		local value = args[4]
+		-- saved with the room's skins (!shop save); ShopRW.encode leaves
+		-- defaults out
 		skin[key] = fn(value)
-
-		if file_skin then
-			SplitRW.update(shop_state, skin, "shop")
-		end
 
 		sendChatFmt("skin_%s.%s = %s", player, id, key, tostring(skin[key]))
 	end

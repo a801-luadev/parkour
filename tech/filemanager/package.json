@@ -5,7 +5,7 @@
 	},
 	{
 		"type": "require-file",
-		"file": "tech/filemanager/split.lua"
+		"file": "tech/filemanager/shop.lua"
 	},
 	{
 		"type": "require-file",

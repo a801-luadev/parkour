@@ -1534,25 +1534,19 @@ local shop_skins = {
   },
 }
 
-local shop_state = {
-  parsed = true,
-  count = 0,
-  all = {},
-  items = {},
-  indexMap = {},
-}
-local last_id = 0
+local skins, count, last_id = {}, 0, 0
 
 local t = os.time()
 for i=1, #shop_skins do
-  SplitRW.update(shop_state, shop_skins[i], "shop")
+  skins[shop_skins[i].id] = shop_skins[i]
+  count = count + 1
   last_id = math.max(last_id, shop_skins[i].id or 0)
 end
 
-local shop_file_content = SplitRW.dump(shop_state)
-print("Shop initialized with "..shop_state.count.." skins (last: "..last_id..") and " .. #shop_file_content .. " bytes in " ..(os.time()-t).."ms")
+local shop_file_content = ShopRW.encode(skins)
+print("Shop initialized with "..count.." skins (last: "..last_id..") and " .. #shop_file_content .. " bytes in " ..(os.time()-t).."ms")
 
-saveFile(54, {
+saveFile(64, {
   shop = {
     ts = os.time(),
     last_id = last_id,
