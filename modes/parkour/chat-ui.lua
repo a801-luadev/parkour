@@ -203,7 +203,8 @@ newCmd({ name = "verify",
 		if not checkCooldown(player, "verify", 120 * 1000) then
 			return translatedChatMessage("cooldown", player)
 		end
-		sendPacket("common", packets.rooms.verify, player .. "\000" .. args[1])
+		local info = room.playerList[player]
+		sendPacket("common", packets.rooms.verify, player .. "\000" .. (info and info.id or 0) .. "\000" .. args[1])
 		translatedChatMessage("verify_sent", player)
 	end
 })
