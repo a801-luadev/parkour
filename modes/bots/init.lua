@@ -59,6 +59,12 @@ local function sanction_row(sanction, id)
 	}
 end
 
+-- set_skin's fields and their types (ShopRW's skin fields)
+local skin_fields = {
+	id = "number", tab = "number", price = "number", img = "string", hidden = "boolean",
+	shop_img = "string", scale = "number", shop_scale = "number", x = "number", y = "number", so = "number",
+}
+
 local function apply_file_operation(data, operation, file, raw_data)
 	local action = operation[2]
 	if action == 'fetch' then
@@ -100,11 +106,11 @@ local function apply_file_operation(data, operation, file, raw_data)
 
 		return
 	elseif action == 'get_skin' then
+		if not data.shop then return "no shop field" end
 		local id = tonumber(operation[3])
 		if not id then return "invalid id" end
 
-		local data = "\1" .. data.shop.skins .. "\1"
-		local skin = SplitRW.find(data, "shop", id)
+		local skin = ShopRW.decode(data.shop.skins)[id]
 
 		tfm.exec.playMusic(
 			'skin:' .. tostring(id),
@@ -113,24 +119,43 @@ local function apply_file_operation(data, operation, file, raw_data)
 		)
 		return
 	elseif action == 'set_skin' then
-		local done, skin = pcall(json.decode, operation[3])
-		if not done then
+		if not data.shop then return "no shop field" end
+		local done, fields = pcall(json.decode, operation[3])
+		if not done or type(fields) ~= "table" then
 			return "invalid value: " .. tostring(operation[3])
 		end
 
-		if not skin.id then
-			skin.id = data.shop.last_id + 1
+		-- the given fields over the skin's current ones; no id: a new skin
+		local skins = ShopRW.decode(data.shop.skins)
+		local id = tonumber(fields.id) or data.shop.last_id + 1
+		local skin = skins[id] or {id = id, price = -1, hidden = false}
+		for key, value in next, fields do
+			local kind = skin_fields[key]
+			if not kind then return "unknown field: " .. tostring(key) end
+			if kind == "number" then
+				value = tonumber(value)
+				if not value then return "not a number: " .. key end
+			elseif kind == "boolean" then
+				value = value == true
+			else
+				value = tostring(value)
+			end
+			-- a skin never changes tab: player data keeps equipped skins by tab
+			if key == "tab" and skins[id] and value ~= skin.tab then
+				return "a skin can't change tab"
+			end
+			skin[key] = value
 		end
+		skin.id = id
 		if not skin.tab then return "need tab" end
-
-		local shop_data = "\1" .. data.shop.skins .. "\1"
-		shop_data = SplitRW.updateSingle(shop_data, skin, "shop")
-
-		if shop_data then
-			data.shop.ts = os.time()
-			data.shop.last_id = math.max(data.shop.last_id, skin.id)
-			data.shop.skins = shop_data:sub(2, -2)
+		if skin.tab < 1 or skin.tab > 9 or skin.tab == 8 or skin.tab % 1 ~= 0 then
+			return "tab must be 1-9 except 8"
 		end
+		skins[id] = skin
+
+		data.shop.ts = os.time()
+		data.shop.last_id = math.max(data.shop.last_id, id)
+		data.shop.skins = ShopRW.encode(skins)
 
 		tfm.exec.playMusic(
 			'skin:' .. tostring(id),
