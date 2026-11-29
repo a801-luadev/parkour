@@ -118,6 +118,7 @@ end
 
 onEvent("ParsedTextAreaCallback", function(id, player, action, args)
 	if action == "report" then
+		if not room.playerList[args] then return end
 		ReportInterface:updatePartial(player, 2, args)
 	end
 end)
