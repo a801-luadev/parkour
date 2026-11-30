@@ -218,7 +218,8 @@ else
 	submode = string.match(room.name, "^[^a-zA-Z]-([a-z_]+)", pos)
 
 	local nameLength = string.len(room.name)
-	if nameLength > 45 then 
+	local control_chars = string.find(room.name, "%c")
+	if nameLength > 45 or control_chars then 
 		local password = generateRandomString(10)
 		tfm.exec.setRoomPassword(password)
 		translatedChatMessage("room_name_length")
