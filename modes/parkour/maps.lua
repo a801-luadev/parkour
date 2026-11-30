@@ -667,7 +667,12 @@ newCmd({ name = "map",
 			end
 
 			if args[1]:sub(1, 1):lower() == 'd' then
-				local difficulty = math.max(1, math.min(5, math.floor(tonumber(args[1]:sub(2)))))
+				local difficulty = tonumber(args[1]:sub(2))
+				if not difficulty then
+					translatedChatMessage("invalid_syntax", player)
+					return
+				end
+				difficulty = math.max(1, math.min(5, math.floor(difficulty)))
 				count_stats = false
 				newMap(difficulty, difficulty)
 			else
