@@ -585,6 +585,10 @@ do
     end)
 
     onEvent("TextAreaCallback", function(id, player, event)
+      -- a client can send these at any time: only while the ritual's UI is up
+      if halloween.state ~= DEPOSIT or not halloween.cauldron.active then return end
+      if not halloween_cauldron.isOpen(player) then return end
+
       if event == "cauldron_clear_all" then
         halloween_cauldron.clearAll(player)
         return
@@ -592,6 +596,7 @@ do
         halloween_cauldron.addAll(player)
         return
       elseif event == "cauldron_ready" then
+        if not checkCooldown(player, "cauldron_ready", 1000) then return end
         if not halloween_cauldron.hasDeposits(player) then
           return
         end

@@ -307,6 +307,10 @@ local function HalloweenInterface(halloween)
     return hasDeposits(player)
   end
 
+  function cauldron.isOpen(player)
+    return isOpen[player]
+  end
+
   function cauldron.updateReadyButton(player)
     if not isOpen[player] then return end
     local readyText = halloween.cauldron.ready[player] and translatedMessage("halloween_cancel", player) or translatedMessage("halloween_ready", player)
