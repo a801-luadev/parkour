@@ -1120,65 +1120,6 @@ newCmd({ name = "sync",
 	logCmd(cmd, playerName, args)
 end })
 
-newCmd({ name = "kick",
-	rank = "admin",
-	min_args = 1,
-	fn = function(playerName, args, cmd)
-	if playerName ~= "Parkour#0568" then
-		return
-	end
-
-	local target = args[1]
-
-	if target == "*" then
-		for name in next, room.playerList do
-			tfm.exec.kickPlayer(name)
-		end
-		return
-	end
-
-	if args[2] then
-		local file = players_file[target]
-		if file and in_room[target] then
-			file.kick = tonumber(args[2])
-			savePlayerData(target)
-		end
-	end
-
-	tfm.exec.kickPlayer(target)
-	chatlogCmd(cmd, playerName, args)
-	logCmd(cmd, playerName, args)
-end })
-
-newCmd({ name = "claim",
-	rank = "admin",
-	min_args = 3,
-	fn = function(playerName, args)
-	if playerName ~= "Parkour#0568" then return end
-
-	local target, nonce, nextCmd = args[1], args[2], args[3]
-	local file = players_file[target]
-	if not file then return end
-
-	nonce = tonumber(nonce)
-	if not nonce or file.claim and file.claim >= nonce then return end
-
-	file.claim = nonce
-	savePlayerData(target)
-
-	chatlogCmd(cmd, playerName, args)
-	args.chatlogged = false
-
-	table.remove(args, 1)
-	table.remove(args, 1)
-	table.remove(args, 1)
-	args[0] = string.lower(nextCmd)
-	args._len = args._len - 3
-	args[-1] = table.concat(args, ' ', 0, args._len)
-	execCmd(playerName, args)
-	translatedChatMessage("claim_done", target)
-end })
-
 newCmd({ name = "ping",
 	perm = "ping",
 	fn = function(playerName, args)
