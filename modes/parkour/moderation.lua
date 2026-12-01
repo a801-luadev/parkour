@@ -4,6 +4,19 @@ local ban_requests = {} -- target -> list of {moderator, time, ts}
 local sanction_requests = {} -- target -> moderator -> needs a sanction file lookup
 local reported = {}
 
+-- the bots' kick packet: name -> when to kick them even if the answer
+-- (action_saved) wasn't sent by then
+local kick_after_sent = {}
+local KICK_ANSWER_WAIT = 15000
+
+-- never in a tribe house: a kick's end in their data still applies in
+-- parkour rooms
+local function kickPlayer(name)
+	if not is_tribe then
+		tfm.exec.kickPlayer(name)
+	end
+end
+
 -- false until the first sanction load has filled bans (game.lua holds wins
 -- until then)
 sanction_ready = false
@@ -769,6 +782,36 @@ onEvent("PlayerDataTimeout", function(name, kind)
 	end
 end)
 
+-- !kill and the bots' kill packet: the player is in the room, their data
+-- loaded. kill_logs is the bots' confirmation: by_bot adds a last field.
+local function applyKill(target, minutes, moderator, by_bot)
+	reported[target] = nil
+
+	local pdata = players_file[target]
+	sendPacket(
+		"common",
+		packets.rooms.kill_logs,
+		target .. "\000" ..
+		minutes .. "\000" ..
+		moderator .. "\000" ..
+		room.playerList[target].id .. "\000" ..
+		(pdata.killed or '') .. "\000" ..
+		(pdata.kill or '') .. "\000" ..
+		(pdata.killedby or '') .. "\000" ..
+		room.shortName ..
+		(by_bot and "\0001" or "")
+	)
+
+	pdata.killedby = moderator
+	pdata.killed = os.time() + minutes * 60 * 1000
+	pdata.kill = minutes
+	savePlayerData(target)
+
+	sendChatFmt("<V>%s <j>can't use their powers for <b>%s</b> minutes.", nil, target, minutes)
+	translatedChatMessage("killed", target, minutes)
+	checkKill(target)
+end
+
 newCmd({ name = "kill",
 	perm = "kill",
 	min_args = 2,
@@ -793,34 +836,13 @@ newCmd({ name = "kill",
 
 	reported[requestplayer] = nil
 
-	local pdata = players_file[requestplayer]
-	if not pdata then
+	if not players_file[requestplayer] then
 		sendChatFmt("<r>Pdata of %s hasn't loaded yet.", player, requestplayer)
 		return
 	end
 
 	chatlogCmd(cmd, player, args)
-	sendPacket(
-		"common",
-		packets.rooms.kill_logs,
-		requestplayer .. "\000" ..
-		killedTime .. "\000" ..
-		player .. "\000" ..
-		roomPlayer.id .. "\000" ..
-		(args[3] or '') .. "\000" ..
-		pdata.killed .. "\000" ..
-		pdata.kill .. "\000" ..
-		(pdata.killedby or '-')
-	)
-
-	pdata.killedby = player
-	pdata.killed = os.time() + killedTime * 60 * 1000
-	pdata.kill = killedTime
-	savePlayerData(requestplayer)
-
-	sendChatFmt("<V>%s <j>can't use their powers for <b>%s</b> minutes.", nil, requestplayer, killedTime)
-	translatedChatMessage("killed", requestplayer, killedTime)
-	checkKill(requestplayer)
+	applyKill(requestplayer, killedTime, player)
 end })
 
 newCmd({ name = "file",
@@ -1196,12 +1218,85 @@ onEvent("PacketReceived", function(channel, id, packet)
 				translatedChatMessage("report_" .. response, target)
 			end
 		end
+
+	elseif id == packets.bots.kill then
+		local target, minutes, moderator = packetFields(packet)
+		minutes = tonumber(minutes)
+		if minutes and moderator and actionTarget(target) then
+			applyKill(target, minutes, moderator, true)
+		end
+
+	elseif id == packets.bots.kick then
+		-- name \0 end (ms, 1 forever, empty: only out of the room)
+		-- action_saved answers once the end is saved
+		local target, kick = packetFields(packet)
+		if not room.playerList[target] then return end
+
+		kick = tonumber(kick)
+		local file = actionTarget(target)
+		if kick and file then
+			file.kick = kick
+			savePlayerData(target)
+			actionSaved("kick", target, kick)
+			-- out once the answer is sent: a room closes with its last player
+			-- and the answer with it (the saved end kicks them on a later join)
+			kick_after_sent[target] = os.time() + KICK_ANSWER_WAIT
+		else
+			kickPlayer(target)
+		end
+
+	elseif id == packets.bots.close_room then
+		if packet ~= room.name or is_tribe then return end
+		for name in next, room.playerList do
+			kickPlayer(name)
+		end
+
+	elseif id == packets.bots.claim_coins then
+		-- name \0 nonce \0 coins, once per nonce (the bot's claim ts)
+		local target, nonce, coins = packetFields(packet)
+		local file = actionTarget(target)
+		nonce, coins = tonumber(nonce), tonumber(coins)
+		if not nonce or not coins or not file then return end
+		if file.claim and file.claim >= nonce then return end
+
+		file.claim = nonce
+		file.coins = file.coins + coins
+		savePlayerData(target)
+		actionSaved("claim", target, nonce)
+		translatedChatMessage("claim_done", target)
+	end
+end)
+
+onEvent("PacketsSent", function(channel)
+	if channel ~= "common" or next(kick_after_sent) == nil then return end
+	-- every answer queued is in this write: all of them out
+	local queued = kick_after_sent
+	kick_after_sent = {}
+	for name in next, queued do
+		kickPlayer(name)
+	end
+end)
+
+onEvent("Loop", function()
+	if next(kick_after_sent) == nil then return end
+	-- the answer wasn't sent in time: out anyway
+	local now, due = os.time()
+	for name, limit in next, kick_after_sent do
+		if now >= limit then
+			due = due or {}
+			due[#due + 1] = name
+		end
+	end
+	if not due then return end
+	for i = 1, #due do
+		kick_after_sent[due[i]] = nil
+		kickPlayer(due[i])
 	end
 end)
 
 onEvent("PlayerDataParsed", function(player, data)
 	if data and data.kick and (data.kick == 1 or os.time() < data.kick) then
-		tfm.exec.kickPlayer(player)
+		kickPlayer(player)
 	end
 end)
 end

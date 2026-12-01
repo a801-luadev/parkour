@@ -323,7 +323,11 @@ onEvent("NewPlayer", function(player)
 
 	channels.canRead = true
 	file_updates = nil
-	tfm.exec.playMusic('files', json.encode(files), 0, false, false, parkour_bot)
+	-- every id the bot exchanges with the module: it uses what the module names
+	tfm.exec.playMusic('bot_init', json.encode({
+		protocol = 1,
+		files = files, packets = packets, callbacks = callbacks, textareas = textareas,
+	}), 0, false, false, parkour_bot)
 	lock_room()
 end)
 

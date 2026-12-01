@@ -95,6 +95,19 @@ function giveBadge(file, player, group, badge, best)
 	end
 	return true
 end
+
+function actionTarget(name)
+	return in_room[name] and room.playerList[name] and players_file[name]
+end
+
+-- tells the bots a packet's change is in a player's saved data, and where
+function actionSaved(kind, name, key)
+	sendPacket(
+		"common", packets.rooms.action_saved,
+		kind .. "\000" .. name .. "\000" .. key .. "\000" .. room.shortName
+	)
+end
+
 titles = {
 	piglet = {
 		code = "T_496",

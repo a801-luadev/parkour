@@ -484,21 +484,23 @@ newCmd({ name = {"langue", "lang"},
 		end
 	end })
 
+local function forceStats(player)
+	count_stats = true
+	if player then
+		sendChatFmt("count_stats set to true", player)
+	end
+	updateStatsCount()
+	showStats()
+end
+
 newCmd({ name = "forcestats",
 	perm = "force_stats",
 	log = true,
 	chatlog = true,
 	fn = function(player, args)
-		if args[1] and args[1] ~= room.currentMap then
-			return
-		end
-
-		count_stats = true
-		tfm.exec.chatMessage("<v>[#] <d>count_stats set to true", player)
 		args[1] = room.currentMap
 		args[2] = room.xmlMapInfo and room.xmlMapInfo.permCode or -1
-		updateStatsCount()
-		showStats()
+		forceStats(player)
 	end })
 
 newCmd({ name = "room",
@@ -667,6 +669,20 @@ onEvent("PacketReceived", function(channel, id, packet)
 			room.shortName .. "\000" ..
 			table.concat(names, "\001")
 		)
+	elseif id == packets.bots.give_badge then
+		local target, group, badge, best = packetFields(packet)
+		local file = actionTarget(target)
+		group, badge = tonumber(group), tonumber(badge)
+		if not group or not badge or not file then return end
+
+		if giveBadge(file, target, group, badge, best == "1") then
+			savePlayerData(target)
+			actionSaved("badge", target, group .. ":" .. badge)
+		end
+	elseif id == packets.bots.force_stats then
+		local map, mapper = packetFields(packet)
+		if map ~= room.currentMap then return end
+		forceStats(in_room[mapper] and mapper)
 	end
 end)
 end
