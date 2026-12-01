@@ -4,9 +4,11 @@
 	pipeHandler(pipe, data)
 	channelHandler(load_now)
 	sendPacket(channel, id, packet)
+	packetFields(packet)
 
 	eventPacketReceived(channel, id, packet)
 	eventRawPacketsReceived(channel, pipe, data) -- if defined, replaces eventPacketReceived
+	eventPacketsSent(channel) -- a write channel's buffer was saved to its pipe
 ]]
 
 channels = {
@@ -109,6 +111,16 @@ function sendPacket(channel, id, packet)
 	channel.buffer = buffer
 end
 
+-- a packet's fields (joined with \0); only for packets the bots send
+function packetFields(packet)
+	local fields, n = {}, 0
+	for field in string.gmatch(packet .. "\000", "([^\000]*)\000") do
+		n = n + 1
+		fields[n] = field
+	end
+	return table.unpack(fields, 1, n)
+end
+
 function pipeHandler(pipe, data)
 	local channel = channels[pipe]
 	if not channel then return end -- not a channel!
@@ -177,6 +189,9 @@ function pipeHandler(pipe, data)
 		end
 
 		system.savePlayerData(pipe, (now + channel.ttl) .. buffer)
+		if eventPacketsSent then
+			eventPacketsSent(channel.name)
+		end
 	end
 end
 onEvent("PlayerDataLoaded", pipeHandler)
