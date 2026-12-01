@@ -293,21 +293,11 @@ newCmd({ name = "give",
 				return tfm.exec.chatMessage(
 					"<v>[#] <r>that group has ids 0-" .. #badges[group] .. " but u want " .. badge .. "?", player
 				)
-			elseif badges[group].filePriority then
-				return tfm.exec.chatMessage("<v>[#] <r>that badge group can only be affected by bots", player)
 			end
 
-			if args[5] == "best" then
-				if file.badges[group] >= badge then
-					return tfm.exec.chatMessage("<v>[#] <r>current badge is the same or better", player)
-				end
+			if not giveBadge(file, target, group, badge) then
+				return tfm.exec.chatMessage("<v>[#] <r>they already have that badge", player)
 			end
-
-			file.badges[group] = badge
-			if badge > 0 then
-				NewBadgeInterface:show(target, group, badge)
-			end
-
 			tfm.exec.chatMessage("<v>[#] <d>badge group " .. group .. " affected on player " .. target, player)
 
 		elseif thing == "migration" then

@@ -1397,13 +1397,7 @@ onEvent("PlayerCompleted", function(player, info, file)
 				)
 			end
 
-			local badge = math.ceil((hour_count - 29) / 5)
-			if badge <= #badges[4] then
-				if file.badges[4] == 0 or file.badges[4] < badge then
-					file.badges[4] = badge
-					NewBadgeInterface:show(player, 4, badge)
-				end
-			end
+			giveBadge(file, player, 4, math.ceil((hour_count - 29) / 5), true)
 		end
 
 		if first_player == nil then

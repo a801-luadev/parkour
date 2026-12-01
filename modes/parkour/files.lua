@@ -57,13 +57,9 @@ badges = { -- badge id, small image, big image
 		{16, "img@19fbafbbcac", "img@19fbafbb1ce"}, -- 70
 	},
 	[5] = { -- discord
-		-- filePriority = true, -- always takes the value from the file
-
 		{17, "1746ef93af1.png", "1746ef8f813.png"},
 	},
 	[6] = { -- records
-		-- filePriority = true,
-
 		{18, "1755b8540b8.png", "1755b851704.png"}, -- 1
 		{19, "1755b858a36.png", "1755b85628e.png"}, -- 5
 		{20, "1755b85f345.png", "1755b85cc7e.png"}, -- 10
@@ -85,6 +81,20 @@ badges = { -- badge id, small image, big image
 		{32, "img@19a0404cea1", "img@19a04047b46"},
 	},
 }
+
+function giveBadge(file, player, group, badge, best)
+	local list = badges[group]
+	if not list or badge ~= 0 and not list[badge] then return false end
+
+	local current = file.badges[group]
+	if current == badge or best and current > badge then return false end
+
+	file.badges[group] = badge
+	if badge > 0 then
+		NewBadgeInterface:show(player, group, badge)
+	end
+	return true
+end
 titles = {
 	piglet = {
 		code = "T_496",
