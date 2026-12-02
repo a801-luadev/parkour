@@ -169,6 +169,22 @@ newCmd({ name = "npc",
 end })
 
 local mouseImages = {}
+
+-- The image turns with keys 0 and 2 and squashes while 3 is held
+local function bindImageKeys(player, active)
+  bindKeyboard(player, 0, true, active)
+  bindKeyboard(player, 2, true, active)
+  bindKeyboard(player, 3, true, active)
+  bindKeyboard(player, 3, false, active)
+end
+
+local function setMouseImage(player, img)
+  if not mouseImages[player] ~= not img then
+    bindImageKeys(player, img and true or false)
+  end
+  mouseImages[player] = img
+end
+
 local function applyImage(player, img, factorY)
   if mouseImages[player] and mouseImages[player][0] then return img[2] or 0 end
   return tfm.exec.addImage(img[1], img[10] .. player, img[5], img[6], nil, img[3] * img[4] * img[9], img[4] * factorY, 0, img[7], 0.5 * img[3] * img[9], 0.5, false)
@@ -220,10 +236,11 @@ newCmd({ name = "image",
 
   if playerName == "*" then
     if imageURL == "remove" then
-      for _, img in next, mouseImages do
+      for name, img in next, mouseImages do
         if img[2] then
           tfm.exec.removeImage(img[2], false)
         end
+        bindImageKeys(name, false)
       end
       mouseImages = {}
       return
@@ -242,7 +259,7 @@ newCmd({ name = "image",
           end
         end
 
-        mouseImages[name] = img
+        setMouseImage(name, img)
         translatedChatMessage("new_image", name)
       end
       return
@@ -258,7 +275,7 @@ newCmd({ name = "image",
   end
 
   if imageURL == "remove" then
-    mouseImages[playerName] = nil
+    setMouseImage(playerName, nil)
     return
   elseif not mouseImages[playerName] or mouseImages[playerName][1] ~= imageURL then
     translatedChatMessage("new_image", playerName)
@@ -272,8 +289,15 @@ newCmd({ name = "image",
       return translatedChatMessage("invalid_syntax", player)
     end
   end
-  mouseImages[playerName] = img
+  setMouseImage(playerName, img)
 end })
+
+onEvent("NewPlayer", function(player)
+  -- bindKeyboard forgot their keys when they left
+  if mouseImages[player] then
+    bindImageKeys(player, true)
+  end
+end)
 
 onEvent("Keyboard", function(player, key, down)
   local img = mouseImages[player]

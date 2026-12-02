@@ -6,3 +6,10 @@ AfkInterface = Interface.new(100, 50, 600, 300, true)
 		alpha = 0,
 		translation = "afk_popup"
 	})
+	-- a press closes it (game.lua's Keyboard listener)
+	:onUpdate(function(self, player)
+		moveKeys.bind(player)
+	end)
+	:onRemove(function(self, player)
+		moveKeys.unbind(player)
+	end)

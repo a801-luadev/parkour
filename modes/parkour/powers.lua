@@ -40,25 +40,24 @@ function bindKeyboard(player, key, down, active)
 		if not active then return end
 
 		keyInfo = {
-			[down] = 1,
+			[down] = 0,
 			[not down] = 0
 		}
 		keybindings[player][key] = keyInfo
-	elseif active then
-		keyInfo[down] = keyInfo[down] + 1
-	else
-		keyInfo[down] = keyInfo[down] - 1
 	end
 
-	if keyInfo[down] < 0 then
-		keyInfo[down] = 0
-		return
-	end
-
-	if keyInfo[down] == 1 then
-		system.bindKeyboard(player, key, down, true)
-	elseif keyInfo[down] == 0 then
-		system.bindKeyboard(player, key, down, false)
+	-- the game is told only when the first one binds or the last one unbinds
+	local count = keyInfo[down]
+	if active then
+		keyInfo[down] = count + 1
+		if count == 0 then
+			system.bindKeyboard(player, key, down, true)
+		end
+	elseif count > 0 then
+		keyInfo[down] = count - 1
+		if count == 1 then
+			system.bindKeyboard(player, key, down, false)
+		end
 	end
 end
 
@@ -1072,6 +1071,30 @@ function getPowerUpgrade(completed, pos, power, strict, with_review)
 	return power
 end
 
+-- Binds or unbinds the keys of a player's triggers, the same keys both ways
+-- as long as the triggers don't change in between
+local function bindTriggers(player, triggers, active)
+	bindKeyboard(player, 0, true, active)
+	bindKeyboard(player, 2, true, active)
+	bindKeyboard(player, 113, true, active)
+
+	local list, click
+	for key in next, triggers do
+		bindKeyboard(player, key, true, active)
+
+		list, click = triggers[key], false
+		for index = 1, list._count do
+			if list[index] and list[index].click then
+				click = true
+			end
+		end
+		-- a click power needs the key held
+		if click then
+			bindKeyboard(player, key, false, active)
+		end
+	end
+end
+
 function bindNecessary(player)
 	if not keys[player] or not players_file[player] or keys.triggers[player] then return end
 
@@ -1104,32 +1127,19 @@ function bindNecessary(player)
 					triggers[key][ triggers[key]._count ] = power
 				elseif key then
 					triggers[key] = {_count = 1, [1] = power}
-					bindKeyboard(player, key, true, true)
-
-					if power.click then
-						bindKeyboard(player, key, false, true)
-					end
 				end
 			end
 		end
 	end
 
-	bindKeyboard(player, 0, true, true)
-	bindKeyboard(player, 2, true, true)
-	bindKeyboard(player, 113, true, true)
-
+	bindTriggers(player, triggers, true)
 	keys.triggers[player] = triggers
 end
 
 function unbind(player)
 	if not keys.triggers[player] then return end
 
-	bindKeyboard(player, 0, true, false)
-	bindKeyboard(player, 2, true, false)
-	bindKeyboard(player, 113, true, false)
-	for key in next, keys.triggers[player] do
-		bindKeyboard(player, key, true, false)
-	end
+	bindTriggers(player, keys.triggers[player], false)
 	system.bindMouse(player, false)
 
 	keys.triggers[player] = nil

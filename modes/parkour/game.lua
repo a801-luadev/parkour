@@ -332,6 +332,37 @@ local function checkTitleAndNextFieldValue(player, title, sumValue, _playerData,
 	end
 end
 
+-- Keys 0-2 are bound only while a press is awaited: the first one on level 1
+-- starts the run timer, and one closes the AFK window. The first press unbinds
+-- them. Movement for the AFK check is read from playerList in the Loop.
+local moveKeys = {}
+do
+	local bound = {}
+
+	function moveKeys.bind(player)
+		if bound[player] then return end
+		bound[player] = true
+		for key = 0, 2 do
+			bindKeyboard(player, key, true, true)
+		end
+	end
+
+	-- Unbinds them unless the run timer still waits for the first press
+	function moveKeys.unbind(player)
+		if not bound[player] then return end
+		if players_level[player] == 1 and not times.generated[player] then return end
+		bound[player] = nil
+		for key = 0, 2 do
+			bindKeyboard(player, key, true, false)
+		end
+	end
+
+	-- bindKeyboard forgets the keys of a player who left
+	function moveKeys.forget(player)
+		bound[player] = nil
+	end
+end
+
 onEvent("NewPlayer", function(player, init)
 	-- Auto kick duplicate souris accounts
 	if player:sub(1, 1) == "*" then
@@ -362,13 +393,7 @@ onEvent("NewPlayer", function(player, init)
 
 	cp_available[player] = 0
 	times.movement[player] = os.time()
-
-	for key = 0, 3 do
-		bindKeyboard(player, key, true, true)
-		if key == 3 then
-			bindKeyboard(player, key, false, true)
-		end
-	end
+	moveKeys.bind(player)
 
 	if levels and player:sub(1, 1) ~= "*" then
 		tfm.exec.respawnPlayer(player)
@@ -423,6 +448,7 @@ onEvent("Keyboard", function(player, key)
 			enableSpecMode(player, false)
 			AfkInterface:remove(player)
 		end
+		moveKeys.unbind(player)
 	end
 end)
 
@@ -451,6 +477,7 @@ onEvent("PlayerLeft", function(player)
 
 	players_file[player] = nil
 	times.movement[player] = nil
+	moveKeys.forget(player)
 	lastPlayerLeft = player
 	actual_player_count = actual_player_count - 1
 
@@ -628,6 +655,7 @@ onEvent("NewGame", function()
 		local size = levels[1].size
 		for player in next, in_room do
 			players_level[player] = 1
+			moveKeys.bind(player)
 			changePlayerSize(player, size)
 			if spec_mode[player] ~= true then
 				tfm.exec.setPlayerScore(player, 1, false)
@@ -662,17 +690,17 @@ onEvent("Loop", function()
 
 		if player_count < min_save then
 			local required = 4 - player_count
-			local to_remove = {}
+			local to_remove, count = {}, 0
 
 			for name in next, AfkInterface.open do
 				enableSpecMode(name, false)
-				to_remove[required] = name
-				required = required - 1
+				count = count + 1
+				to_remove[count] = name
 
-				if required == 0 then break end
+				if count == required then break end
 			end
 
-			for i=1, #to_remove do
+			for i=1, count do
 				AfkInterface:remove(to_remove[i])
 			end
 
@@ -709,6 +737,10 @@ onEvent("Loop", function()
 		for player in next, in_room do
 			info = room.playerList[player]
 			if info then
+				if not info.isDead and (info.movingLeft or info.movingRight or info.isJumping) then
+					times.movement[player] = now
+				end
+
 				if spec_mode[player] or bans[info.id] then
 					if not info.isDead then
 						killPlayer(player, not times.generated[player])
@@ -848,6 +880,9 @@ newCmd({ name = "cp",
 		players_level[player] = checkpoint
 		changePlayerSize(player, levels[checkpoint].size)
 		times.checkpoint[player] = os.time()
+		if checkpoint == 1 and not times.generated[player] then
+			moveKeys.bind(player)
+		end
 		tfm.exec.killPlayer(player)
 		if not victory[player] then
 			tfm.exec.setPlayerScore(player, checkpoint, false)
@@ -934,6 +969,7 @@ newCmd({ name = "redo",
 		changePlayerSize(player, levels[1].size)
 		times.generated[player] = nil
 		times.checkpoint[player] = nil
+		moveKeys.bind(player)
 
 		if victory[player] then
 			victory[player] = nil

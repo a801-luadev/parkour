@@ -35,50 +35,11 @@ do
 		return power
 	end
 
-	local function rebindKeys(player, power, old, new)
-		power = getPowerUpgrade(
-			players_file[player].c,
-			leaderboard[player] or max_leaderboard_rows + 1,
-			powers[power], true
-		)
-		if not power then return end
-
-		local triggers = keys.triggers[player]
-		local oldPowers = triggers[old]
-		if oldPowers then
-			if oldPowers._count == 1 then
-				triggers[old] = nil
-				bindKeyboard(player, old, true, false)
-			else
-				for index = 1, oldPowers._count do
-					if oldPowers[index] == power then
-						oldPowers[index] = nil
-						break
-					end
-				end
-
-				local delete = true
-				for index = 1, oldPowers._count do
-					if oldPowers[index] then
-						delete = false
-						break
-					end
-				end
-				if delete then
-					triggers[old] = nil
-					bindKeyboard(player, old, true, false)
-				end
-			end
-		end
-
-		if not new then return end
-
-		if not triggers[new] then
-			triggers[new] = {_count = 1, [1] = power}
-			bindKeyboard(player, new, true, true)
-		else
-			triggers[new]._count = triggers[new]._count + 1
-			triggers[new][ triggers[new]._count ] = power
+	-- Binds the player's powers again, with their new keys
+	local function rebindKeys(player)
+		unbind(player)
+		if not no_powers[player] then
+			bindNecessary(player)
 		end
 	end
 
@@ -256,10 +217,7 @@ do
 					else
 						key = powers[power].key
 					end
-					local old = keys[player][power]
-					local new = keyboard.bindings[key]
-
-					keys[player][power] = new
+					keys[player][power] = keyboard.bindings[key]
 					pkeys[power] = 0
 
 					for index = 1, power do
@@ -273,7 +231,7 @@ do
 					Keyboard:update(player, Keyboard.args[player][1], nil, key)
 
 					if not keys.triggers[player] then return end
-					rebindKeys(player, power, old, new)
+					rebindKeys(player)
 				end
 			end)
 			:onUpdate(function(self, player)
@@ -485,7 +443,7 @@ do
 				savePlayerData(player)
 
 				if not keys.triggers[player] then return end
-				rebindKeys(player, power, old, binding)
+				rebindKeys(player)
 			end
 		end
 	end)
