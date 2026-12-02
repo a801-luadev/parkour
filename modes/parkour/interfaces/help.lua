@@ -1,415 +1,151 @@
 local HelpInterface
 do
-	local texts = { -- name, max chars
-		{"help", nil},
-		{"staff", 700},
-		{"contribute", nil},
-		{"changelog", nil},
-		{"rules", 800},
-		{"rules2", 800},
-		{"rules3", 800},
-		{"rules4", 800},
-		{"rules5", 800},
+	local background = "img@1a23ac129a1" -- 800x375, menu slots and the X drawn in
+	local highlighter = "img@1a23ac130ea" -- 111x36, over the active menu slot
+	local slot_y = {9, 49, 89, 129, 169, 209, 249, 289, 329} -- menu slots, x = 9
+	-- a menu line at menu_size and an empty line at gap_size fill a slot (40px)
+	local menu_size, gap_size = 12, 21
+
+	local menus = { -- {page, label translation}
+		main = {
+			{"help", "help"},
+			{"staff", "staff"},
+			{"contribute", "contribute"},
+			{"changelog", "changelog"},
+			{"rules", "rules"},
+		},
+		rules = {
+			{"help", nil}, -- back
+			{"rules", "rules"},
+			{"rules2", "report_troll"},
+			{"rules3", "tab_misc"},
+			{"rules4", "report_hack"},
+			{"rules5", "tab_ban"},
+		},
 	}
-	local extra_chars = {
-		ru = 250,
-		he = 250
+	local page_menu = {
+		help = "main", staff = "main", contribute = "main", changelog = "main",
+		rules = "rules", rules2 = "rules", rules3 = "rules", rules4 = "rules", rules5 = "rules",
 	}
-	local page_info = {}
-	local scroll_info = {}
-	local images = {}
+	local page_slot = {
+		help = 1, staff = 2, contribute = 3, changelog = 4,
+		rules = 2, rules2 = 3, rules3 = 4, rules4 = 5, rules5 = 6,
+	}
 
-	for lang, translation in next, translations do
-		page_info[ lang ] = {}
+	local menu_texts = {} -- [lang][menu name] = text
+	local highlights = {} -- [player] = image id
 
-		for index = 1, #texts do
-			local info = texts[index]
-			local text = translation["help_" .. info[1]] or translations.en["help_" .. info[1]]
-			local data = {}
-
-			if #text > 1300 and info[2] then
-				text = "\n" .. text
-
-				local breakpoint = info[2] + (extra_chars[lang] or 0)
-
-				for slice = 1, #text, breakpoint do
-					local page = string.sub(text, slice, slice + 1999)
-					local newline = string.find(page, "\n")
-
-					if newline then
-						repeat
-							newline = newline + 1
-						until string.find(page, "\n", newline) ~= 1
-
-						page = string.sub(page, newline)
-						data[(slice - 1) / breakpoint + 1] = page
-					else
-						break
-					end
-				end
-
-				if not data[2] then
-					data = data[1]
-				end
-			else
-				data = text
-			end
-
-			if data[1] then
-				data.scrollable = true
-			end
-			page_info[ lang ][ info[1] ] = data
+	local function menuText(player, name)
+		local lang = player_langs[player]
+		local cache = menu_texts[lang]
+		if not cache then
+			cache = {}
+			menu_texts[lang] = cache
 		end
+		if cache[name] then return cache[name] end
+
+		local menu = menus[name]
+		local lines = {}
+		for index = 1, #menu do
+			lines[index] = string.format(
+				"<a href='event:help_page:%s'>%s</a>",
+				menu[index][1],
+				menu[index][2] and translatedMessage(menu[index][2], player) or "«"
+			)
+		end
+		cache[name] = string.format(
+			"<p align='center'><font size='%d'>%s</font></p>",
+			menu_size,
+			table.concat(lines, string.format("\n<font size='%d'>\n</font>", gap_size))
+		)
+		return cache[name]
 	end
 
-	local closeButton = Button.new()
-	HelpInterface = Interface.new(50, 50, 700, 330, true)
+	HelpInterface = Interface.new(0, 25, 800, 375, true) -- under the 25px top bar
 		:setDefaultArgs("help")
-		:loadTemplate(WindowBackground)
+		:avoidDoubleUpdates()
 
-		:onUpdate(function(self, player)
-			if not self.open[player] then -- first update (show)
-				bindKeyboard(player, 1, true, true)
-				bindKeyboard(player, 3, true, true)
-				scroll_info[player] = 1
+		:addImage({
+			image = background,
+			target = ":1",
+			x = 0, y = 0
+		})
+
+		:onUpdate(function(self, player, page)
+			if self.open[player] then -- a page change, not the show
+				-- added again, not updated: updateTextArea keeps the old text's format
+				local data
+				for _, name in next, {"page", "close"} do -- close stays above the page
+					data = self.elements[name]
+					ui.addTextArea(
+						data.id,
+						data.text_str or data:text_fnc(player, page),
+						player,
+						data.x, data.y, data.width, data.height,
+						data.background, data.border, data.alpha,
+						self.fixed
+					)
+				end
 			end
+
+			if highlights[player] then
+				tfm.exec.removeImage(highlights[player])
+			end
+			highlights[player] = tfm.exec.addImage(
+				highlighter, ":2", self.x + 9, self.y + slot_y[page_slot[page]], player
+			)
 		end)
 		:onRemove(function(self, player)
-			bindKeyboard(player, 1, true, false)
-			bindKeyboard(player, 3, true, false)
-			scroll_info[player] = nil
-
-			if images[player] then
-				for i = 1, 2 do
-					tfm.exec.removeImage(images[player][i])
-				end
-				images[player] = nil
+			if highlights[player] then
+				tfm.exec.removeImage(highlights[player])
+				highlights[player] = nil
 			end
 		end)
 
-		-- Tabs
-		:loadComponent( -- Help
-			Button.new():setTranslation("help")
-
-			:onClick(function(self, player, page)
-				if not checkCooldown(player, "helpbuttons", 1500) then return end
-				scroll_info[player] = 1
-				self.parent:update(player, "help")
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, page)
-				if page == "help" then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(10, 15):setSize(80, 18)
-		)
-		:loadComponent( -- Staff
-			Button.new():setTranslation("staff")
-
-			:onClick(function(self, player, page)
-				if not checkCooldown(player, "helpbuttons", 1500) then return end
-				scroll_info[player] = 1
-				self.parent:update(player, "staff")
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, page)
-				if page == "staff" then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(10, 50):setSize(80, 18)
-		)
-		:loadComponent( -- Contribute
-			Button.new():setTranslation("contribute")
-
-			:onClick(function(self, player, page)
-				if not checkCooldown(player, "helpbuttons", 1500) then return end
-				scroll_info[player] = 1
-				self.parent:update(player, "contribute")
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, page)
-				if page == "contribute" then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(10, 85):setSize(80, 18)
-		)
-		:loadComponent( -- Changelog
-			Button.new():setTranslation("changelog")
-
-			:onClick(function(self, player, page)
-				if not checkCooldown(player, "helpbuttons", 1500) then return end
-				scroll_info[player] = 1
-				self.parent:update(player, "changelog")
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, page)
-				if page == "changelog" then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(10, 120):setSize(80, 18)
-		)
-		:loadComponent( -- Rules
-			Button.new():setTranslation("rules")
-
-			:onClick(function(self, player, page)
-				if not checkCooldown(player, "helpbuttons", 1500) then return end
-				scroll_info[player] = 1
-				self.parent:update(player, "rules")
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, page)
-				if page == "rules" then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(10, 155):setSize(80, 18)
-		)
-		:loadComponent( -- Rules Page 2
-			Button.new():setTranslation("report_troll")
-
-			:onClick(function(self, player, page)
-				if not checkCooldown(player, "helpbuttons", 1500) then return end
-				scroll_info[player] = 1
-				self.parent:update(player, "rules2")
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, page)
-				if page == "rules2" then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(20, 190):setSize(70, 18)
-		)
-		:loadComponent( -- Rules Page 3
-			Button.new():setTranslation("tab_misc")
-
-			:onClick(function(self, player, page)
-				if not checkCooldown(player, "helpbuttons", 1500) then return end
-				scroll_info[player] = 1
-				self.parent:update(player, "rules3")
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, page)
-				if page == "rules3" then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(20, 225):setSize(70, 18)
-		)
-		:loadComponent( -- Rules Page 4
-			Button.new():setTranslation("report_hack")
-
-			:onClick(function(self, player, page)
-				if not checkCooldown(player, "helpbuttons", 1500) then return end
-				scroll_info[player] = 1
-				self.parent:update(player, "rules4")
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, page)
-				if page == "rules4" then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(20, 260):setSize(70, 18)
-		)
-		:loadComponent( -- Rules Page 5
-			Button.new():setTranslation("tab_ban")
-
-			:onClick(function(self, player, page)
-				if not checkCooldown(player, "helpbuttons", 1500) then return end
-				scroll_info[player] = 1
-				self.parent:update(player, "rules5")
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, page)
-				if page == "rules5" then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(20, 295):setSize(70, 18)
-		)
-
+		-- Menu
 		:addTextArea({
-			x = 100, y = 0,
-			width = 0, height = 330,
+			x = 9, y = 17,
+			width = 111, height = 348,
 			canUpdate = true,
 			text = function(self, player, page)
-				local info = page_info[ player_langs[player].name ][ page ]
-				local img = images[player]
-				local parent = self.parent
-
-				if info.scrollable then
-					if not img then
-						img = {
-							[1] = tfm.exec.addImage(
-								"1719e0e550a.png", "~10",
-								HelpInterface.x + 685,
-								HelpInterface.y + 50,
-								player
-							) -- scroll frame
-						}
-						images[player] = img
-					end
-
-					local scroll = scroll_info[player]
-
-					if img[2] then
-						tfm.exec.removeImage(img[2])
-					end
-					img[2] = tfm.exec.addImage(
-						"1719e173ac6.png", "~10",
-						HelpInterface.x + 685,
-						HelpInterface.y + 50 + (125 / (#info - 1)) * (scroll - 1),
-						player
-					)
-
-					local desiredWidth = 570
-					if self.width ~= desiredWidth then
-						self.width = desiredWidth
-						ui.addTextArea(
-							self.id, "", player,
-							self.x, self.y, self.width, self.height,
-							self.background, self.border, self.alpha,
-							parent.fixed
-						)
-
-						local txt
-						for index = 1, parent.textarea_count do
-							txt = parent.textareas[index]
-
-							if txt.isScrollArrow then
-								txt.text_str = txt.text
-							end
-						end
-					end
-
-					return info[scroll]
-				end
-
-				if img then
-					for i = 1, 2 do
-						tfm.exec.removeImage(img[i])
-					end
-					images[player] = nil
-				end
-
-				local desiredWidth = 580
-				if self.width ~= desiredWidth then
-					self.width = desiredWidth
-					ui.addTextArea(
-						self.id, "", player,
-						self.x, self.y, self.width, self.height,
-						self.background, self.border, self.alpha,
-						parent.fixed
-					)
-
-					local txt
-					for index = 1, parent.textarea_count do
-						txt = parent.textareas[index]
-
-						if txt.isScrollArrow then
-							txt.text_str = ""
-						end
-					end
-				end
-
-				return info
+				return menuText(player, page_menu[page])
 			end,
 			alpha = 0
 		})
 
-		-- Scroll buttons
+		-- Page (added again on a page change, in onUpdate)
 		:addTextArea({
-			isScrollArrow = true,
-
-			canUpdate = true,
-			x = 680, y = 25,
-			width = 20, height = 20,
-			text = "<a href='event:help_scroll_up'>/\\",
-			alpha = 0
-		})
-		:addTextArea({
-			isScrollArrow = true,
-
-			canUpdate = true,
-			x = 680, y = 305,
-			width = 20, height = 20,
-			text = "<a href='event:help_scroll_down'>\\/\n",
+			name = "page",
+			x = 142, y = 12,
+			width = 644, height = 351,
+			text = function(self, player, page)
+				return translatedMessage("help_" .. page, player)
+			end,
 			alpha = 0
 		})
 
-		-- Close button
+		-- Close button: the X box is 763-795, 5-37
 		:addTextArea({
-			text = "<a href='event:close_help'><font color='#b84c36' size='15'><b>X</b></font></a>",
-			alpha = 0,
-			x = 680, y = 0,
-			width = 20, height = 20
+			name = "close",
+			text = "<a href='event:close_help'><font size='60'>    </font></a>",
+			x = 758, y = 0,
+			width = 42, height = 42,
+			alpha = 0
 		})
 
-	local function scrollHelp(player, up)
-		if not HelpInterface.open[player] then return end
-
-		local page = HelpInterface.args[player][1]
-		local info = page_info[ player_langs[player].name ][ page ]
-		if not info.scrollable then return end
-
-		if up then -- up
-			scroll_info[player] = math.max(scroll_info[player] - 1, 1)
-		else -- down
-			scroll_info[player] = math.min(scroll_info[player] + 1, #info)
-		end
-		HelpInterface:update(player, page)
-	end
+	onEvent("PlayerLeft", function(player)
+		highlights[player] = nil
+	end)
 
 	onEvent("RawTextAreaCallback", function(id, player, cb)
 		if cb == "close_help" then
-		if not checkCooldown(player, "close_help", 1000) then return end
+			if not checkCooldown(player, "close_help", 1000) then return end
 			HelpInterface:remove(player)
-			return
-		end
-		if not checkCooldown(player, "helpscroll", 2000) then return end
-		if cb == "help_scroll_up" then
-			scrollHelp(player, true)
-		elseif cb == "help_scroll_down" then
-			scrollHelp(player, false)
 		end
 	end)
 
-	onEvent("Keyboard", function(player, key, down)
-		if not down or key ~= 1 and key ~= 3 then return end
-		if not HelpInterface.open[player] then return end
-		if not checkCooldown(player, "helpscroll", 2000) then return end
-		scrollHelp(player, key == 1)
+	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
+		if action ~= "help_page" or not page_menu[args] then return end
+		HelpInterface:update(player, args)
 	end)
 end
