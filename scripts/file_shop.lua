@@ -1546,7 +1546,7 @@ end
 local shop_file_content = ShopRW.encode(skins)
 print("Shop initialized with "..count.." skins (last: "..last_id..") and " .. #shop_file_content .. " bytes in " ..(os.time()-t).."ms")
 
-saveFile(64, {
+saveFile(files.shop, {
   shop = {
     ts = os.time(),
     last_id = last_id,

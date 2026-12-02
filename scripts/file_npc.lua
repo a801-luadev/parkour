@@ -78,6 +78,6 @@ local parkour_npc = {
   },
 }
 
-saveFile(51, {
+saveFile(files.npc, {
   npc = parkour_npc,
 })

@@ -464,7 +464,7 @@ for i=1, #overall do
   overall[i] = concat(overall[i], '\2')
 end
 
-saveFile(77, {
+saveFile(files.leaderboard, {
   weekly = {
     wl = {},
     ts = "1754863200000",
