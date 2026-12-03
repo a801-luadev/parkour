@@ -1,8 +1,8 @@
 -- Reads and writes the shop file's skins (data.shop.skins).
 --
 -- Skins are grouped by tab (a skin never changes tab: player data keeps
--- equipped skins by tab), each tab's in shop order (by price, then id), so
--- a load builds the shop's tab lists without sorting. The string is 11
+-- equipped skins by tab), each tab's in shop order (hidden first, then by
+-- price, then id), so a load builds the shop's tab lists without sorting. The string is 11
 -- columns, each ended by \1, values joined by \2:
 --   counts      skins per tab, tabs 1-9
 --   ids         every skin, in that order
@@ -74,7 +74,9 @@ do
     return items, order, n
   end
 
+  -- hidden first (shown only to who owns them), then by price, then id
   local function byPrice(a, b)
+    if (a.hidden or false) ~= (b.hidden or false) then return a.hidden == true end
     if a.price ~= b.price then return a.price < b.price end
     return a.id < b.id
   end

@@ -681,6 +681,10 @@ do
 
 				shop.skins = ShopRW.encode(file_skins)
 				shop.last_id = last_id
+				-- none set: the skins saved now are the new ones
+				shop_state.new_after = shop_state.new_after or shop_state.last_id
+				shop.new_after = shop_state.new_after
+				shop_state.new_after_unsaved = nil
 				shop.ts = os.time()
 				-- what we save is what we have: no decode when it loads back
 				shop_state.last_id, shop_state.ts = last_id, shop.ts
@@ -697,6 +701,10 @@ do
 		end
 
 		shop_state.ts, shop_state.last_id = shop.ts, shop.last_id
+		-- a value set with !skins newafter waits for !skins save
+		if not shop_state.new_after_unsaved then
+			shop_state.new_after = shop.new_after
+		end
 		-- the same tables for skins already here (equipped skins, tabs)
 		local _, order, count = ShopRW.decode(shop.skins, file_skins)
 		fillTabs(order, count)
@@ -910,6 +918,23 @@ do
 
 		should_save = true
 		sendChatFmt("Room skins will be saved soon", player)
+	end
+
+	-- the shop's "new" view lists skins with an id above it
+	function actions.newafter(player, args)
+		local id = tonumber(args[2])
+		if not id then
+			sendChatFmt(
+				"new_after = %s%s (usage: !%s %s [id], saved with !%s save)", player,
+				tostring(shop_state.new_after), shop_state.new_after_unsaved and " (not saved)" or "",
+				args[0], args[1], args[0]
+			)
+			return true
+		end
+
+		shop_state.new_after = math.floor(id)
+		shop_state.new_after_unsaved = true
+		sendChatFmt("new_after = %s, saved with !%s save", player, shop_state.new_after, args[0])
 	end
 
 	function actions.preview(player, args)

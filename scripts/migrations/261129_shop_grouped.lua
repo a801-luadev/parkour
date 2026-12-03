@@ -21,8 +21,23 @@ function shop_grouped_2611()
     [34] = true, [46] = true, [57] = true, [90] = true, [213] = true, [214] = true, [215] = true,
   }
   local row_pattern = "^" .. string.rep("([^\2]+)\2", 10) .. "([^\2]+)$"
-  -- file 54 has file 64's layout (ts, last_id, skins)
-  local manager = filemanagers[tostring(to_id)]
+  -- the shop's "new" view: skins with a greater id
+  local new_after = 282
+  -- file 54: ts, last_id, skins (file 64's layout before new_after)
+  local manager = FileManager.new({
+    type = "dictionary",
+    map = {
+      {
+        name = "shop",
+        type = "dictionary",
+        map = {
+          { name = "ts", type = "number" },
+          { name = "last_id", type = "number" },
+          { name = "skins", type = "string" },
+        }
+      }
+    }
+  }):disableValidityChecks():prepare()
 
   -- file 54's data with its skins in ShopRW's format, after !load
   local converted
@@ -60,9 +75,10 @@ function shop_grouped_2611()
 
     local before = #data.shop.skins
     data.shop.skins = ShopRW.encode(skins)
+    data.shop.new_after = new_after
     converted = data
-    tfm.exec.chatMessage(string.format("Shop: %d skins (%d built-in dropped), file %d %d B -> file %d %d B, last_id %s.",
-      count, dropped, from_id, before, to_id, #data.shop.skins, tostring(data.shop.last_id)))
+    tfm.exec.chatMessage(string.format("Shop: %d skins (%d built-in dropped), file %d %d B -> file %d %d B, last_id %s, new_after %s.",
+      count, dropped, from_id, before, to_id, #data.shop.skins, tostring(data.shop.last_id), new_after))
     tfm.exec.chatMessage("Type !save to write file " .. to_id .. ".")
   end
 

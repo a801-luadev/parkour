@@ -147,6 +147,10 @@ local filemanagers = {
 						name = "skins",
 						type = "string"
 					},
+					{
+						name = "new_after",
+						type = "number",
+					},
 				}
 			}
 		}

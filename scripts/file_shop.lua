@@ -1550,6 +1550,7 @@ saveFile(files.shop, {
   shop = {
     ts = os.time(),
     last_id = last_id,
-    skins = shop_file_content
+    skins = shop_file_content,
+    new_after = 220,
   },
 })
