@@ -521,6 +521,8 @@ do
 	end
 
 	pdataFunctions.ec_limit = 2000
+	-- skins owned and equipped
+	pdataFunctions.skin_limit = 100
 
 	function pdataFunctions.ecFull(file, id)
 		return (file.ec[id] or 0) >= pdataFunctions.ec_limit
@@ -711,7 +713,7 @@ do
 	end
 
 	function pdataFunctions.reachedSkinLimit(file)
-		return #file.skins + #file.cskins >= 100
+		return #file.skins + #file.cskins >= pdataFunctions.skin_limit
 	end
 
 	function pdataFunctions.isEquipped(file, category, id)

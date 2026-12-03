@@ -16,6 +16,7 @@ local function findValueTbl(arr, key, val)
 end
 
 -- items here are reused in event tab of shop_items, ids are indices
+-- event: the activeEvents name whose currency it is (the shop's currency bar, prizes)
 local shop_currencies = {
 	coins = {
 		img = "18b2a0bc298.png",
@@ -27,6 +28,7 @@ local shop_currencies = {
 		price = 1,
 		img = "18c73e40d6d.png",
 		id = 1,
+		event = "christmas",
 	},
 	-- Lemonade
 	lemonade = {
@@ -34,63 +36,75 @@ local shop_currencies = {
 		price = 5,
 		img = "img@198008a0cb4",
 		id = 2,
+		event = "lemonade",
 	},
 	ice = {
 		price = 1,
 		img = "img@197ed411401",
 		id = 3,
+		event = "lemonade",
 	},
 	sugar = {
 		price = 1,
 		img = "img@197ed41077c",
 		id = 4,
+		event = "lemonade",
 	},
 	water = {
 		price = 1,
 		img = "img@197ed410214",
 		id = 5,
+		event = "lemonade",
 	},
 	lemon = {
 		price = 1,
 		img = "img@197ed3a7e0a",
 		id = 6,
+		event = "lemonade",
 	},
 	-- Halloween Materials
 	bone = {
 		price = 1,
 		img = "199afb51582.png",
 		id = 7,
+		event = "halloween",
 	},
 	spider_silk = {
 		price = 1,
 		img = "199afb45ff4.png",
 		id = 8,
+		event = "halloween",
 	},
 	bat_wing = {
 		price = 2,
 		img = "199afb4823a.png",
 		id = 9,
+		event = "halloween",
 	},
 	ghost_dust = {
 		price = 2,
 		img = "199afb4f2ba.png",
 		id = 10,
+		event = "halloween",
 	},
 	pumpkin_seed = {
 		price = 3,
 		img = "199afb4d0bf.png",
 		id = 11,
+		event = "halloween",
 	},
 	crystal_shard = {
 		price = 3,
 		img = "199afb4a9ed.png",
 		id = 12,
+		event = "halloween",
 	},
 	halloween_potion = {
 		coin_scale = 0.5,
 		price = 15,
 		img = "199c9e183ac.png",
 		id = 13,
+		event = "halloween",
 	},
 }
 local shop_tabs = { [0]="event", "smallbox", "bigBox", "trampoline", "balloon", "choco", "cloud", "rip", "powers", "snowball" }

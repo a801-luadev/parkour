@@ -1,501 +1,914 @@
 local ShopInterface
-do	
-	local shop_images = {}
-	local coin_images = {}
-	local isSave = {}
-	local priceTAs = {}
-	local consumableTAs = {}
-	local refundMode = newSessionTable()
-	local confirmIndex = newSessionTable()
-	local lastPageTab = newSessionTable()
-	local renderedPageTab = newSessionTable()
+do
+	-- in a function of its own: its locals would go over the build's 200
+	local function init()
+		local IMG = {
+			bar = "img@1a23ca2fba6", -- 800x32, the currency bar
+			bg = "img@1a23ca3025a", -- 800x339: menu slots, header boxes, cards and page boxes drawn in
+			menu = "img@1a23ca2d955", -- 39x28, over the shown view's menu slot
+			page = "img@1a23ca2d225", -- 42x28, over the shown page's box
+			buy = "img@1a23ca2e252", -- 78x129, around a card in the cart to buy
+			refund = "img@1a23ca2f22f", -- 78x129, around a card in the cart to refund
+		}
 
-	for i=1, 18 do
-		priceTAs[i] = allocateId("textarea", 30000)
-		consumableTAs[i] = allocateId("textarea", 30000)
-	end
+		-- where things are in the images (shop coordinates are from the shop's top left)
+		local G = {
+			bar_y = 25, -- under the game's top bar
+			shop_y = 60, -- under the currency bar
+			menu_y = {5, 36, 66, 97, 127, 158, 188, 218, 249, 279, 310}, -- menu slots, x 5, 39x24
+			card_x = 57, card_dx = 82, card_y = {50, 174}, -- cards 78x120, 9 a row
+			page_x = {}, page_y = 302, -- page boxes 40x27, prev at 57 and next at 759 (32x27)
+			-- views: 1-9 the shop tabs, 0 the event coins (from the bar)
+			NEW = 10, PRIZES = 11, CART = 12, EQUIPPED = 13,
+			REFUND = 0.7,
+		}
+		for i=1, 15 do
+			G.page_x[i] = 93 + math.floor((i - 1) * 44.43 + 0.5)
+		end
+		-- each card's top left on screen
+		G.card = {}
+		for k=1, 18 do
+			G.card[k] = {G.card_x + G.card_dx * ((k - 1) % 9), G.shop_y + G.card_y[k <= 9 and 1 or 2]}
+		end
 
-	local function filterShopItems(player, tab, ret)
-		local tabItems = shop_items[tab]
-		local pdata = players_file[player]
-		if not tabItems or not pdata then return ret end
+		-- the menu, top to bottom: new items, event prizes, the tabs
+		local menu = {G.NEW, G.PRIZES, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+		local menu_slot = {[0] = 2} -- the event coins under the prizes; the cart and equipped items have none
+		local view_title = {[0] = "shop_event_coins", [G.NEW] = "shop_new", [G.PRIZES] = "shop_prizes", [G.CART] = "shop_cart", [G.EQUIPPED] = "shop_equipped"}
 
-		local count = 0
-		local item
-		for i=1, tabItems._len do
-			item = tabItems[i]
-			if (not item.hidden and not room_skins[item.id]) or pdata:findItem(item.id, tab) then
-				count = 1 + count
-				ret[count] = item
+		-- textarea ids and image slot names
+		local TA = {card = {}}
+		local SLOT = {item = {}, coin = {}, mark = {}, ec = {}}
+		for _, name in next, {"title", "cart", "buttons", "menu", "pages", "bar"} do
+			TA[name] = allocateId("textarea")
+		end
+		for i=1, 11 do
+			menu_slot[menu[i]] = i
+		end
+		for i=1, 18 do
+			TA.card[i] = allocateId("textarea")
+			SLOT.item[i], SLOT.coin[i], SLOT.mark[i] = "item" .. i, "coin" .. i, "mark" .. i
+		end
+		for i=1, 8 do
+			SLOT.ec[i] = "ec" .. i
+		end
+
+		-- links over boxes drawn in the background: spaces in a big font
+		local function link(event, size, spaces)
+			return "<a href='event:" .. event .. "'><font size='" .. size .. "'>" .. string.rep(" ", spaces) .. "</font></a>"
+		end
+		-- Several links in one textarea: tabstops place them across, and line
+		-- heights down (a Verdana line is ~1.215 times its font size). Tabstops
+		-- count from the text's start, 2px into the textarea.
+		local static = {
+			-- tick, hanger, gear, X: boxes at 651, 687, 723, 759 (31 wide);
+			-- 3 spaces at size 30 are ~32px
+			buttons = "<textformat tabstops='[34,70,106]'>" ..
+				link("shop_confirm", 30, 3) .. "\t" .. link("shop_equipped", 30, 3) .. "\t" ..
+				link("shop_settings", 30, 3) .. "\t" .. link("shop_close", 30, 3) .. "</textformat>",
+			-- prev and next around the page numbers, at size 13 (7 spaces ~32px)
+			prev = link("shop_prev", 13, 7),
+			next = link("shop_next", 13, 7),
+		}
+		-- the menu: a line of link per slot; 25 makes 30.4px lines for slots
+		-- 30.5px apart
+		local lines = {}
+		for i=1, 11 do
+			lines[i] = link("shop_view:" .. menu[i], 25, 5)
+		end
+		static.menu = table.concat(lines, "\n")
+
+		-- What's shown is kept per player, so an update only makes the game calls
+		-- for what changed. Textareas have no background (the images are the
+		-- background), so adding one again can't cover an image.
+		local shop_layer = {texts = newSessionTable(), images = newSessionTable()}
+		local bar_layer = {texts = newSessionTable(), images = newSessionTable()}
+
+		-- adds, replaces or (text nil) removes a textarea
+		local function setText(layer, player, id, text, x, y, width, height)
+			local texts = layer.texts[player]
+			if not texts then
+				texts = {}
+				layer.texts[player] = texts
+			end
+			if texts[id] == text then return end
+			texts[id] = text
+			if text then
+				ui.addTextArea(id, text, player, x, y, width, height, 0, 0, 0, true)
+			else
+				ui.removeTextArea(id, player)
 			end
 		end
-		ret._len = count
-		return ret
-	end
 
-	ShopInterface = Interface.new(0, 35, 800, 350, true)
-		:loadTemplate(WindowBackground)
-		:setShowCheck(function(self, player, page, tab, data)
-			if not data then
-				local pagetab = lastPageTab[player]
-				if pagetab then
-					tab = pagetab % 100
-					page = math.floor(pagetab / 100)
-				end
-				confirmIndex[player] = nil
-				self:show(player, page or 1, tab or 1, filterShopItems(player, tab or 1, { _len=0 }))
-				return false
+		-- adds, replaces or (image nil) removes the image of a slot; center: anchored at its center
+		-- shown: {image id, image, target, x, y, scale}
+		local function setImage(layer, player, slot, image, target, x, y, scale, center)
+			local images = layer.images[player]
+			if not images then
+				images = {}
+				layer.images[player] = images
 			end
-			return true
-		end)
-
-		:addTextArea({ -- Title
-			x = 240, y = 15,
-			width = 340, height = 30,
-			canUpdate = true,
-			text = function(self, player, page, tab)
-				return "<p align='center'><font size='20'><B><D>" .. translatedMessage(shop_tabs[tab], player)
-			end,
-			alpha = 0
-		})
-
-		-- Refund button
-		:addTextArea({
-			x = 660, y = 10,
-			width = 100, height = 20,
-			canUpdate = true,
-			text = function(self, player, page, tab)
-				return '<p align="right"><b>' .. translatedMessage('refund', player)
-			end,
-			alpha = 0
-		})
-		:addTextArea({
-			x = 595, y = 30,
-			width = 200, height = 30,
-			canUpdate = true,
-			translation = 'refund_info',
-			alpha = 0
-		})
-		:loadComponent(
-			Toggle.new(770, 15, false)
-			:onToggle(function(self, player, state)
-				local page = self.parent.args[player][1]
-				local tab = self.parent.args[player][2]
-				local data = self.parent.args[player][3]
-				refundMode[player] = state
-				confirmIndex[player] = nil
-				self.parent:update(player, page, tab, data)
-			end)
-			:onUpdate(function(self, player)
-				local refund = refundMode[player]
-				if (self.state[player] and not refund) or (not self.state[player] and refund) then
-					self:toggle(player)
-				end
-			end)
-		)
-
-		-- Config Button
-		:loadComponent(
-			Button.new():setTranslation("settings")
-			:onClick(function(self, player)
-				local tab = self.parent.args[player][2]
-				local power_id = shop_tab_to_power[tab]
-				if not power_id then return end
-				eventChatCommand(player, "powers " .. power_id)
-			end)
-			:setPosition(92 + 40 * 13, 323):setSize(25*4, 18)
-			:canUpdate(true):onUpdate(function(self, player)
-				local tab = self.parent.args[player][2]
-				local power_id = shop_tab_to_power[tab]
-				if power_id then
-					self:enable(player)
-				else
-					self:disable(player)
-				end
-			end)
-		)
-
-		-- Close button
-		:loadComponent(
-			Button.new():setTranslation("close")
-			:onClick(function(self, player)
-				self.parent:remove(player)
-			end)
-			:setPosition(732, 323):setSize(55, 18)
-		)
-
-		-- Parkour Coin
-		:addImage({
-			image = "18b29f6977c.png",
-			target = "~20",
-			x = 130, y = 15,
-			canUpdate = true,
-		})
-
-		:addTextArea({
-			x = 130, y = 15,
-			width = 100, height = 30,
-			canUpdate = true,
-			text = function(self, player)
-				return "<font size='18'><p align='right'>" .. (
-					players_file[player].ownshop and "<rose>owner" or
-					players_file[player]:tester() and "<rose>tester" or players_file[player].coins
-				)
-			end,
-			alpha = 1,
-			color = {0x204347, 0x204347}
-		})
-
-		-- Item Images
-		:addTextArea({
-			x = 130, y = 116,
-			width = 10, height = 10,
-			alpha = 0,
-			canUpdate = true,
-			text = function(self, player, page, tab, data)
-			-- item images only depend on the page, skip them on buy/equip/refund clicks
-			local pagetab = page * 100 + tab
-			if renderedPageTab[player] == pagetab then
-				return ""
-			end
-			renderedPageTab[player] = pagetab
-
-			local images = shop_images[player] or {}
-			shop_images[player] = images
-			for index = 1, #images do
-				tfm.exec.removeImage(images[index])
-			end
-
-			local x = self.x
-			local y = self.y
-			local item
-			local firstImage
-			local file = players_file[player]
-
-			for index = 1, 18 do
-				if page + index - 1 > data._len then
-					break
-				end
-				item = data[page + index - 1]
-				if item then
-					images[index] = tfm.exec.addImage(item.shop_img_fnc and file and item.shop_img_fnc(player, file) or item.shop_img or item.img, "~20", x + 30, y + ((item.limit or item.uses) and 10 or 0), player, item.shop_scale, item.shop_scale, 0, 1, 0.5, 0.5)
-					x = x + 75
-
-					if index == 9 then
-						y = self.y + 130
-						x = self.x
-					end
-				end
-			end
-
-			return ""
-		end})
-
-		-- Item Prices
-		:addTextArea({
-			x = 110, y = 50,
-			width = 10, height = 10,
-			canUpdate = true,
-			text = function(self, player, page, tab, data)
-				local images = coin_images[player] or {}
-				coin_images[player] = images
-				for index = 1, #images do
-					tfm.exec.removeImage(images[index])
-				end
-
-				local x = self.x + 25
-				local y = self.y + 15
-				local item
-				local file = players_file[player]
-				local color, currency, itemPrice, uses, text
-
-				for index = 1, 18 do
-					item = data[page + index - 1]
-					if file and item and page + index - 1 <= data._len then
-						itemPrice = item.price
-						color = ''
-
-						if refundMode[player] and tab ~= 8 and not item.currency and item.price > 0 then
-							if tab ~= 0 then
-								itemPrice = math.floor(itemPrice * 0.7)
-							end
-
-							if file:findItem(item.id, tab) then
-								color = "<vp>"
-							end
-						end
-
-						currency = shop_currencies[item.currency] or shop_currencies.coins
-
-						if itemPrice >= 100000 then
-							itemPrice = tostring(itemPrice / 1000) .. "K"
-						elseif itemPrice < 0 then
-							itemPrice = "-"
-						end
-
-						ui.addTextArea(
-							priceTAs[index], "<b><p align='right'>"..color..itemPrice, player,
-							x-5, y, 60, 15,
-							0x14282b, 0x14282b, 1,
-							true
-						)
-
-						if file:tester() or file.ownshop then
-							-- show item id for testers
-							ui.addTextArea(
-								consumableTAs[index], "<b><p align='right'><rose>" .. tostring(item.id), player,
-								x, y - 20, 55, 15,
-								0, 0, 0,
-								true
-							)
-						else
-							if item.limit or item.uses then
-								uses = file:getItemAmount(item.id, tab)
-								if uses == 0 and item.uses then uses = '' end
-								text = "<b><font size='10'><p align='right'>" .. uses
-								if item.limit then
-									text = text .. "/" .. item.limit
-								end
-								if item.uses then
-									text = text .. "\n\n\n\n<j>x" .. item.uses
-								end
-								ui.addTextArea(
-									consumableTAs[index], text, player,
-									x, y + 20, 55, 70,
-									0, 0, 0,
-									true
-								)
-							else
-								ui.removeTextArea(consumableTAs[index], player)
-							end
-						end
-
-						images[index] = tfm.exec.addImage(currency.coin_img or currency.img, "~20", x+2, y+7, player, currency.coin_scale, currency.coin_scale, 0, 1, 0.5, 0.5)
-
-						x = x + 75 
-						if index == 9 then
-							y = self.y + 145
-							x = self.x + 25
-						end
-					else
-						ui.removeTextArea(priceTAs[index], player)
-						ui.removeTextArea(consumableTAs[index], player)
-					end
-				end
-				return ""
-			end,
-			alpha = 0
-		}):onRemove(function(self, player)
-			if isSave[player] then
-				savePlayerData(player)
-				isSave[player] = nil
-			end
-
-			renderedPageTab[player] = nil
-
-			local page = self.args[player][1]
-			local tab = self.args[player][2]
-			if page and tab then
-				lastPageTab[player] = page * 100 + tab
-			end
-
-			local shop_img = shop_images[player]
-			local coin_img = coin_images[player]
-			for index = 1, 18 do
-				ui.removeTextArea(priceTAs[index], player)
-				ui.removeTextArea(consumableTAs[index], player)
-
-				if shop_img[index]	then
-					tfm.exec.removeImage(shop_img[index])
-				end
-				if coin_img[index] then
-					tfm.exec.removeImage(coin_img[index])
-				end
-			end
-		end)
-
-	-- Tab buttons
-	local buttonx = 10
-	local buttony = 56
-
-	for tabButton = 0, #shop_tabs do
-		ShopInterface:loadComponent(
-			Button.new():setTranslation(shop_tabs[tabButton])
-			:onClick(function(self, player)
-				confirmIndex[player] = nil
-				self.parent:update(player, 1, tabButton, filterShopItems(player, tabButton, self.parent.args[player][3]))
-			end)
-			:setPosition(buttonx, buttony + (tabButton - 1) * 32):setSize(100, 18)
-		)
-	end
-
-	-- Page buttons
-	local buttonx = 22 + 110
-	local buttony = 155
-
-	for pageNumber = 1, 12 do
-		local startIndex = 18 * pageNumber - 17
-		ShopInterface:loadComponent(
-			Button.new():setText(function(self, player)
-				local data = self.parent.args[player][3]
-				if startIndex > data._len then return "" end
-				return pageNumber
-			end)
-			:onClick(function(self, player)
-				local page = self.parent.args[player][1]
-				local tab = self.parent.args[player][2]
-				local data = self.parent.args[player][3]
-				if page == startIndex then return end
-				self.parent:update(player, startIndex, tab, data)
-			end)
-			:setPosition(92 + 40 * pageNumber, 323):setSize(25, 18)
-			:canUpdate(true):onUpdate(function(self, player)
-				local page = self.parent.args[player][1]
-				local data = self.parent.args[player][3]
-				if page == startIndex or startIndex > data._len then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-		)
-	end
-
-	-- Item action buttons
-	local buttonx = 22 + 110
-	local buttony = 155
-
-	for buyButton = 1, 18 do
-		local component = Button.new()
-		:setText(
-			function(self, player, page, tab, data)
-				local index = page + buyButton - 1
-				local item = data[index]
-				if index > data._len or not item then return "" end
-				if confirmIndex[player] == item.id then
-					return translatedMessage("yes", player)
-				elseif refundMode[player] then
-					if tab == 8 or not players_file[player]:findItem(item.id, tab) or item.price <= 0 or item.currency then
-						return ""
-					end
-					return translatedMessage("refund", player)
-				elseif tab == 0 then
-					return ""
-				elseif players_file[player]:isEquipped(tab, item.id) then
-					return translatedMessage("equipped", player)
-				elseif players_file[player]:findItem(item.id, tab) then
-					return translatedMessage("equip", player)
-				elseif item.price >= 0 and not item.currency then
-					return translatedMessage("buy", player)
-				else
-					return ""
-				end
-			end)
-		:onClick(function(self, player)
-			local page = self.parent.args[player][1]
-			local tab = self.parent.args[player][2]
-			local data = self.parent.args[player][3]
-			local index = page + buyButton - 1
-			if index > data._len then return end
-			local item_price = data[index].price
-			local file = players_file[player]
-			local itemID = data[index].id
-
-			if file:findItem(itemID, tab) then
-				if refundMode[player] then
-					if data[index].currency or not item_price or item_price <= 0 or tab == 8 then return end
-
-					if confirmIndex[player] ~= itemID then
-						confirmIndex[player] = itemID
-						self.parent:update(player, page, tab, data)
-						return
-					end
-
-					confirmIndex[player] = nil
-
-					if tab == 0 then
-						if not file:updateItem(itemID, 0, -1) then
-							return
-						end
-					elseif not file:removeItem(itemID, tab) then
-						return
-					end
-
-					file.coins = file.coins + (tab == 0 and item_price or math.floor(item_price * 0.7))
-					isSave[player] = true
-					self.parent:update(player, page, tab, data)
+			local old = images[slot]
+			if old then
+				if old[2] == image and old[3] == target and old[4] == x and old[5] == y and old[6] == scale then
 					return
 				end
+				tfm.exec.removeImage(old[1])
+				images[slot] = nil
+			end
+			if image then
+				local anchor = center and 0.5 or 0
+				images[slot] = {
+					tfm.exec.addImage(image, target, x, y, player, scale, scale, 0, 1, anchor, anchor),
+					image, target, x, y, scale,
+				}
+			end
+		end
 
-				if tab == 0 then return end
-
-				if file:isEquipped(tab, itemID) then
-					if tab == 8 then return end
-					file:unequip(tab, itemID)
-				else
-					if tab == 9 then
-						file:equip(8, 1)
-					end
-					file:equip(tab, itemID)
+		local function clearLayer(layer, player)
+			local texts, images = layer.texts[player], layer.images[player]
+			if texts then
+				for id in next, texts do
+					ui.removeTextArea(id, player)
 				end
+				layer.texts[player] = nil
+			end
+			if images then
+				for _, image in next, images do
+					tfm.exec.removeImage(image[1])
+				end
+				layer.images[player] = nil
+			end
+		end
 
-				isSave[player] = true
-				self.parent:update(player, page, tab, data)
-				return
+		local lists = newSessionTable() -- the shown view's items, list.tabs[i] the tab of each
+		local carts = newSessionTable() -- [i] = {item, tab, kind}, keys[tab * 1000000 + id] = entry
+		local confirming = newSessionTable() -- the cart total shows the confirmation text
+		local unsaved_equip = newSessionTable() -- an equip made with the shop open, saved when it closes
+		local last = newSessionTable() -- view * 1000 + page when the shop closed
+		local bar_open = newSessionTable()
+		local bar_seen = newSessionTable() -- the numbers the bar shows
+		-- the bar stays in villages and event rooms, elsewhere it comes with the shop
+		local bar_always = tfm_mode == "village"
+			or string.find(room.lowerName, "cauldron", 1, true)
+			or string.find(room.lowerName, "lemonade", 1, true)
+
+		-- the running event's currencies (names by id, for the bar) and the
+		-- currencies of the prizes view: the running event's, or every event's
+		local EV
+		local function eventCurrencies()
+			if EV then return EV end
+			local running, ev
+			for name, evt in next, activeEvents do
+				if evt.ev and (not ev or evt.ev < ev) then
+					running, ev = name, evt.ev -- like files.lua's getEventRun
+				end
+			end
+			EV = {names = {}, running = {}, all = {}}
+			for name, currency in next, shop_currencies do
+				if currency.event then
+					EV.all[name] = true
+					if currency.event == running then
+						EV.names[#EV.names + 1] = name
+						EV.running[name] = true
+					end
+				end
+			end
+			table.sort(EV.names, function(a, b) return shop_currencies[a].id < shop_currencies[b].id end)
+			EV.prizes = running and EV.running or EV.all
+			return EV
+		end
+
+		local function cartOf(player)
+			local cart = carts[player]
+			if not cart then
+				cart = {_len = 0, keys = {}}
+				carts[player] = cart
+			end
+			return cart
+		end
+
+		local function canBuy(file, item, tab)
+			return tab ~= 0 and not item.currency and item.price > 0 and not file:findItem(item.id, tab)
+		end
+
+		-- really owned (not a default, a tester's or an owner's skin) and bought
+		-- with coins; powers aren't refunded
+		local function canRefund(file, item, tab)
+			if tab == 0 or tab == 8 or item.currency or item.price <= 0 then return false end
+			local index = file:findItem(item.id, tab)
+			return index ~= nil and index > 0
+		end
+
+		-- coins an entry gives (refunds, event coins), negative for a purchase
+		local function entryValue(file, entry)
+			local item = entry.item
+			if entry.kind == "buy" then
+				return -item.price
+			elseif entry.kind == "refund" then
+				return math.floor(item.price * G.REFUND)
+			end
+			return file:getItemAmount(item.id, 0) * (item.price or 0)
+		end
+
+		-- adds an item to the cart (to buy, to refund, or all of an event coin to
+		-- sell), or takes it out; nil when it can't go in
+		local function toggleCart(player, file, item, tab)
+			local cart = cartOf(player)
+			local key = tab * 1000000 + item.id
+			local entry = cart.keys[key]
+			if entry then
+				for index=1, cart._len do
+					if cart[index] == entry then
+						table.remove(cart, index)
+						break
+					end
+				end
+				cart._len = cart._len - 1
+				cart.keys[key] = nil
+				return true
 			end
 
-			if refundMode[player] or tab == 0 then return end
-			if item_price < 0 then return end
-			if file.coins < item_price then
+			local kind
+			if tab == 0 then
+				if file:getItemAmount(item.id, 0) <= 0 then return end
+				kind = "ec"
+			elseif canRefund(file, item, tab) then
+				kind = "refund"
+			elseif canBuy(file, item, tab) then
+				kind = "buy"
+			else
+				return
+			end
+			entry = {item = item, tab = tab, kind = kind}
+			cart._len = cart._len + 1
+			cart[cart._len] = entry
+			cart.keys[key] = entry
+			return true
+		end
+
+		-- refunds and event coins first, then purchases; saves once
+		local function checkout(player, file)
+			local cart = cartOf(player)
+			local coins, skins = file.coins, #file.skins + #file.cskins
+			-- entries that no longer apply (the item was bought or lost since) go
+			local valid = {_len = 0, keys = {}}
+			local entry, ok
+			for index=1, cart._len do
+				entry = cart[index]
+				if entry.kind == "buy" then
+					ok = canBuy(file, entry.item, entry.tab)
+				elseif entry.kind == "refund" then
+					ok = canRefund(file, entry.item, entry.tab)
+				else
+					ok = file:getItemAmount(entry.item.id, 0) > 0
+				end
+				if ok then
+					valid._len = valid._len + 1
+					valid[valid._len] = entry
+					valid.keys[entry.tab * 1000000 + entry.item.id] = entry
+					coins = coins + entryValue(file, entry)
+					if entry.tab ~= 0 and entry.tab ~= 8 then
+						skins = skins + (entry.kind == "buy" and 1 or -1)
+					end
+				end
+			end
+			carts[player] = valid
+			confirming[player] = nil
+
+			if valid._len == 0 then return end
+			if coins < 0 then
 				translatedChatMessage("insufficient_coins", player)
 				return
 			end
-
-			if tab ~= 8 and file:reachedSkinLimit() then
+			if skins > file.skin_limit then
+				translatedChatMessage("shop_skin_limit", player, file.skin_limit)
 				return
 			end
 
-			if confirmIndex[player] ~= itemID then
-				confirmIndex[player] = itemID
-				self.parent:update(player, page, tab, data)
-				return
+			local item, value
+			for pass=1, 2 do
+				for index=1, valid._len do
+					entry = valid[index]
+					item = entry.item
+					value = entryValue(file, entry)
+					if pass == 1 and entry.kind == "refund" then
+						if file:removeItem(item.id, entry.tab) then
+							file.coins = file.coins + value
+						end
+					elseif pass == 1 and entry.kind == "ec" then
+						if file:updateItem(item.id, 0, -file:getItemAmount(item.id, 0)) then
+							file.coins = file.coins + value
+						end
+					elseif pass == 2 and entry.kind == "buy" then
+						-- a refund counted above that didn't apply can't pay for it
+						if file.coins + value >= 0 and file:updateItem(item.id, entry.tab, item.uses) then
+							file.coins = file.coins + value
+						end
+					end
+				end
 			end
 
-			confirmIndex[player] = nil
-
-			if not file:updateItem(itemID, tab, data[index].uses) then
-				return
-			end
-
-			file.coins = file.coins - item_price
-			isSave[player] = true
-			self.parent:update(player, page, tab, data)
-		end)
-		:canUpdate(true)
-		:onUpdate(function(self, player)
-			local page = self.parent.args[player][1]
-			local tab = self.parent.args[player][2]
-			local data = self.parent.args[player][3]
-			local index = page + buyButton - 1
-			local itemID = data[index] and data[index].id
-			local file = players_file[player]
-			if index > data._len or not data[index] or tab == 8 and file:isEquipped(tab, itemID)
-			or (refundMode[player] and (data[index].currency or data[index].price <= 0 or tab == 8))
-			or (not refundMode[player] and tab == 0)
-			or (refundMode[player] or data[index].currency or data[index].price < 0 or file.coins < data[index].price) and not file:findItem(itemID, tab) then
-				self:disable(player)
-			else
-				self:enable(player)
-			end 
-		end)
-		:setPosition(buttonx, buttony):setSize(55, 18)
-
-		ShopInterface:loadComponent(component)
-		buttonx = buttonx + 75
-
-		if buyButton == 9 then
-			buttony = 285
-			buttonx = 22 + 110
+			carts[player] = nil
+			unsaved_equip[player] = nil
+			savePlayerData(player)
 		end
+
+		-- equip or unequip an owned item
+		local function clickLabel(player, file, item, tab)
+			if tab == 0 or not file:findItem(item.id, tab) then return end
+			if file:isEquipped(tab, item.id) then
+				if tab == 8 then return end
+				file:unequip(tab, item.id)
+			else
+				if tab == 9 then
+					file:equip(8, 1)
+				end
+				file:equip(tab, item.id)
+			end
+			unsaved_equip[player] = true
+			return true
+		end
+
+		-- hidden to everyone but who owns it (testers own everything)
+		local function hidden(item)
+			return item.hidden or room_skins[item.id]
+		end
+
+		local function add(list, item, tab)
+			list._len = list._len + 1
+			list[list._len], list.tabs[list._len] = item, tab
+		end
+
+		-- the prizes view's lists: the tabs' built-in currency skins priced in
+		-- the event's coins (or any event's); built at start, neither changes
+		local prize_lists
+		local function prizeLists()
+			if prize_lists then return prize_lists end
+			prize_lists = {public = {_len = 0, tabs = {}}, hidden = {_len = 0, tabs = {}}}
+			local prizes, items, item = eventCurrencies().prizes
+			for tab=1, 9 do
+				items = shop_items[tab].prizes
+				for index=1, items and #items or 0 do
+					item = items[index]
+					if prizes[item.currency] then
+						add(hidden(item) and prize_lists.hidden or prize_lists.public, item, tab)
+					end
+				end
+			end
+			return prize_lists
+		end
+
+		-- a power or a skin of a tab by its id
+		local function itemOf(tab, id)
+			if tab == 8 then
+				local items = shop_items[8]
+				for index=1, items._len do
+					if items[index].id == id then return items[index] end
+				end
+				return
+			end
+			local item = shop_skins[id] or file_skins[id] or room_skins[id]
+			return item and item.tab == tab and item or nil
+		end
+
+		local function buildList(player, file, view)
+			local list
+
+			if view == G.EQUIPPED then
+				-- from the data: each tab's equipped skins (the default when
+				-- none), the power, a tester's pick
+				list = {_len = 0, tabs = {}}
+				local first, ids, seen, item = 1
+				for tab=1, 9 do
+					ids, seen = {}, {}
+					if tab == 8 then
+						ids[1] = file.cpower
+					elseif file.cslen[tab] == 0 then
+						ids[1] = default_skins_by_cat[tab]
+					else
+						for index=first, first + file.cslen[tab] - 1 do
+							ids[#ids + 1] = file.cskins[index]
+						end
+						first = first + file.cslen[tab]
+					end
+					if file:tester() then
+						ids[#ids + 1] = file:getEquipped(tab)
+					end
+					for index=1, #ids do
+						item = not seen[ids[index]] and itemOf(tab, ids[index])
+						seen[ids[index]] = true
+						-- isEquipped: a tester's pick replaces the rest
+						if item and file:isEquipped(tab, item.id) then
+							add(list, item, tab)
+						end
+					end
+				end
+				return list
+			end
+
+			if view == G.CART then
+				list = {_len = 0, tabs = {}}
+				local cart = cartOf(player)
+				for index=1, cart._len do
+					add(list, cart[index].item, cart[index].tab)
+				end
+				return list
+			end
+
+			-- shop.lua's shared lists (indexShop), with the hidden ones the
+			-- player owns: in a tab right after its default, in the new
+			-- items first
+			local shared
+			if view == G.PRIZES then
+				shared = prizeLists()
+			elseif view == G.NEW then
+				shared = shop_items.new
+			else
+				shared = shop_items[view]
+			end
+			local hidden_list, owned = shared.hidden
+			for index=1, hidden_list._len do
+				if file:findItem(hidden_list[index].id, hidden_list.tabs[index]) then
+					owned = owned or {_len = 0, tabs = {}}
+					add(owned, hidden_list[index], hidden_list.tabs[index])
+				end
+			end
+			if not owned then
+				return shared.public
+			end
+
+			local public = shared.public
+			local head = view <= 9 and math.min(1, public._len) or 0
+			list = {_len = 0, tabs = {}}
+			for index=1, head do add(list, public[index], public.tabs[index]) end
+			for index=1, owned._len do add(list, owned[index], owned.tabs[index]) end
+			for index=head + 1, public._len do add(list, public[index], public.tabs[index]) end
+			return list
+		end
+
+		local function fold(value, k_from, m_from, decimals)
+			local size = math.abs(value)
+			local unit, suffix
+			if m_from and size >= m_from then
+				unit, suffix = 1000000, "M"
+			elseif k_from and size >= k_from then
+				unit, suffix = 1000, "K"
+			else
+				return tostring(value)
+			end
+			local scale = 10 ^ decimals
+			local text = string.format("%." .. decimals .. "f", math.floor(size / (unit / scale)) / scale)
+			if decimals > 0 then
+				text = string.gsub(string.gsub(text, "0+$", ""), "%.$", "")
+			end
+			return (value < 0 and "-" or "") .. text .. suffix
+		end
+
+		-- prices and amounts on a card: K from 20K
+		local function priceText(value)
+			return fold(value, 20000, 1000000, 1)
+		end
+
+		-- what's the same for every card of a render
+		local function cardContext(player, file)
+			return {
+				cart = cartOf(player),
+				-- testers and owners see the ids
+				marked = file:tester() or file.ownshop,
+				equip = "<font color='#ffffff'>" .. translatedMessage("equip", player) .. "</font>",
+				equipped = "<font color='#8fe07a'>" .. translatedMessage("equipped", player) .. "</font>",
+			}
+		end
+
+		local function renderCard(player, file, ctx, k, item, tab)
+			local layer = shop_layer
+			local x, y = G.card[k][1], G.card[k][2]
+			local entry = ctx.cart.keys[tab * 1000000 + item.id]
+			local owned = tab ~= 0 and file:findItem(item.id, tab)
+
+			setImage(
+				layer, player, SLOT.mark[k],
+				entry and (entry.kind == "buy" and IMG.buy or IMG.refund),
+				":11", x, y - 4
+			)
+			setImage(
+				layer, player, SLOT.item[k],
+				item.shop_img_fnc and item.shop_img_fnc(player, file) or item.shop_img or item.img,
+				":12", x + 39, y + 35, item.shop_scale, true
+			)
+
+			-- the label: equip / equipped (a click unequips), a power's uses
+			-- for a purchase, how many event coins; testers see the id too
+			local label, action
+			if tab == 0 then
+				label = "x" .. file:getItemAmount(item.id, 0)
+			elseif owned then
+				if not file:isEquipped(tab, item.id) then
+					label, action = ctx.equip, true
+				else
+					label = ctx.equipped
+					action = tab ~= 8 and not (file.cslen[tab] == 0 and default_skins_by_cat[tab] == item.id)
+				end
+				if action then
+					label = "<a href='event:shop_label:" .. k .. "'>" .. label .. "</a>"
+				end
+			elseif tab == 8 and item.uses then
+				label = "<j>x" .. item.uses .. "</j>"
+			end
+			if ctx.marked then
+				local id = "<rose>" .. item.id .. "</rose>"
+				label = not label and id or owned and label .. " " .. id or id .. " " .. label
+			end
+
+			-- the price: what the cart would take or give
+			local currency = shop_currencies[item.currency] or shop_currencies.coins
+			local value, active, align, price
+			if tab == 8 and owned and owned > 0 and item.uses then
+				-- how many the player has, in place of the price
+				align, price = "center", priceText(file:getItemAmount(item.id, 8))
+			elseif entry then
+				value, active = math.abs(entryValue(file, entry)), true
+			elseif tab == 0 then
+				value = file:getItemAmount(item.id, 0) * (item.price or 0)
+				active = value > 0
+			elseif item.currency then
+				value = item.price
+			elseif canRefund(file, item, tab) then
+				value, active = math.floor(item.price * G.REFUND), true
+			elseif item.price > 0 then
+				value, active = item.price, not owned
+			end
+			if value and value < 0 then value = nil end
+			setImage(
+				layer, player, SLOT.coin[k],
+				value and (currency.coin_img or currency.img),
+				":12", x + 16, y + 105, currency.coin_scale, true
+			)
+			if not price then
+				if not value then
+					align, price = "center", "-"
+				elseif active then
+					-- spaces over the coin icon
+					align, price = "left", "<a href='event:shop_price:" .. k .. "'>     " .. priceText(value) .. "   </a>"
+				else
+					align, price = "left", "     " .. priceText(value)
+				end
+			end
+
+			-- one textarea: the label line (11: 13.4px) centered on its bar
+			-- (y+70, 20 tall), a gap line (9: 10.9px), the price line (12)
+			-- centered on its bar (y+95)
+			setText(
+				layer, player, TA.card[k],
+				"<p align='center'><font size='11' color='#ffffff'><b>" .. (label or " ") .. "</b></font></p>" ..
+				"<p><font size='9'> </font></p>" ..
+				"<p align='" .. align .. "'><font size='12' color='#ffffff'><b>" .. price .. "</b></font></p>",
+				x + 5, y + 71, 67, 50
+			)
+		end
+
+		local function clearCard(player, k)
+			local layer = shop_layer
+			setImage(layer, player, SLOT.mark[k])
+			setImage(layer, player, SLOT.item[k])
+			setImage(layer, player, SLOT.coin[k])
+			setText(layer, player, TA.card[k])
+		end
+
+		local function renderBar(player)
+			local file = players_file[player]
+			if not file then return end
+			local layer, y = bar_layer, G.bar_y
+
+			-- the Loop calls this for every open bar (200 players in a
+			-- village): numbers first, the text only when one changed
+			local names = eventCurrencies().names
+			local marked = file.ownshop or file:tester()
+			local seen = bar_seen[player]
+			if seen and seen.coins == file.coins and seen.marked == marked then
+				local index = 1
+				while index <= #names and seen[index] == file:getItemAmount(shop_currencies[names[index]].id, 0) do
+					index = index + 1
+				end
+				if index > #names then return end
+			end
+			if not seen then
+				seen = {}
+				bar_seen[player] = seen
+			end
+			seen.coins, seen.marked = file.coins, marked
+			for index=1, #names do
+				seen[index] = file:getItemAmount(shop_currencies[names[index]].id, 0)
+			end
+
+			-- under the game interface's buttons (":1"), which sit on it
+			setImage(layer, player, "bar", IMG.bar, ":0", 0, y)
+			setImage(layer, player, "coins", shop_currencies.coins.img, ":0", 16, y + 16, nil, true)
+			-- one textarea from the coin icon (x 4), all of it one link to the
+			-- event coins view: the coins (in rose for owners and testers, who
+			-- see everything as owned), then the event's coins, each at its
+			-- icon (120 + 68 each); spaces over the icons
+			local currency
+			local text, tabs = {}, {}
+			for index=1, math.min(#names, #SLOT.ec) do
+				currency = shop_currencies[names[index]]
+				setImage(layer, player, SLOT.ec[index], currency.coin_img or currency.img, ":0", 130 + 68 * (index - 1), y + 16, currency.coin_scale, true)
+				tabs[index] = 114 + 68 * (index - 1)
+				-- room for the digits: M only
+				text[index] = "      " .. fold(file:getItemAmount(currency.id, 0), nil, 1000000, 2)
+			end
+			local coins = fold(file.coins, nil, 1000000, 2)
+			setText(
+				layer, player, TA.bar,
+				"<textformat tabstops='[" .. table.concat(tabs, ",") .. "]'><font size='15' color='#ffffff'><b>" ..
+				"<a href='event:shop_ec'>    " .. (marked and "<rose>" .. coins .. "</rose>" or coins) ..
+				(#text > 0 and "\t" .. table.concat(text, "\t") or "") .. "</a></b></font></textformat>",
+				4, y + 5, 796, 24
+			)
+		end
+
+		local function showBar(player)
+			bar_open[player] = true
+			renderBar(player)
+		end
+
+		local function hideBar(player)
+			bar_open[player] = nil
+			bar_seen[player] = nil
+			clearLayer(bar_layer, player)
+		end
+
+		local function renderTotal(player, file, cart)
+			local total
+			if confirming[player] then
+				total = translatedMessage("yes", player)
+			else
+				total = 0
+				for index=1, cart._len do
+					total = total + entryValue(file, cart[index])
+				end
+				-- the cart box: K from 100K
+				total = (total > 0 and "+" or "") .. fold(total, 100000, 1000000, 1)
+			end
+			setText(
+				shop_layer, player, TA.cart,
+				"<p align='right'><a href='event:shop_cart'><font size='13' color='#ffffff'><b>       " .. total .. " </b></font></a>",
+				553, G.shop_y + 14, 97, 24
+			)
+		end
+
+		local function render(player, view, page)
+			local file = players_file[player]
+			if not file then return end
+			local layer, top = shop_layer, G.shop_y
+
+			local list = buildList(player, file, view)
+			lists[player] = list
+			local pages = math.max(1, math.ceil(list._len / 18))
+			page = math.max(1, math.min(page, pages))
+			ShopInterface.args[player][2] = page
+
+			-- header
+			setText(
+				layer, player, TA.title,
+				"<font size='18' color='#f5c451'><b>" .. translatedMessage(view_title[view] or shop_tabs[view], player),
+				57, top + 12, 450, 30
+			)
+			local ctx = cardContext(player, file)
+			renderTotal(player, file, ctx.cart)
+			setText(layer, player, TA.buttons, static.buttons, 651, top + 10, 140, 30)
+
+			-- menu
+			-- its lines centered on the slots: the first (5-29) in 0-30, under a 2px margin
+			setText(layer, player, TA.menu, static.menu, 3, top, 44, 336)
+			local slot = menu_slot[view]
+			setImage(layer, player, "menu", slot and IMG.menu, ":11", 5, top + G.menu_y[slot or 1] - 2)
+
+			-- cards
+			local first, item = (page - 1) * 18
+			for k=1, 18 do
+				item = list[first + k]
+				if item then
+					renderCard(player, file, ctx, k, item, list.tabs[first + k])
+				else
+					clearCard(player, k)
+				end
+			end
+
+			-- pages: up to 15 boxes, around the shown page when there are more;
+			-- one textarea from the prev box (57) to the next box (759), each
+			-- number centered on its box (a bold digit at 13 is ~9px)
+			local from = pages > 15 and math.min(math.max(page - 7, 1), pages - 14) or 1
+			local text, tabs = {static.prev}, {}
+			local number, digits
+			for index=1, math.min(15, pages - from + 1) do
+				number = from + index - 1
+				digits = number < 10 and 1 or number < 100 and 2 or 3
+				tabs[index] = G.page_x[index] + 20 - math.floor(digits * 4.5 + 0.5) - 59
+				text[index + 1] = "<font color='" .. (number == page and "#f5c451" or "#ffffff") .. "'>" ..
+					"<a href='event:shop_page:" .. number .. "'>" .. number .. "</a></font>"
+			end
+			tabs[#tabs + 1] = 759 - 59
+			text[#text + 1] = static.next
+			setText(
+				layer, player, TA.pages,
+				"<textformat tabstops='[" .. table.concat(tabs, ",") .. "]'><font size='13' color='#ffffff'><b>" ..
+				table.concat(text, "\t") .. "</b></font></textformat>",
+				57, top + G.page_y + 4, 734, 20
+			)
+			setImage(layer, player, "page", IMG.page, ":11", G.page_x[page - from + 1] - 1, top + G.page_y)
+		end
+
+		-- After a click that changes only some cards (a cart or an equip
+		-- click, the first tick): those cards and the cart total. The list
+		-- and the page stay; a click that changes them renders all.
+		local function refresh(player, slots)
+			local file, list = players_file[player], lists[player]
+			if not file or not list then return end
+			local ctx = cardContext(player, file)
+			renderTotal(player, file, ctx.cart)
+			local first, item = (ShopInterface.args[player][2] - 1) * 18
+			for index=1, #slots do
+				item = list[first + slots[index]]
+				if item then
+					renderCard(player, file, ctx, slots[index], item, list.tabs[first + slots[index]])
+				end
+			end
+		end
+
+		ShopInterface = Interface.new(0, G.shop_y, 800, 339, true)
+			:setShowCheck(function(self, player, view, page)
+				if view then return true end
+				-- reopens where it was
+				local saved = last[player]
+				self:show(player, saved and math.floor(saved / 1000) or 1, saved and saved % 1000 or 1)
+				return false
+			end)
+
+			:addImage({
+				image = IMG.bg,
+				target = ":10",
+				x = 0, y = 0
+			})
+
+			:onUpdate(function(self, player, view, page)
+				if not bar_open[player] then
+					showBar(player)
+				end
+				render(player, view, page)
+			end)
+
+			:onRemove(function(self, player)
+				if unsaved_equip[player] then
+					savePlayerData(player)
+					unsaved_equip[player] = nil
+				end
+
+				local args = self.args[player]
+				if args[1] then
+					last[player] = args[1] * 1000 + args[2]
+				end
+				confirming[player] = nil
+				lists[player] = nil
+				clearLayer(shop_layer, player)
+
+				if not bar_always then
+					hideBar(player)
+				end
+			end)
+
+		-- the built-in lists, while the module loads (its init time, not a
+		-- player's click): GameStart comes after every file is loaded, so
+		-- events have registered and changed their items (christmas unhides
+		-- a power)
+		onEvent("GameStart", function()
+			shop_state.indexTab(0)
+			shop_state.indexTab(8)
+			prizeLists()
+		end)
+
+		onEvent("PlayerDataParsed", function(player)
+			if bar_always then
+				showBar(player)
+			end
+		end)
+
+		-- coins and event coins change in many places (events, quests, commands)
+		onEvent("Loop", function()
+			for player in next, bar_open do
+				renderBar(player)
+			end
+		end)
+
+		onEvent("RawTextAreaCallback", function(id, player, cb)
+			if cb == "shop_ec" then
+				if ShopInterface.open[player] then
+					confirming[player] = nil
+					ShopInterface:update(player, 0, 1)
+				else
+					last[player] = 1 -- view 0, page 1
+					eventChatCommand(player, "shop")
+				end
+				return
+			end
+
+			if not ShopInterface.open[player] then return end
+			local args = ShopInterface.args[player]
+			local view, page = args[1], args[2]
+
+			if cb == "shop_close" then
+				ShopInterface:remove(player)
+
+			elseif cb == "shop_cart" or cb == "shop_equipped" then
+				confirming[player] = nil
+				ShopInterface:update(player, cb == "shop_cart" and G.CART or G.EQUIPPED, 1)
+
+			elseif cb == "shop_confirm" then
+				local file = players_file[player]
+				if not file or cartOf(player)._len == 0 then return end
+				if confirming[player] then
+					checkout(player, file)
+					renderBar(player)
+					ShopInterface:update(player, view, page)
+				else
+					-- only the cart total changes
+					confirming[player] = true
+					refresh(player, {})
+				end
+
+			elseif cb == "shop_settings" then
+				local power = view >= 1 and view <= 9 and shop_tab_to_power[view]
+				if power then
+					eventChatCommand(player, "powers " .. power)
+				end
+
+			elseif cb == "shop_prev" then
+				if page > 1 then
+					ShopInterface:update(player, view, page - 1)
+				end
+
+			elseif cb == "shop_next" then
+				local list = lists[player]
+				if list and page * 18 < list._len then
+					ShopInterface:update(player, view, page + 1)
+				end
+			end
+		end)
+
+		onEvent("ParsedTextAreaCallback", function(id, player, action, args)
+			if string.sub(action, 1, 5) ~= "shop_" or not ShopInterface.open[player] then return end
+			local file = players_file[player]
+			local n = tonumber(args)
+			if not file or not n or n % 1 ~= 0 then return end
+			local state = ShopInterface.args[player]
+			local view, page = state[1], state[2]
+
+			if action == "shop_view" then
+				if n < 0 or n > G.EQUIPPED then return end
+				confirming[player] = nil
+				ShopInterface:update(player, n, 1)
+
+			elseif action == "shop_page" then
+				if n == page then return end
+				ShopInterface:update(player, view, n)
+
+			elseif action == "shop_price" or action == "shop_label" then
+				local list = lists[player]
+				local index = (page - 1) * 18 + n
+				local item = list and n >= 1 and n <= 18 and list[index]
+				if not item then return end
+
+				local tab = list.tabs[index]
+				if action == "shop_price" then
+					if not toggleCart(player, file, item, tab) then return end
+					confirming[player] = nil
+					-- the cart view's list changes; elsewhere only this card
+					if view == G.CART then
+						ShopInterface:update(player, view, page)
+					else
+						refresh(player, {n})
+					end
+					return
+				end
+
+				if not clickLabel(player, file, item, tab) then return end
+				-- the equipped view's list changes; elsewhere this card, and
+				-- the tab's default (equipped when the tab has nothing else)
+				if view == G.EQUIPPED then
+					ShopInterface:update(player, view, page)
+					return
+				end
+				local slots, default, other = {n}, default_skins_by_cat[tab]
+				for k=1, 18 do
+					other = list[(page - 1) * 18 + k]
+					if k ~= n and other and other.id == default and list.tabs[(page - 1) * 18 + k] == tab then
+						slots[2] = k
+					end
+				end
+				refresh(player, slots)
+			end
+		end)
 	end
+	init()
 end
