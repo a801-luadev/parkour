@@ -520,6 +520,12 @@ do
 		return coins
 	end
 
+	pdataFunctions.ec_limit = 2000
+
+	function pdataFunctions.ecFull(file, id)
+		return (file.ec[id] or 0) >= pdataFunctions.ec_limit
+	end
+
 	function pdataFunctions.tester(file)
 		return testskins[file] and true or false
 	end
@@ -566,7 +572,7 @@ do
 
 		if category == 0 then
 			if amount <= 0 then return end
-			file.ec[id] = amount
+			file.ec[id] = math.min(amount, pdataFunctions.ec_limit)
 			-- fill the gaps
 			for i=1, id do
 				if not file.ec[i] then
@@ -643,7 +649,9 @@ do
 		local uses = file:getItemAmount(id, category)
 
 		if category == 0 then
-			file.ec[id] = math.max(0, uses + useChange)
+			-- nothing to gain at the cap
+			if useChange > 0 and uses >= pdataFunctions.ec_limit then return end
+			file.ec[id] = math.max(0, math.min(uses + useChange, pdataFunctions.ec_limit))
 			if file.ec[id] == 0 and id == #file.ec then
 				-- remove fillers
 				for i=id, 1, -1 do

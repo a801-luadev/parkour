@@ -179,9 +179,7 @@ do
         local pdata = players_file[player]
         if pdata and prize then
           pdata.coins = pdata.coins + prize
-          if pdata:getItemAmount(1, 0) ~= 100 then
-            pdata:updateItem(1, 0, 1)
-          end
+          pdata:updateItem(1, 0, 1)
           if pdata:getItemAmount(1, 0) >= 30 then
             translatedChatMessage("christmas_village", player)
           end

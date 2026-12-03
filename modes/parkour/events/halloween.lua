@@ -513,9 +513,8 @@ do
       if not pdata then return end
 
       local material = halloween.materials[item.type]
-      local currentAmount = pdata:getItemAmount(material.ec, 0)
 
-      if currentAmount >= 100 then
+      if pdata:ecFull(material.ec) then
         translatedChatMessage("halloween_material_limit", player)
         return
       end

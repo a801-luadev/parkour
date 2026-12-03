@@ -275,8 +275,7 @@ do
       local ecIndex = collectible and collectible[1]
       if not ecIndex then return end
 
-      -- limit to 10 per item
-      if pdata:getItemAmount(ecIndex, 0) == 10 then
+      if pdata:ecFull(ecIndex) then
         translatedChatMessage("lemonade_toomuch", player)
         return
       end
@@ -318,8 +317,7 @@ do
         lemonade.jug.progress[player] = 1
         lemonade.renderJug(player)
 
-        -- limited to 100 lemonades
-        if file:getItemAmount(2, 0) > 99 then
+        if file:ecFull(2) then
           translatedChatMessage("lemonade_toomuch_lemonade", player)
           return
         end

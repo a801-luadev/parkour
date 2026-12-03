@@ -169,8 +169,8 @@ local function HalloweenInterface(halloween)
       return
     end
     
-    local maxGain = 200 - currentPotion
-    if currentPotion >= 200 or maxGain < 1 then
+    local maxGain = pdataFunctions.ec_limit - currentPotion
+    if maxGain < 1 then
       return
     end
     
