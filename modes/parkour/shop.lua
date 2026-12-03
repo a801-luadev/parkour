@@ -607,6 +607,8 @@ do
 		for i=1, 9 do
 			sort(heads[i], byPrice)
 			sort(tails[i], byPrice)
+			-- the event prizes: built-in, they never change
+			shop_items[i].prizes = tails[i]
 		end
 		shop_state.last_id = last_id
 	end
@@ -657,8 +659,73 @@ do
 		end
 	end
 
+	local function hidden(skin)
+		return skin.hidden or room_skins[skin.id]
+	end
+
+	local function newestFirst(a, b)
+		return a.id > b.id
+	end
+
+	-- A tab's lists for the shop: what everyone sees (public, in shop
+	-- order) and the hidden skins (shown to who owns them).
+	local function indexTab(tab)
+		local list = shop_items[tab]
+		local public, hide, skin, into = {_len = 0, tabs = {}}, {_len = 0, tabs = {}}
+		for index=1, list._len do
+			skin = list[index]
+			-- event coins are never hidden
+			into = tab ~= 0 and hidden(skin) and hide or public
+			into._len = into._len + 1
+			into[into._len], into.tabs[into._len] = skin, tab
+		end
+		list.public, list.hidden = public, hide
+	end
+	-- the event coins (0) and powers (8) are built-in only: the shop
+	-- interface builds their lists once, at GameStart (after events like
+	-- christmas unhide theirs)
+	shop_state.indexTab = indexTab
+
+	-- The file's tabs' lists, and the new skins (shop_items.new, above
+	-- new_after, newest first). Built after every change to them: a file
+	-- load, !skins new / edit / delete / save / newafter.
+	local function indexShop()
+		local list, public, hide, skin
+		for tab=1, 9 do
+			if tab ~= 8 then
+				indexTab(tab)
+			end
+		end
+
+		local after, new = shop_state.new_after or 0, {}
+		if after > 0 then
+			for tab=1, 9 do
+				if tab ~= 8 then
+					list = shop_items[tab]
+					for index=1, list._len do
+						skin = list[index]
+						if not skin.currency and skin.id > after then
+							new[#new + 1] = skin
+						end
+					end
+				end
+			end
+			-- only the new ones, once per change
+			sort(new, newestFirst)
+		end
+		public, hide = {_len = 0, tabs = {}}, {_len = 0, tabs = {}}
+		for index=1, #new do
+			skin = new[index]
+			list = hidden(skin) and hide or public
+			list._len = list._len + 1
+			list[list._len], list.tabs[list._len] = skin, skin.tab
+		end
+		shop_items.new = {public = public, hidden = hide}
+	end
+
 	-- the built-in skins until the file loads
 	fillTabs({}, 0)
+	indexShop()
 
 	onEvent("GameDataLoaded", function(data)
 		local shop = data.shop
@@ -678,6 +745,7 @@ do
 				-- they're in file_skins now, and stay where they are in the tabs
 				room_skins = {}
 				room_skins_last_id = 9000
+				indexShop()
 
 				shop.skins = ShopRW.encode(file_skins)
 				shop.last_id = last_id
@@ -708,6 +776,7 @@ do
 		-- the same tables for skins already here (equipped skins, tabs)
 		local _, order, count = ShopRW.decode(shop.skins, file_skins)
 		fillTabs(order, count)
+		indexShop()
 		shop_state.parsed = true
 		translatedChatMessage("shop_loaded")
 	end)
@@ -820,6 +889,7 @@ do
 		local tab = shop_items[category]
 		tab._len = tab._len + 1
 		table.insert(tab, 2, skin)
+		indexShop()
 		sendChatFmt("<j>Room skin %s has been added to tab %s", player, skin.id, category)
 
 		local pdata = players_file[player]
@@ -877,6 +947,7 @@ do
 		-- saved with the room's skins (!shop save); ShopRW.encode leaves
 		-- defaults out
 		skin[key] = fn(value)
+		indexShop()
 
 		sendChatFmt("skin_%s.%s = %s", player, id, key, tostring(skin[key]))
 	end
@@ -907,6 +978,7 @@ do
 		end
 
 		room_skins[id] = nil
+		indexShop()
 		sendChatFmt("skins[%s] = nil", player, id)
 	end
 
@@ -933,6 +1005,7 @@ do
 		end
 
 		shop_state.new_after = math.floor(id)
+		indexShop()
 		shop_state.new_after_unsaved = true
 		sendChatFmt("new_after = %s, saved with !%s save", player, shop_state.new_after, args[0])
 	end
