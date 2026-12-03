@@ -142,7 +142,7 @@ do
 						difficulty_color[3], file.dc[3], difficulty_color[3]
 					) or "",
 
-					displayStats and translatedMessage("map_count", player, file.c, file.week[1], #file.hour) or "",
+					displayStats and translatedMessage("map_count", player, file.c, file.week[1], file:hourCount(os.time())) or "",
 
 					profile == player and string.format(
 						"<a href='event:prof_maps:%s'><j>[%s]</j></a>",

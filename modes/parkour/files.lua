@@ -415,6 +415,20 @@ local data_migrations = {
 			end
 		end
 	end,
+	[14] = function(player, data)
+		data.v = 15
+
+		-- hour: from a list of 10 s units after hour_r (negative ones too, as
+		-- hour_r moved forward) to a string, by adding each completion again
+		local list, reset = data.hour, data.hour_r
+		data.hour = ""
+		if type(list) ~= "table" or type(reset) ~= "number" then return end
+		for i=1, #list do
+			if type(list[i]) == "number" then
+				pdataFunctions.hourAdd(data, reset + list[i] * 10000)
+			end
+		end
+	end,
 }
 
 do
@@ -866,6 +880,90 @@ do
 	pdataFunctions.quest_extra = quest_fn(5)
 end
 
+-- Maps completed in the last hour: hour has 2 chars per completion, its 10 s
+-- units after hour_r, oldest first. The chars are base90, the bytes 36 ($) to
+-- 126 (~) but 92 (\): JSON escapes none of them, and they sort like their values.
+do
+	local digit, value = {}, {}
+	for byte=36, 126 do
+		if byte ~= 92 then
+			value[byte] = byte < 92 and byte - 36 or byte - 37
+			digit[value[byte]] = string.char(byte)
+		end
+	end
+
+	local function decode(hour, index)
+		local high, low = string.byte(hour, index, index + 1)
+		return value[high] * 90 + value[low]
+	end
+
+	local function encode(units)
+		return digit[math.floor(units / 90)] .. digit[units % 90]
+	end
+
+	-- index in hour of the oldest completion in the hour before now
+	-- (#hour + 1 if there's none)
+	local function firstKept(file, now)
+		local hour = file.hour
+		local len = #hour
+		if len == 0 then return 1 end
+
+		-- units up to this one are an hour old
+		local old = math.floor((now - 3600000 - file.hour_r) / 10000)
+		if decode(hour, 1) > old then return 1 end
+		if decode(hour, len - 1) <= old then return len + 1 end
+
+		local index = 3
+		while decode(hour, index) <= old do
+			index = index + 2
+		end
+		return index
+	end
+
+	function pdataFunctions.hourCount(file, now)
+		return (#file.hour - firstKept(file, now) + 1) / 2
+	end
+
+	-- adds a completion at now, returns the count
+	function pdataFunctions.hourAdd(file, now)
+		local hour = string.sub(file.hour, firstKept(file, now))
+		local len = #hour
+		if len == 0 then
+			file.hour, file.hour_r = encode(0), now
+			return 1
+		end
+
+		local units = math.floor((now - file.hour_r) / 10000)
+		local last = decode(hour, len - 1)
+		if units < last then -- this room's clock is behind the last one's
+			units = last
+		elseif units >= 8100 then -- past 2 chars (22.5 h): count from the oldest
+			local oldest = decode(hour, 1)
+			local list = {}
+			for index=1, len - 1, 2 do
+				list[#list + 1] = encode(decode(hour, index) - oldest)
+			end
+			hour = table.concat(list)
+			file.hour_r = file.hour_r + oldest * 10000
+			units = units - oldest
+		end
+
+		file.hour = hour .. encode(units)
+		return len / 2 + 1
+	end
+
+	-- drops the completions over an hour old, and an invalid hour (edited)
+	function pdataFunctions.hourClean(file, now)
+		local hour = file.hour
+		if type(file.hour_r) ~= "number" or type(hour) ~= "string"
+		or #hour % 2 == 1 or string.find(hour, "[^$-Z%[%]^-~]") then
+			file.hour, file.hour_r = "", now
+			return
+		end
+		file.hour = string.sub(hour, firstKept(file, now))
+	end
+end
+
 function savePlayerData(player, immediate)
 	if not players_file[player] then return end
 	if not immediate then
@@ -935,6 +1033,7 @@ function parseOutPlayerData(player, data)
 
 	data.settings.__len = settings_length
 	setmetatable(data, pdataFunctions)
+	data:hourClean(os.time())
 	return data
 end
 
@@ -987,6 +1086,7 @@ function parseRoomPlayerData(player, data)
 	end
 
 	Quests.trigger_load(player, data)
+	data:hourClean(os.time())
 	savePlayerData(player)
 	eventPlayerDataParsed(player, data)
 end
@@ -1146,6 +1246,7 @@ onEvent("PacketReceived", function(channel, id, packet)
 			end
 		end
 
+		pdata:hourClean(os.time())
 		savePlayerData(player)
 	end
 end)

@@ -139,72 +139,6 @@ local function spawnSkinObj(when, player, tab, ...)
 	return spawnSkinObj2(when, nil, skin, tab, ...)
 end
 
-local function fixHourCount(data)
-	local reset = data.hour_r
-	local hour = data.hour
-	local count = #hour
-	local save = false
-
-	local now = os.time()
-	if now - reset >= 3600000 then -- 1 hour
-		save = true
-
-		local index
-		local absolute
-		for i = 1, count do
-			absolute = hour[i] * 10000 + reset
-
-			if now - absolute >= 3600000 then
-				hour[i] = nil
-			else
-				index = i + 1 -- avoid hour check as they're younger than 1 hour
-				-- change offset
-				hour[i] = math.floor((absolute - now) / 10000)
-				break
-			end
-		end
-
-		if index then
-			for i = index, count do
-				hour[i] = math.floor(
-					(hour[i] * 10000 + reset - now) / 10000
-				)
-			end
-		end
-
-		data.hour_r = now
-		reset = now
-	else
-		for i = 1, count do
-			if now - (hour[i] * 10000 + reset) >= 3600000 then
-				hour[i] = nil
-			else
-				break
-			end
-		end
-	end
-
-	-- Normalize indexes
-	local offset = 0
-	for i = 1, count do
-		if hour[i] then
-			if offset == 0 then
-				break
-			end
-
-			hour[i - offset] = hour[i]
-		else
-			offset = offset + 1
-		end
-	end
-
-	for i = count - offset + 1, count do
-		hour[i] = nil
-	end
-
-	return save or offset > 0
-end
-
 local shop_powers = {}
 shop_powers[1] = {
 	name = "snowball",
@@ -1354,18 +1288,10 @@ onEvent("PlayerDataParsed", function(player, data)
 	end
 
 	checkKill(player)
-
-	if fixHourCount(data) then
-		savePlayerData(player)
-	end
 end)
 
 onEvent("PlayerDataUpdated", function(player, data)
 	checkKill(player)
-
-	if fixHourCount(data) then
-		savePlayerData(player)
-	end
 end)
 
 onEvent("PlayerCompleted", function(player, info, file)
@@ -1388,10 +1314,9 @@ onEvent("PlayerCompleted", function(player, info, file)
 
 		file.cc = checkTitleAndNextFieldValue(player, titles.checkpoint, #levels - 1 --[[total checkpoints but spawn]], file, id)
 
-		file.hour[#file.hour + 1] = math.floor((os.time() - file.hour_r) / 10000) -- convert to ms and count every 10s
 		file.week[1] = file.week[1] + 1
 
-		local hour_count = #file.hour
+		local hour_count = file:hourAdd(os.time())
 
 		if hour_count >= 30 and hour_count % 5 == 0 then
 			if hour_count >= 35 then
@@ -1474,12 +1399,7 @@ onEvent("NewGame", function()
 	end
 	ghost, golem = {}, {}
 
-	local file
 	for player in next, in_room do
-		file = players_file[player]
-		if file and fixHourCount(file) then
-			savePlayerData(player)
-		end
 		unbind(player)
 		updatePlayerCollision(player)
 	end
