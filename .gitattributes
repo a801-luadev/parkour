@@ -1,5 +1,5 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Auto detect text files: LF in the repo and in the working tree, on any OS
+* text=auto eol=lf
 
 builds/* linguist-generated=true
 translations/*/*.lua linguist-detectable=false
