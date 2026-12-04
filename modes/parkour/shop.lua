@@ -816,6 +816,14 @@ do
 		return TAB[arg == "bigbox" and "bigBox" or arg]
 	end
 
+	-- tester mode isn't saved, so the bar (it marks testers) is told here
+	local function setTester(player, pdata, on)
+		pdata:testerSet(on)
+		if shop_state.barChanged then
+			shop_state.barChanged(player)
+		end
+	end
+
 	pactions.show = true
 	function actions.show(player, args)
 		local target, pdata = args.target, args.pdata
@@ -861,7 +869,7 @@ do
 	pactions.tester = true
 	function actions.tester(player, args)
 		local target, pdata = args.target, args.pdata
-		pdata:testerSet(not pdata:testerOn())
+		setTester(target, pdata, not pdata:testerOn())
 		sendChatFmt("%s.tester = %s", player, target, tostring(pdata:testerOn()))
 	end
 
@@ -917,7 +925,7 @@ do
 		sendChatFmt("<j>Room skin %s has been added to tab %s", player, skin.id, category)
 
 		local pdata = players_file[player]
-		pdata:testerSet(true)
+		setTester(player, pdata, true)
 		pdata:skinEquip(skin.id)
 	end
 
@@ -1182,7 +1190,7 @@ do
 			end
 		else
 			if args.action == "set" then
-				pdata:testerSet(true)
+				setTester(target, pdata, true)
 			end
 
 			local done

@@ -596,8 +596,7 @@ do
 			if not file then return end
 			local layer, y = bar_layer, G.bar_y
 
-			-- the Loop calls this for every open bar (200 players in a
-			-- village): numbers first, the text only when one changed
+			-- numbers first, the text only when one changed
 			local names = eventCurrencies().names
 			local marked = file.ownshop or file:testerOn()
 			local seen = bar_seen[player]
@@ -806,15 +805,24 @@ do
 		onEvent("PlayerDataParsed", function(player)
 			if bar_always then
 				showBar(player)
-			end
-		end)
-
-		-- coins and event coins change in many places (events, quests, commands)
-		onEvent("Loop", function()
-			for player in next, bar_open do
+			elseif bar_open[player] then
+				-- new data: the shop stays open
 				renderBar(player)
 			end
 		end)
+
+		-- coins and event coins change in many places (events, quests,
+		-- commands), and every change is saved: the bar is drawn when the
+		-- data is (files.lua's After, once per player and event, however
+		-- many changes). Tester mode isn't saved: shop.lua's commands call
+		-- shop_state.barChanged.
+		local function barChanged(player)
+			if bar_open[player] then
+				renderBar(player)
+			end
+		end
+		shop_state.barChanged = barChanged
+		onEvent("PlayerDataUpdated", barChanged)
 
 		onEvent("RawTextAreaCallback", function(id, player, cb)
 			if cb == "shop_ec" then
