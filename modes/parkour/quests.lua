@@ -313,15 +313,7 @@ local function completeQuest(player, data, index)
 	if not prize then return end
 
 	local now = os_time()
-	local prev_reset, last_reset = get_recent_reset(index > 4)
-	local streak_ts = data:questStreakTs(index)
-
-	-- the last streak completion in the period before this one
-	-- (times are whole minutes: >= is at or after a reset, < before it)
-	if streak_ts == 0 or streak_ts >= prev_reset and streak_ts < last_reset then
-		data:questStreak(index, 1, true)
-		data:questStreakTs(index, now)
-	end
+	data:questStreakStep(index, now, get_recent_reset(index > 4))
 
 	data:questCompletions(index, 1, true)
 	data:questTs(index, now)

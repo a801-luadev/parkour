@@ -654,6 +654,16 @@ do
 	pdataFunctions.questCompletions = questField(nil, 5, 6)
 	pdataFunctions.questStreak = questField(nil, 7, 8)
 
+	-- a quest completed at now, in the period from last_reset (the one
+	-- before it from prev_reset): the period's first completion goes on with
+	-- a streak from the period before, or starts one again (none, or broken)
+	function pdataFunctions.questStreakStep(file, index, now, prev_reset, last_reset)
+		local ts = file:questStreakTs(index)
+		if ts >= last_reset then return end
+		file:questStreak(index, ts >= prev_reset and file:questStreak(index) + 1 or 1)
+		file:questStreakTs(index, now)
+	end
+
 	pdataFunctions.questId = questField(1)
 	pdataFunctions.questTs = questField(2, nil, nil, true)
 	pdataFunctions.questTarget = questField(3)
