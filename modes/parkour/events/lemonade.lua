@@ -13,17 +13,17 @@ do
   if is_lemonade_time then
     local WAIT, COLLECT, TRADE = 0, 1, 2
     local lemonade = {
-      ev = tonumber(os.date("%Y")) % 100 * 10000 + 930, -- end date (yymmdd), see syncEventRun
+      ev = tonumber(os.date("%Y")) % 100 * 10000 + 930, -- end date (yymmdd), see ecSync
       hint = {},
       hint2 = {},
       bonus = {},
       bonus_rev = {},
       collectibles = {
         -- ec index, image
-        { 3, "ice", "img@197ed411401" },
-        { 4, "sugar", "img@197ed41077c" },
-        { 5, "water", "img@197ed410214" },
-        { 6, "lemon", "img@197ed3a7e0a" },
+        { EC.ice, "ice", "img@197ed411401" },
+        { EC.sugar, "sugar", "img@197ed41077c" },
+        { EC.water, "water", "img@197ed410214" },
+        { EC.lemon, "lemon", "img@197ed3a7e0a" },
       },
       jug = {
         -- ids = {},
@@ -38,19 +38,19 @@ do
       },
       countTA = {
         -- x, y, id, width
-        [2] = { 650, 395, nil, 40 },
-        [3] = { 817, 390 },
-        [4] = { 471, 395 },
-        [5] = { 791, 380 },
-        [6] = { 505, 395 },
+        [EC.lemonade] = { 650, 395, nil, 40 },
+        [EC.ice] = { 817, 390 },
+        [EC.sugar] = { 471, 395 },
+        [EC.water] = { 791, 380 },
+        [EC.lemon] = { 505, 395 },
       },
       buttonTA = {
         -- progress, ec index, x, y, w, h, ta id
-        lemon = { 1, 6, 505, 425, 25, 20 },
-        water = { 2, 5, 793, 402, 25, 41 },
-        sugar = { 3, 4, 475, 425, 20, 20 },
+        lemon = { 1, EC.lemon, 505, 425, 25, 20 },
+        water = { 2, EC.water, 793, 402, 25, 41 },
+        sugar = { 3, EC.sugar, 475, 425, 20, 20 },
         mix = { 4, nil, 612, 418, 28, 27 },
-        ice = { 5, 3, 824, 410, 24, 34 },
+        ice = { 5, EC.ice, 824, 410, 24, 34 },
         glass = { 6, nil, 704, 417, 23, 28 },
       },
       state = WAIT,
@@ -58,7 +58,7 @@ do
     activeEvents.lemonade = lemonade
 
     -- counter ta ids
-    for i=2, 6 do
+    for i=EC.lemonade, EC.lemon do
       lemonade.countTA[i][3] = allocateId("textarea", 40000)
     end
 
@@ -162,7 +162,7 @@ do
 
         for ecIndex, ta in next, lemonade.countTA do
           ui.addTextArea(
-            ta[3], "<vp><p align='center'><font color='#000000' size='18'>" .. file:getItemAmount(ecIndex, 0),
+            ta[3], "<vp><p align='center'><font color='#000000' size='18'>" .. file:ecGet(ecIndex),
             target, ta[1], ta[2], ta[4] or 30, nil, 0, 0, 0, false
           )
         end
@@ -180,7 +180,7 @@ do
       local ta = lemonade.countTA[ecIndex]
       local file = players_file[target]
       if not ta or not file then return end
-      ui.updateTextArea(ta[3], "<vp><p align='center'><font color='#000000' size='18'>" .. file:getItemAmount(ecIndex, 0), target)
+      ui.updateTextArea(ta[3], "<vp><p align='center'><font color='#000000' size='18'>" .. file:ecGet(ecIndex), target)
     end
 
     function lemonade.initTrade()
@@ -281,7 +281,7 @@ do
       end
 
       lemonade.collect(player, index)
-      pdata:updateItem(ecIndex, 0, 1)
+      pdata:ecAdd(ecIndex, 1)
       savePlayerData(player)
       translatedChatMessage("lemonade_found", player)
 
@@ -305,7 +305,7 @@ do
       if not btn or not p or btn[7] ~= id then return end
 
       -- make sure it has the item
-      if btn[2] and file:getItemAmount(btn[2], 0) < 1 then
+      if btn[2] and file:ecGet(btn[2]) < 1 then
         return
       end
 
@@ -317,25 +317,25 @@ do
         lemonade.jug.progress[player] = 1
         lemonade.renderJug(player)
 
-        if file:ecFull(2) then
+        if file:ecFull(EC.lemonade) then
           translatedChatMessage("lemonade_toomuch_lemonade", player)
           return
         end
 
         -- check ingredients first
-        for i=3, 6 do
-          if file:getItemAmount(i, 0) < 1 then
+        for i=EC.ice, EC.lemon do
+          if file:ecGet(i) < 1 then
             translatedChatMessage("insufficient_event_coins", player)
             return
           end
         end
 
         -- make sure player receives the lemonade first
-        if not file:updateItem(2, 0, 1) then return end
+        if not file:ecAdd(EC.lemonade, 1) then return end
 
         -- remove 1 of each ingredient
-        for i=3, 6 do file:updateItem(i, 0, -1) end
-        for i=2, 6 do lemonade.updateCounter(player, i) end
+        for i=EC.ice, EC.lemon do file:ecAdd(i, -1) end
+        for i=EC.lemonade, EC.lemon do lemonade.updateCounter(player, i) end
         savePlayerData(player)
 
         if not lemonade.hint2[player] then

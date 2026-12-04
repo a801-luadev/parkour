@@ -1,4 +1,5 @@
-local default_skins_by_cat = {1, 2, 7, 28, 46, 57, 90, 1, 34}
+-- per tab: the skin tabs' default skins, then the powers' (power 1)
+local default_skins_by_cat = {1, 2, 7, 28, 46, 57, 90, 34, 1}
 local default_skins = {}
 
 do
@@ -107,7 +108,17 @@ local shop_currencies = {
 		event = "halloween",
 	},
 }
-local shop_tabs = { [0]="event", "smallbox", "bigBox", "trampoline", "balloon", "choco", "cloud", "rip", "powers", "snowball" }
+-- the skin tabs (1 to SKIN_TABS, saved in the shop file), then powers;
+-- the shop interface's views come after them
+local shop_tabs = { [0]="event", "smallbox", "bigBox", "trampoline", "balloon", "choco", "cloud", "rip", "snowball", "powers" }
+-- ids by name, from the lists above: TAB.powers (9), EC.halloween_potion (13)
+TAB, EC = {}, {}
+SKIN_TABS = ShopRW.TABS
+do
+	for tab = 0, #shop_tabs do TAB[shop_tabs[tab]] = tab end
+	for name, currency in next, shop_currencies do EC[name] = currency.id end
+end
+-- the power whose settings a tab's gear opens
 local shop_tab_to_power = { 6, 10, 11, 4, 9, 7, 8, 3, 3 }
 local shop_items = {
 	[0] = { -- Event
@@ -125,6 +136,8 @@ local shop_items = {
 	{ -- cloud
 	},
 	{ -- tombstone
+	},
+	{ -- snowball
 	},
 	{ -- shop power
 		{
@@ -178,8 +191,6 @@ local shop_items = {
 			id = 8,
 			uses = 10,
 		},
-	},
-	{ -- snowball
 	},
 }
 
@@ -351,17 +362,17 @@ local shop_skins = {
 	price = 0,
 	shop_img = '18b59d0c458.png',
 	shop_scale = 0.5,
-	tab = 1
+	tab = TAB.smallbox
 },
 [2] = {
 	price = 0,
 	shop_img = '18b59d0c458.png',
-	tab = 2
+	tab = TAB.bigBox
 },
 [7] = {
 	price = 0,
 	shop_img = '18b2b460ab3.png',
-	tab = 3
+	tab = TAB.trampoline
 },
 [28] = {
 	price = 0,
@@ -371,29 +382,29 @@ local shop_skins = {
 			return "173db16a824.png"
 		end
 	end,
-	tab = 4
+	tab = TAB.balloon
 },
 [34] = {
 	price = 0,
 	shop_img = '173db111ba4.png',
 	shop_scale = 0.4,
-	tab = 9
+	tab = TAB.snowball
 },
 [46] = {
 	price = 0,
 	shop_img = '173db2812bc.png',
-	tab = 5
+	tab = TAB.choco
 },
 [57] = {
 	price = 0,
 	shop_img = '173db14a1d6.png',
-	tab = 6
+	tab = TAB.cloud
 },
 [90] = {
 	price = 0,
 	shop_img = '173db33602c.png',
 	shop_scale = 0.65,
-	tab = 7
+	tab = TAB.rip
 },
 
 -- Christmas
@@ -403,27 +414,27 @@ local shop_skins = {
 	price = 30,
 	shop_img = 'img@193c1e22110',
 	shop_scale = 0.7,
-	tab = 7
+	tab = TAB.rip
 },
 [4] = {
 	currency = 'gifts',
 	img = 'img@193b7a44117',
 	price = 30,
 	shop_scale = 0.7,
-	tab = 6,
+	tab = TAB.cloud,
 	y = 0.7
 },
 [5] = {
 	currency = 'gifts',
 	img = 'img@193c1beb7b2',
 	price = 30,
-	tab = 2
+	tab = TAB.bigBox
 },
 [2007] = {
 	currency = 'gifts',
 	img = 'img@19b2f3f55d0',
 	price = 60,
-	tab = 6,
+	tab = TAB.cloud,
 	shop_scale = 0.7,
 	y = 0.35
 },
@@ -431,14 +442,14 @@ local shop_skins = {
 	currency = 'gifts',
 	img = 'img@19b2f3f71a3',
 	price = 60,
-	tab = 6,
+	tab = TAB.cloud,
 	shop_scale = 0.7
 },
 [2009] = {
 	currency = 'gifts',
 	img = 'img@198299bd98f',
 	price = 60,
-	tab = 2,
+	tab = TAB.bigBox,
 },
 
 
@@ -447,21 +458,21 @@ local shop_skins = {
 	currency = 'lemonade',
 	img = 'img@197ed06bf10',
 	price = 10,
-	tab = 4
+	tab = TAB.balloon
 },
 [214] = {
 	currency = 'lemonade',
 	img = 'img@197ed06d073',
 	price = 20,
 	shop_scale = 0.7,
-	tab = 6
+	tab = TAB.cloud
 },
 [215] = {
 	currency = 'lemonade',
 	img = 'img@197ecff508b',
 	price = 30,
 	shop_scale = 0.7,
-	tab = 7,
+	tab = TAB.rip,
 	y = 0.55
 },
 
@@ -471,38 +482,38 @@ local shop_skins = {
 	img = 'img@19a03dc061c',
 	price = 20,
 	shop_scale = 0.7,
-	tab = 6,
+	tab = TAB.cloud,
 },
 [2002] = {
 	currency = 'halloween_potion',
 	img = 'img@19a03e34014',
 	price = 10,
-	tab = 7,
+	tab = TAB.rip,
 },
 [2003] = {
 	currency = 'halloween_potion',
 	img = 'img@19a03db56c4',
 	price = 10,
-	tab = 2,
+	tab = TAB.bigBox,
 },
 [2004] = {
 	currency = 'halloween_potion',
 	img = 'img@19a03db742d',
 	price = 5,
-	tab = 2,
+	tab = TAB.bigBox,
 },
 [2005] = {
 	currency = 'halloween_potion',
 	img = 'img@19a03db81d5',
 	price = 5,
-	tab = 4,
+	tab = TAB.balloon,
 },
 [2006] = {
 	currency = 'halloween_potion',
 	img = 'img@19a03f68aa1',
 	shop_img = 'img@19a04a02e1e',
 	price = 20,
-	tab = 3,
+	tab = TAB.trampoline,
 	y = 0.3,
 },
 
@@ -512,14 +523,14 @@ local shop_skins = {
 	img = 'img@19f7dc847db',
 	shop_img = 'img@19f7dd06c32',
 	price = 60,
-	tab = 5,
+	tab = TAB.choco,
 },
 [2011] = {
 	currency = 'lemonade',
 	img = 'img@19f7dc8559a',
 	shop_img = 'img@19f7dd29ee3',
 	price = 60,
-	tab = 3,
+	tab = TAB.trampoline,
 	y = 0.45,
 },
 [2012] = {
@@ -527,14 +538,14 @@ local shop_skins = {
 	img = 'img@19f7dc88896',
 	shop_img = 'img@19f7dc88896',
 	price = 60,
-	tab = 4,
+	tab = TAB.balloon,
 },
 [2013] = {
 	currency = 'lemonade',
 	img = 'img@19f7dc8750c',
 	shop_img = 'img@19f7dc8750c',
 	price = 60,
-	tab = 2,
+	tab = TAB.bigBox,
 	shop_scale = 0.9,
 },
 
@@ -544,28 +555,28 @@ local shop_skins = {
 	img = '1a12b1849e9.png',
 	shop_img = 'img@1a14ce2ecec',
 	price = 15,
-	tab = 3,
+	tab = TAB.trampoline,
 	y = 0.6,
 },
 [2015] = {
 	currency = 'halloween_potion',
 	img = '1a12b186158.png',
 	price = 15,
-	tab = 4,
+	tab = TAB.balloon,
 	y = 0.5,
 },
 [2016] = {
 	currency = 'halloween_potion',
 	img = '1a12b1878ca.png',
 	price = 15,
-	tab = 2,
+	tab = TAB.bigBox,
 	shop_scale = 0.9,
 },
 [2017] = {
 	currency = 'halloween_potion',
 	img = '1a12b1918e3.png',
 	price = 15,
-	tab = 1,
+	tab = TAB.smallbox,
 	scale = 0.5,
 	shop_scale = 0.5,
 },
@@ -605,7 +616,7 @@ do
 	end
 
 	local function prepareSkins()
-		for i=0, 9 do
+		for i=0, #shop_tabs do
 			shop_items[i]._len = #shop_items[i]
 			heads[i], tails[i] = {}, {}
 		end
@@ -618,7 +629,7 @@ do
 			list[#list + 1] = skin
 			last_id = max(last_id, id)
 		end
-		for i=1, 9 do
+		for i=1, SKIN_TABS do
 			sort(heads[i], byPrice)
 			sort(tails[i], byPrice)
 			-- the event prizes: built-in, they never change
@@ -633,15 +644,13 @@ do
 	local function fillTabs(order, count)
 		local list, old
 		local lens = {}
-		for tab=1, 9 do
-			if tab ~= 8 then
-				list = shop_items[tab]
-				lens[tab] = list._len
-				list._len = 0
-				for _, skin in ipairs(heads[tab]) do
-					list._len = list._len + 1
-					list[list._len] = skin
-				end
+		for tab=1, SKIN_TABS do
+			list = shop_items[tab]
+			lens[tab] = list._len
+			list._len = 0
+			for _, skin in ipairs(heads[tab]) do
+				list._len = list._len + 1
+				list[list._len] = skin
 			end
 		end
 		for _, skin in next, room_skins do
@@ -659,16 +668,14 @@ do
 				list[list._len] = skin
 			end
 		end
-		for tab=1, 9 do
-			if tab ~= 8 then
-				list = shop_items[tab]
-				for _, skin in ipairs(tails[tab]) do
-					list._len = list._len + 1
-					list[list._len] = skin
-				end
-				for index=list._len + 1, lens[tab] do
-					list[index] = nil
-				end
+		for tab=1, SKIN_TABS do
+			list = shop_items[tab]
+			for _, skin in ipairs(tails[tab]) do
+				list._len = list._len + 1
+				list[list._len] = skin
+			end
+			for index=list._len + 1, lens[tab] do
+				list[index] = nil
 			end
 		end
 	end
@@ -689,13 +696,13 @@ do
 		for index=1, list._len do
 			skin = list[index]
 			-- event coins are never hidden
-			into = tab ~= 0 and hidden(skin) and hide or public
+			into = tab ~= TAB.event and hidden(skin) and hide or public
 			into._len = into._len + 1
 			into[into._len], into.tabs[into._len] = skin, tab
 		end
 		list.public, list.hidden = public, hide
 	end
-	-- the event coins (0) and powers (8) are built-in only: the shop
+	-- the event coins (0) and powers (9) are built-in only: the shop
 	-- interface builds their lists once, at GameStart (after events like
 	-- christmas unhide theirs)
 	shop_state.indexTab = indexTab
@@ -705,22 +712,18 @@ do
 	-- load, !skins new / edit / delete / save / newafter.
 	local function indexShop()
 		local list, public, hide, skin
-		for tab=1, 9 do
-			if tab ~= 8 then
-				indexTab(tab)
-			end
+		for tab=1, SKIN_TABS do
+			indexTab(tab)
 		end
 
 		local after, new = shop_state.new_after or 0, {}
 		if after > 0 then
-			for tab=1, 9 do
-				if tab ~= 8 then
-					list = shop_items[tab]
-					for index=1, list._len do
-						skin = list[index]
-						if not skin.currency and skin.id > after then
-							new[#new + 1] = skin
-						end
+			for tab=1, SKIN_TABS do
+				list = shop_items[tab]
+				for index=1, list._len do
+					skin = list[index]
+					if not skin.currency and skin.id > after then
+						new[#new + 1] = skin
 					end
 				end
 			end
@@ -735,6 +738,10 @@ do
 			list[list._len], list.tabs[list._len] = skin, skin.tab
 		end
 		shop_items.new = {public = public, hidden = hide}
+		-- player data sorts equipped skins into tabs by the shop's skins (pdata.lua)
+		if shop_state.onIndex then
+			shop_state.onIndex()
+		end
 	end
 
 	-- the built-in skins until the file loads
@@ -797,6 +804,18 @@ do
 
 	local actions, pactions = {}, {}
 
+	-- a command's tab: a skin tab by number or name, the others (event,
+	-- powers) by name only, so commands don't depend on their ids
+	local function tabArg(arg)
+		if not arg then return end
+		local tab = tonumber(arg)
+		if tab then
+			return tab % 1 == 0 and tab >= 1 and tab <= SKIN_TABS and tab or nil
+		end
+		arg = arg:lower()
+		return TAB[arg == "bigbox" and "bigBox" or arg]
+	end
+
 	pactions.show = true
 	function actions.show(player, args)
 		local target, pdata = args.target, args.pdata
@@ -813,9 +832,9 @@ do
 			"\ttester = %s",
 			player, target,
 			tostring(pdata.coins), table.concat(pdata.ec, ' '),
-			table.concat(pdata.skins, ' '), table.concat(pdata.cskins, ' '),
+			table.concat(pdata.skinIds(pdata.skins), ' '), table.concat(pdata.skinIds(pdata.cskins), ' '),
 			table.concat(pdata.powers, ' '), table.concat(pdata.powuse, ' '),
-			tostring(pdata.cpower), tostring(pdata.ownshop), tostring(pdata:tester())
+			tostring(pdata.cpower), tostring(pdata.ownshop), tostring(pdata:testerOn())
 		)
 		return true
 	end
@@ -823,10 +842,10 @@ do
 	pactions.default = true
 	function actions.default(player, args)
 		local target, pdata = args.target, args.pdata
-		sendChatFmt("(before) %s.cskins = %s", player, target, table.concat(pdata.cskins, ' '))
-		pdata:resetEquipped()
+		sendChatFmt("(before) %s.cskins = %s", player, target, table.concat(pdata.skinIds(pdata.cskins), ' '))
+		pdata:skinUnequipAll()
 		savePlayerData(target)
-		sendChatFmt("(default) %s.cskins = %s", player, target, table.concat(pdata.cskins, ' '))
+		sendChatFmt("(default) %s.cskins = %s", player, target, table.concat(pdata.skinIds(pdata.cskins), ' '))
 	end
 
 	function actions.ownshop(player)
@@ -842,8 +861,8 @@ do
 	pactions.tester = true
 	function actions.tester(player, args)
 		local target, pdata = args.target, args.pdata
-		pdata:setTester(not pdata:tester())
-		sendChatFmt("%s.tester = %s", player, target, tostring(pdata:tester()))
+		pdata:testerSet(not pdata:testerOn())
+		sendChatFmt("%s.tester = %s", player, target, tostring(pdata:testerOn()))
 	end
 
 	function actions.new(player, args)
@@ -853,22 +872,13 @@ do
 		end
 
 		if args._len < 3 then
-			sendChatFmt("Usage: !%s %s [category] [image] ([scale] [x] [y] [shop_scale])", player, args[0], args[1])
+			sendChatFmt("Usage: !%s %s [tab] [image] ([scale] [x] [y] [shop_scale])", player, args[0], args[1])
 			return true
 		end
 
-		local category = tonumber(args[2])
-		if not category and args[2] then
-			category = args[2]:lower()
-			if category == "bigbox" then
-				category = "bigBox"
-			end
-			category = table.find(shop_tabs, category)
-		end
-
-		category = category and math.floor(category)
-		if not category or category < 1 or category > 9 or category == 8 then
-			sendChatFmt("<r>Category must be 1-9 except 8", player)
+		local category = tabArg(args[2])
+		if not category or category < 1 or category > SKIN_TABS then
+			sendChatFmt("<r>Tab must be a skin tab: 1-%s or its name", player, SKIN_TABS)
 			return true
 		end
 
@@ -907,8 +917,8 @@ do
 		sendChatFmt("<j>Room skin %s has been added to tab %s", player, skin.id, category)
 
 		local pdata = players_file[player]
-		pdata:setTester(true)
-		pdata:equip(category, skin.id)
+		pdata:testerSet(true)
+		pdata:skinEquip(skin.id)
 	end
 
 	local key_fn = {
@@ -1152,33 +1162,37 @@ do
 	end
 
 	pactions.equip = true
+	-- equip / unequip / set <id> [power]: a skin (its tab is its own), or a power
 	function actions.equip(player, args)
-		if args._len < 4 then
-			sendChatFmt("Usage: !%s %s %s [tab] [id]", player, args[0], args[1], args[2])
-			return true
-		end
-
 		local target, pdata = args.target, args.pdata
-		local index = tonumber(args[3])
-		local id = tonumber(args[4])
-
-		if not index or not id then
-			sendChatFmt("<r>Invalid tab or id", player)
+		local id = tonumber(args[3])
+		local kind = args[4] and args[4]:lower()
+		if not id or kind and kind ~= "power" then
+			sendChatFmt("Usage: !%s %s %s [id] (power)", player, args[0], args[1], args[2])
 			return true
 		end
+		local power = kind == "power"
 
 		if args.action == "unequip" then
-			if not pdata:unequip(index, id) then
-				sendChatFmt("<r>Invalid index", player)
+			if power then
+				pdata:powerUnequip(id)
+			elseif not pdata:skinUnequip(id) then
+				sendChatFmt("<r>Not equipped", player)
 				return true
 			end
 		else
 			if args.action == "set" then
-				pdata:setTester(true)
+				pdata:testerSet(true)
 			end
 
-			if not pdata:equip(index, id) then
-				sendChatFmt("<r>Invalid index", player)
+			local done
+			if power then
+				done = pdata:powerEquip(id)
+			else
+				done = pdata:skinEquip(id)
+			end
+			if not done then
+				sendChatFmt("<r>Can't equip it", player)
 				return -- log anyway because tester mode is enabled
 			end
 		end
@@ -1226,7 +1240,13 @@ do
 			end
 		end
 
-		if not pdata:addItem(id, powerUse and 8, powerUse) then
+		local added
+		if powerUse then
+			added = not pdata:powerOwns(id) and pdata:powerAdd(id, powerUse)
+		else
+			added = pdata:skinGive(id)
+		end
+		if not added then
 			sendChatFmt("<r>Player already have the skin %s", player, id)
 			return true
 		end
@@ -1240,7 +1260,7 @@ do
 	pactions.remove = true
 	function actions.remove(player, args)
 		if args._len < 4 then
-			sendChatFmt("Usage: !%s %s %s [id] [tab]", player, args[0], args[1], args[2])
+			sendChatFmt("Usage: !%s %s %s [id] [tab: 1-%s, its name, event or powers]", player, args[0], args[1], args[2], SKIN_TABS)
 			return true
 		end
 
@@ -1252,13 +1272,21 @@ do
 			return true
 		end
 
-		local tab = tonumber(args[4])
+		local tab = tabArg(args[4])
 		if not tab then
 			sendChatFmt("<r>Invalid tab", player)
 			return true
 		end
 
-		if not pdata:removeItem(id, tab) then
+		local removed
+		if tab == TAB.event then
+			removed = pdata:ecAdd(id, -pdata:ecGet(id))
+		elseif tab == TAB.powers then
+			removed = pdata:powerTake(id)
+		else
+			removed = pdata:skinTake(id)
+		end
+		if not removed then
 			sendChatFmt("<r>Player doesn't have that skin", player)
 			return true
 		end

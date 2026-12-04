@@ -135,7 +135,7 @@ function spawnSkinObj2(when, so, skin, tab, ...)
 end
 
 local function spawnSkinObj(when, player, tab, ...)
-	local skin = players_file[player] and players_file[player]:getEquipped(tab)
+	local skin = players_file[player] and players_file[player]:skinPick(tab)
 	return spawnSkinObj2(when, nil, skin, tab, ...)
 end
 
@@ -151,7 +151,7 @@ shop_powers[1] = {
 
 	fnc = function(self, player, key, down, x, y)
 		local right = facing[player]
-		return spawnSkinObj(5000, player, 9, x + (right and 20 or -20), y, right and 0 or 180, right and 10 or -10, 0, false, {
+		return spawnSkinObj(5000, player, TAB.snowball, x + (right and 20 or -20), y, right and 0 or 180, right and 10 or -10, 0, false, {
 			contactListener = true,
 		})
 	end
@@ -308,13 +308,13 @@ shop_powers[7] = {
 	despawn_time = 30 * 1000,
 
 	cond = function(player, key, down, x, y)
-		local skinID = players_file[player]:getEquipped(7)
+		local skinID = players_file[player]:skinPick(TAB.rip)
 		local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
 		return skin and not ghost[player] and not golem[player]
 	end,
 
 	fnc = function(self, player, key, down, x, y)
-		local skinID = players_file[player]:getEquipped(7)
+		local skinID = players_file[player]:skinPick(TAB.rip)
 		local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
 		if not skin then return end
 		local imgID = tfm.exec.addImage(
@@ -353,13 +353,13 @@ shop_powers[8] = {
 	despawn_time = 30 * 1000,
 
 	cond = function(player, key, down, x, y)
-		local skinID = players_file[player]:getEquipped(7)
+		local skinID = players_file[player]:skinPick(TAB.rip)
 		local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
 		return skin and not ghost[player] and not golem[player]
 	end,
 
 	fnc = function(self, player, key, down, x, y)
-		local skinID = players_file[player]:getEquipped(4)
+		local skinID = players_file[player]:skinPick(TAB.balloon)
 		local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
 		if not skin then return end
 		local imgID = tfm.exec.addImage(
@@ -447,7 +447,7 @@ powers = {
 		cooldown_img = "17127e6674c.png",
 
 		proxyFor = function(player)
-			local power_id = players_file[player]:getEquipped(8)
+			local power_id = players_file[player]:powerEquipped()
 			local power = shop_powers[power_id]
 			return power
 		end,
@@ -455,11 +455,11 @@ powers = {
 
 		fnc = function(player, key, down, x, y, vx, vy)
 			local file = players_file[player]
-			local id = file:getEquipped(8)
+			local id = file:powerEquipped()
 			local power = shop_powers[id]
 			if not power then return end
 			if not review_mode then
-				local updated = file:updateItem(id, 8, -1)
+				local updated = file:powerAdd(id, -1)
 				if updated then
 					savePlayerData(player)
 				end
@@ -497,7 +497,7 @@ powers = {
 
 		fnc = function(player, key, down, x, y)
 			local antiGrav = map_gravity <= 0
-			return spawnSkinObj(2000, player, 4, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, antiGrav and (map_gravity == 0 and powers.balloon.physics_nograv or powers.balloon.physics_antigrav) or powers.balloon.physics_default)
+			return spawnSkinObj(2000, player, TAB.balloon, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, antiGrav and (map_gravity == 0 and powers.balloon.physics_nograv or powers.balloon.physics_antigrav) or powers.balloon.physics_default)
 		end,
 
 		upgrades = {
@@ -513,7 +513,7 @@ powers = {
 
 				fnc = function(player, key, down, x, y)
 					local antiGrav = map_gravity <= 0
-					return spawnSkinObj(3000, player, 4, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, antiGrav and (map_gravity == 0 and powers.balloon.physics_nograv or powers.balloon.physics_antigrav) or powers.balloon.physics_default)
+					return spawnSkinObj(3000, player, TAB.balloon, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, antiGrav and (map_gravity == 0 and powers.balloon.physics_nograv or powers.balloon.physics_antigrav) or powers.balloon.physics_default)
 				end
 			},
 			{
@@ -527,9 +527,9 @@ powers = {
 				cooldown_img = "17127e5b2d5.png",
 
 				fnc = function(player, key, down, x, y)
-					local skinID = players_file[player]:getEquipped(4)
+					local skinID = players_file[player]:skinPick(TAB.balloon)
 					local antiGrav = map_gravity <= 0
-					return spawnSkinObj2(4000, skinID == 28 and 59 or nil, skinID, 4, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, antiGrav and (map_gravity == 0 and powers.balloon.physics_nograv or powers.balloon.physics_antigrav) or powers.balloon.physics_default)
+					return spawnSkinObj2(4000, skinID == 28 and 59 or nil, skinID, TAB.balloon, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, antiGrav and (map_gravity == 0 and powers.balloon.physics_nograv or powers.balloon.physics_antigrav) or powers.balloon.physics_default)
 				end
 			},
 		}
@@ -567,7 +567,7 @@ powers = {
 
 		fnc = function(player, key, down, x, y)
 			local antiGrav = map_gravity <= 0
-			return spawnSkinObj(3000, player, 1, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, {
+			return spawnSkinObj(3000, player, TAB.smallbox, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, {
 				contactListener = true,
 			})
 		end
@@ -588,7 +588,7 @@ powers = {
 
 		fnc = function(player, key, down, x, y)
 			local antiGrav = map_gravity <= 0
-			return spawnSkinObj(2000, player, 6, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, {
+			return spawnSkinObj(2000, player, TAB.cloud, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, {
 				contactListener = true,
 			})
 		end
@@ -609,7 +609,7 @@ powers = {
 
 		fnc = function(player, key, down, x, y)
 			local antiGrav = map_gravity <= 0
-			return spawnSkinObj(4000, player, 7, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, {
+			return spawnSkinObj(4000, player, TAB.rip, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, {
 				contactListener = true,
 			})
 		end
@@ -629,7 +629,7 @@ powers = {
 		default = {5, 1}, -- CTRL
 
 		fnc = function(player, key, down, x, y)
-			return spawnSkinObj(4000, player, 5, x + 20 * (facing[player] and 1 or -1), y - 30, 90, 0, 0, false, {
+			return spawnSkinObj(4000, player, TAB.choco, x + 20 * (facing[player] and 1 or -1), y - 30, 90, 0, 0, false, {
 				contactListener = true,
 			})
 		end
@@ -650,7 +650,7 @@ powers = {
 
 		fnc = function(player, key, down, x, y)
 			local antiGrav = map_gravity <= 0
-			return spawnSkinObj(4000, player, 2, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, {
+			return spawnSkinObj(4000, player, TAB.bigBox, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, {
 				contactListener = true,
 			})
 		end
@@ -671,7 +671,7 @@ powers = {
 
 		fnc = function(player, key, down, x, y)
 			local antiGrav = map_gravity <= 0
-			return spawnSkinObj(4000, player, 3, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, {
+			return spawnSkinObj(4000, player, TAB.trampoline, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, {
 				contactListener = true,
 			})
 		end

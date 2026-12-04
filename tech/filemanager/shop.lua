@@ -4,7 +4,7 @@
 -- equipped skins by tab), each tab's in shop order (hidden first, then by
 -- price, then id), so a load builds the shop's tab lists without sorting. The string is 11
 -- columns, each ended by \1, values joined by \2:
---   counts      skins per tab, tabs 1-9
+--   counts      skins per tab, tabs 1 to ShopRW.TABS
 --   ids         every skin, in that order
 --   prices      every skin (-1: not sold)
 --   imgs        every skin, empty for none (each value ends with \2)
@@ -19,12 +19,14 @@ do
   local tonumber, next = tonumber, next
 
   local SPARSE = {"shop_img", "scale", "shop_scale", "x", "y", "so"}
-  local TABS = 9
-
   ShopRW = {}
 
+  -- the skin tabs (shop.lua's shop_tabs 1 to TABS; powers come after them)
+  local TABS = 8
+  ShopRW.TABS = TABS
+
   -- shop.lua's default_skins_by_cat: the default skin (and object) per tab
-  ShopRW.DEFAULT_SO = {1, 2, 7, 28, 46, 57, 90, 1, 34}
+  ShopRW.DEFAULT_SO = {1, 2, 7, 28, 46, 57, 90, 34}
   local DEFAULT_SO = ShopRW.DEFAULT_SO
 
   -- The skins of str into items (id -> skin), reusing the tables already

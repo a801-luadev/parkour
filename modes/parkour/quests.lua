@@ -45,7 +45,7 @@ function Quests.get_next_reset()
 end
 
 local function get_quest_map_code(data, index)
-	local target = data:quest_target(index) or 0
+	local target = data:questTarget(index) or 0
 	local difficulty = ceil(target / 1000)
 	local diff_maps = maps[difficulty]
 
@@ -61,11 +61,11 @@ local function gen_life_quest(data)
 	local id, code, difficulty
 
 	for i=1, 8 do
-		if data:quest_ts(i) == 0 then
-			id = data:quest_id(i)
+		if data:questTs(i) == 0 then
+			id = data:questId(i)
 
 			if id == 10 then
-				if current_difficulty == data:quest_extra(i) then
+				if current_difficulty == data:questExtra(i) then
 					new_life[1 + #new_life] = 2 + current_difficulty
 				end
 			end
@@ -98,11 +98,12 @@ local function get_available(data, reset_time, min, max)
 	local ts
 
 	for i = min, max do
-		ts = data:quest_ts(i)
+		ts = data:questTs(i)
 
 		-- not completed (includes skipped quest) or done during this reset period
-		if ts == 0 or ts > reset_time then
-			excluded[data:quest_id(i)] = true
+		-- (times are whole minutes: one in the reset's minute is after it)
+		if ts == 0 or ts >= reset_time then
+			excluded[data:questId(i)] = true
 		end
 	end
 
@@ -131,13 +132,13 @@ local function assign_quest(data, slot, available, power_ids, weekly)
 
 	if quest.extra then
 		extra = quest.extra(weekly, power_ids)
-		data:quest_extra(slot, extra)
+		data:questExtra(slot, extra)
 	end
 
-	data:quest_id(slot, randomQuest)
-	data:quest_ts(slot, 0)
-	data:quest_target(slot, quest.target(weekly, extra))
-	data:quest_progress(slot, 0)
+	data:questId(slot, randomQuest)
+	data:questTs(slot, 0)
+	data:questTarget(slot, quest.target(weekly, extra))
+	data:questProgress(slot, 0)
 
 	table_remove(available, randomIndex)
 end
@@ -153,10 +154,10 @@ local function fill_quests(data, weekly)
 	local ts, ret
 
 	for i = min, max do
-		ts = data:quest_ts(i)
+		ts = data:questTs(i)
 
 		-- init pdata or completed before last reset
-		if data:quest_id(i) == 0 or ts > 0 and ts < reset_time then
+		if data:questId(i) == 0 or ts > 0 and ts < reset_time then
 			assign_quest(data, i, available, power_ids, weekly)
 			ret = true
 		end
@@ -169,20 +170,20 @@ function Quests.skipped(data, index)
 	local daily_reset, weekly_reset = get_last_reset()
 	local reset_time = index > 4 and weekly_reset or daily_reset
 
-	return data:quest_skipped(index) >= reset_time
+	return data:questSkipped(index) >= reset_time
 end
 
 function Quests.skip(player, data, index)
 	if index < 1 or index > 8 then return end
 
 	-- completed
-	if data:quest_ts(index) > 0 then return end
+	if data:questTs(index) > 0 then return end
 
 	local weekly = index > 4
 	local daily_reset, weekly_reset = get_last_reset()
 	local reset_time = weekly and weekly_reset or daily_reset
 
-	if data:quest_skipped(index) >= reset_time then return end
+	if data:questSkipped(index) >= reset_time then return end
 
 	local min = weekly and 5 or 1
 	local max = weekly and 8 or 4
@@ -190,7 +191,7 @@ function Quests.skip(player, data, index)
 	local available, power_ids = get_available(data, reset_time, min, max)
 
 	assign_quest(data, index, available, power_ids, weekly)
-	data:quest_skipped(index, os_time())
+	data:questSkipped(index, os_time())
 	savePlayerData(player)
 	less_life_quest[player] = gen_life_quest(data)
 
@@ -210,12 +211,13 @@ local function check_reset(player, data, index)
 	end
 
 	local prev_reset, last_reset = get_recent_reset(index > 4)
-	local streak_ts = data:quest_streak_ts(index)
-	local streak = data:quest_streak(index)
+	local streak_ts = data:questStreakTs(index)
+	local streak = data:questStreak(index)
 
 	if streak_ts > 0 and streak > 0 then
-		if streak_ts > prev_reset then
-			if streak > 1 and streak_ts <= last_reset then
+		-- times are whole minutes: >= is at or after a reset, < before it
+		if streak_ts >= prev_reset then
+			if streak > 1 and streak_ts < last_reset then
 				translatedChatMessage(
 					index > 4 and "quest_weekly_streak" or "quest_daily_streak",
 					player, streak
@@ -225,11 +227,11 @@ local function check_reset(player, data, index)
 			if streak > 1 then
 				translatedChatMessage(
 					index > 4 and "quest_weekly_streak_reset" or "quest_daily_streak_reset",
-					player, data:quest_streak(index)
+					player, data:questStreak(index)
 				)
 			end
 
-			data:quest_streak(index, 0)
+			data:questStreak(index, 0)
 			savePlayerData(player)
 		end
 	end
@@ -248,7 +250,7 @@ function Quests.trigger_map(player)
 	less_life_quest[player] = gen_life_quest(data)
 
 	for i=1, 8 do
-		if data:quest_ts(i) == 0 and data:quest_id(i) == 5 then
+		if data:questTs(i) == 0 and data:questId(i) == 5 then
 			local code = get_quest_map_code(data, i)
 
 			if code == tonumber(current_map) then
@@ -264,7 +266,7 @@ function Quests.trigger_power(player, power_id)
 
 	for i=1, 8 do
 		-- quest not completed and has power quest for matching power
-		if data:quest_ts(i) == 0 and data:quest_id(i) == 6 and data:quest_extra(i) == power_id then
+		if data:questTs(i) == 0 and data:questId(i) == 6 and data:questExtra(i) == power_id then
 			if Quests[6].progress_power(player, data, i) then
 				savePlayerData(player)
 			end
@@ -278,8 +280,8 @@ function Quests.trigger_completion(player, data)
 
 	for i = 1, 8 do
 		-- quest not completed
-		if data:quest_ts(i) == 0 then
-			quest = Quests[data:quest_id(i)]
+		if data:questTs(i) == 0 then
+			quest = Quests[data:questId(i)]
 
 			if quest.progress_completion then
 				quest.progress_completion(player, data, i)
@@ -298,29 +300,31 @@ local function completeQuest(player, data, index)
 	if not room.playerList[player] then return end
 
 	-- already completed
-	if data:quest_ts(index) > 0 then return end
+	if data:questTs(index) > 0 then return end
 
 	if QuestsInterface.open[player] then
 		QuestsInterface:remove(player)
 	end
 
-	local quest = Quests[data:quest_id(index)]
+	local quest = Quests[data:questId(index)]
 	if not quest then return end
 
-	local prize = quest.prize(index > 4, data:quest_target(index), data:quest_extra(index))
+	local prize = quest.prize(index > 4, data:questTarget(index), data:questExtra(index))
 	if not prize then return end
 
 	local now = os_time()
 	local prev_reset, last_reset = get_recent_reset(index > 4)
-	local streak_ts = data:quest_streak_ts(index)
+	local streak_ts = data:questStreakTs(index)
 
-	if streak_ts == 0 or streak_ts > prev_reset and streak_ts <= last_reset then
-		data:quest_streak(index, 1, true)
-		data:quest_streak_ts(index, now)
+	-- the last streak completion in the period before this one
+	-- (times are whole minutes: >= is at or after a reset, < before it)
+	if streak_ts == 0 or streak_ts >= prev_reset and streak_ts < last_reset then
+		data:questStreak(index, 1, true)
+		data:questStreakTs(index, now)
 	end
 
-	data:quest_completions(index, 1, true)
-	data:quest_ts(index, now)
+	data:questCompletions(index, 1, true)
+	data:questTs(index, now)
 	data.coins = data.coins + prize
 
 	if not CompletedQuestsInterface.open[player] then
@@ -330,15 +334,15 @@ local function completeQuest(player, data, index)
 end
 
 local fieldMapping = {
-	id = "quest_id",
-	ts = "quest_ts",
-	skip = "quest_skipped",
-	progress = "quest_progress",
-	target = "quest_target",
-	extra = "quest_extra",
-	streak = "quest_streak",
-	streak_ts = "quest_streak_ts",
-	completions = "quest_completions",
+	id = "questId",
+	ts = "questTs",
+	skip = "questSkipped",
+	progress = "questProgress",
+	target = "questTarget",
+	extra = "questExtra",
+	streak = "questStreak",
+	streak_ts = "questStreakTs",
+	completions = "questCompletions",
 }
 local triggerMapping = {
 	load = "trigger_load",
@@ -409,18 +413,18 @@ newCmd({ name = {"aquest", "aq"},
 				"Quest data for %s:\ndaily skip: %s %s\nweekly skip: %s %s\ncompletions: %s %s\nstreak ts: %s %s\nstreak: %s %s",
 				player,
 				target,
-				data:quest_skipped(1), Quests.skipped(data, 1) and "skipped" or "available",
-				data:quest_skipped(5), Quests.skipped(data, 5) and "skipped" or "available",
-				data:quest_completions(1), data:quest_completions(5),
-				data:quest_streak_ts(1), data:quest_streak_ts(5),
-				data:quest_streak(1), data:quest_streak(5)
+				data:questSkipped(1), Quests.skipped(data, 1) and "skipped" or "available",
+				data:questSkipped(5), Quests.skipped(data, 5) and "skipped" or "available",
+				data:questCompletions(1), data:questCompletions(5),
+				data:questStreakTs(1), data:questStreakTs(5),
+				data:questStreak(1), data:questStreak(5)
 			)
 
 			local target, id
 
 			for i = 1, 8 do
-				id = data:quest_id(i)
-				target = data:quest_target(i)
+				id = data:questId(i)
+				target = data:questTarget(i)
 
 				if id == 5 or id == 9 then
 					local mapCode = get_quest_map_code(data, i)
@@ -437,10 +441,10 @@ newCmd({ name = {"aquest", "aq"},
 					i > 4 and (i - 4) or i,
 
 					id,
-					data:quest_ts(i),
-					data:quest_progress(i),
+					data:questTs(i),
+					data:questProgress(i),
 					target,
-					data:quest_extra(i)
+					data:questExtra(i)
 				)
 			end
 			return
@@ -496,10 +500,10 @@ newCmd({ name = {"aquest", "aq"},
 })
 
 local function linear_progress(player, data, index)
-	local target = data:quest_target(index)
-	local new = 1 + data:quest_progress(index)
+	local target = data:questTarget(index)
+	local new = 1 + data:questProgress(index)
 
-	data:quest_progress(index, new)
+	data:questProgress(index, new)
 
 	if new >= target then
 		completeQuest(player, data, index)
@@ -522,7 +526,7 @@ end
 
 Quests[1] = { -- Complete n maps
 	description = function(player, data, index)
-		return translatedMessage("quest_1", player, data:quest_progress(index), data:quest_target(index))
+		return translatedMessage("quest_1", player, data:questProgress(index), data:questTarget(index))
 	end,
 
 	target = function(weekly)
@@ -538,7 +542,7 @@ Quests[1] = { -- Complete n maps
 
 Quests[2] = { -- Collect n checkpoints
 	description = function(player, data, index)
-		return translatedMessage("quest_2", player, data:quest_progress(index), data:quest_target(index))
+		return translatedMessage("quest_2", player, data:questProgress(index), data:questTarget(index))
 	end,
 
 	target = function(weekly)
@@ -550,10 +554,10 @@ Quests[2] = { -- Collect n checkpoints
 	end,
 
 	progress_completion = function(player, data, index)
-		local target = data:quest_target(index)
-		local new = #levels - 1 + data:quest_progress(index)
+		local target = data:questTarget(index)
+		local new = #levels - 1 + data:questProgress(index)
 
-		data:quest_progress(index, new)
+		data:questProgress(index, new)
 
 		if new >= target then
 			completeQuest(player, data, index)
@@ -565,7 +569,7 @@ Quests[2] = { -- Collect n checkpoints
 
 Quests[3] = { -- Get n firsts
 	description = function(player, data, index)
-		return translatedMessage("quest_3", player, data:quest_progress(index), data:quest_target(index))
+		return translatedMessage("quest_3", player, data:questProgress(index), data:questTarget(index))
 	end,
 
 	target = function(weekly)
@@ -579,10 +583,10 @@ Quests[3] = { -- Get n firsts
 	progress_completion = function(player, data, index)
 		if first_player ~= player then return end
 
-		local target = data:quest_target(index)
-		local new = 1 + data:quest_progress(index)
+		local target = data:questTarget(index)
+		local new = 1 + data:questProgress(index)
 
-		data:quest_progress(index, new)
+		data:questProgress(index, new)
 
 		if new >= target then
 			completeQuest(player, data, index)
@@ -594,7 +598,7 @@ Quests[3] = { -- Get n firsts
 
 Quests[4] = { -- Complete under n seconds
 	description = function(player, data, index)
-		return translatedMessage("quest_4", player, data:quest_target(index))
+		return translatedMessage("quest_4", player, data:questTarget(index))
 	end,
 
 	target = function(weekly)
@@ -607,7 +611,7 @@ Quests[4] = { -- Complete under n seconds
 
 	progress_completion = function(player, data, index)
 		local taken = (os_time() - (times.generated[player] or times.map_start)) / 1000
-		local target = data:quest_target(index)
+		local target = data:questTarget(index)
 
 		if taken < target then
 			completeQuest(player, data, index)
@@ -643,11 +647,11 @@ Quests[5] = { -- Complete @x
 
 Quests[6] = { -- Use power x, n times
 	description = function(player, data, index)
-		local power = powers[data:quest_extra(index)]
+		local power = powers[data:questExtra(index)]
 		if not power then return "N/A" end
 
 		local powerName = translatedMessage(power.name, player)
-		return translatedMessage("quest_6", player, powerName, data:quest_progress(index), data:quest_target(index))
+		return translatedMessage("quest_6", player, powerName, data:questProgress(index), data:questTarget(index))
 	end,
 
 	target = function(weekly)
@@ -667,13 +671,13 @@ Quests[6] = { -- Use power x, n times
 
 Quests[7] = { -- Complete n maps in diff x
 	description = function(player, data, index)
-		local difficulty = data:quest_extra(index)
+		local difficulty = data:questExtra(index)
 		local colortag = difficulty_color[difficulty] or 'fc'
 		return translatedMessage(
 			"quest_7",
 			player,
-			data:quest_progress(index),
-			data:quest_target(index),
+			data:questProgress(index),
+			data:questTarget(index),
 			colortag,
 			('★'):rep(difficulty),
 			colortag
@@ -709,12 +713,12 @@ Quests[7] = { -- Complete n maps in diff x
 	end,
 
 	progress_completion = function(player, data, index)
-		if current_difficulty ~= data:quest_extra(index) then return end
+		if current_difficulty ~= data:questExtra(index) then return end
 
-		local target = data:quest_target(index)
-		local new = 1 + data:quest_progress(index)
+		local target = data:questTarget(index)
+		local new = 1 + data:questProgress(index)
 
-		data:quest_progress(index, new)
+		data:questProgress(index, new)
 
 		if new >= target then
 			completeQuest(player, data, index)
@@ -728,12 +732,12 @@ local feature_mapping = { 'acid', 'water', 'honey' }
 
 Quests[8] = { -- Complete n maps with x
 	description = function(player, data, index)
-		local feature = data:quest_extra(index)
+		local feature = data:questExtra(index)
 		return translatedMessage(
 			"quest_8",
 			player,
-			data:quest_progress(index),
-			data:quest_target(index),
+			data:questProgress(index),
+			data:questTarget(index),
 			translatedMessage("quest_8_" .. feature, player)
 		)
 	end,
@@ -751,12 +755,12 @@ Quests[8] = { -- Complete n maps with x
 	end,
 
 	progress_completion = function(player, data, index)
-		if not map_features[feature_mapping[data:quest_extra(index)]] then return end
+		if not map_features[feature_mapping[data:questExtra(index)]] then return end
 
-		local target = data:quest_target(index)
-		local new = 1 + data:quest_progress(index)
+		local target = data:questTarget(index)
+		local new = 1 + data:questProgress(index)
 
-		data:quest_progress(index, new)
+		data:questProgress(index, new)
 
 		if new >= target then
 			completeQuest(player, data, index)
@@ -796,14 +800,14 @@ Quests[9] = { -- Complete @x as first or without help
 
 Quests[10] = { -- Complete n maps with n life in diff x
 	description = function(player, data, index)
-		local difficulty = data:quest_extra(index)
+		local difficulty = data:questExtra(index)
 		local colortag = difficulty_color[difficulty] or 'fc'
 		local life = 2 + difficulty
 		return translatedMessage(
 			"quest_10",
 			player,
-			data:quest_progress(index),
-			data:quest_target(index),
+			data:questProgress(index),
+			data:questTarget(index),
 			colortag,
 			('★'):rep(difficulty),
 			colortag,
@@ -840,16 +844,16 @@ Quests[10] = { -- Complete n maps with n life in diff x
 	end,
 
 	progress_completion = function(player, data, index)
-		local difficulty = data:quest_extra(index)
+		local difficulty = data:questExtra(index)
 		if current_difficulty ~= difficulty then return end
 
 		local life = 2 + difficulty
 		if death_count[player] and death_count[player] >= life then return end
 
-		local target = data:quest_target(index)
-		local new = 1 + data:quest_progress(index)
+		local target = data:questTarget(index)
+		local new = 1 + data:questProgress(index)
 
-		data:quest_progress(index, new)
+		data:questProgress(index, new)
 
 		if new >= target then
 			completeQuest(player, data, index)

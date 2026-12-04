@@ -39,10 +39,10 @@ do
     shop_skins[46].img = "18c72ba881a.png"
     shop_skins[46].shop_img = "18c72bfa272.png"
 
-    findValueTbl(shop_items[8], "id", 2).hidden = false
+    findValueTbl(shop_items[TAB.powers], "id", 2).hidden = false
 
     local christmas = {
-      -- end date (yymmdd), see syncEventRun
+      -- end date (yymmdd), see ecSync
       -- the run that starts in december ends in january of the next year
       ev = (tonumber(os.date("%Y")) % 100 + (month == 12 and 1 or 0)) * 10000 + 115,
       bonusId = allocateId("bonus:event", 20000),
@@ -179,8 +179,8 @@ do
         local pdata = players_file[player]
         if pdata and prize then
           pdata.coins = pdata.coins + prize
-          pdata:updateItem(1, 0, 1)
-          if pdata:getItemAmount(1, 0) >= 30 then
+          pdata:ecAdd(EC.gifts, 1)
+          if pdata:ecGet(EC.gifts) >= 30 then
             translatedChatMessage("christmas_village", player)
           end
           savePlayerData(player)

@@ -159,8 +159,8 @@ do
 					displayStats and translatedMessage(
 						"quest_stats",
 						player,
-						file:quest_completions(5), file:quest_completions(1),
-						file:quest_streak(5), file:quest_streak(1)
+						file:questCompletions(5), file:questCompletions(1),
+						file:questStreak(5), file:questStreak(1)
 					) or ""
 				)
 			end,

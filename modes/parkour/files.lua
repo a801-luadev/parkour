@@ -126,9 +126,6 @@ titles = {
 	}
 }
 
-local pdataFunctions = {}
-pdataFunctions.__index = pdataFunctions
-
 local data_migrations = {
 	["0.0"] = function(player, data)
 		data.parkour = data.modules.parkour
@@ -406,12 +403,25 @@ local data_migrations = {
 		data.v = 14
 
 		-- refund items at their previous prices
-		local potion = shop_currencies.halloween_potion
-		local skin
+		local potion = shop_currencies.halloween_potion.id
+		local refund, tab, first = 0
 		for id=2014, 2017 do
-			skin = shop_skins[id]
-			if pdataFunctions.removeItem(data, id, skin.tab) then
-				pdataFunctions.updateItem(data, potion.id, 0, 10)
+			tab, first = shop_skins[id].tab, 1
+			for i=1, tab - 1 do
+				first = first + data.cslen[i]
+			end
+			if table.removeValue(data.skins, id, 1, #data.skins) then
+				refund = refund + 10
+			elseif table.removeValue(data.cskins, id, first, first + data.cslen[tab] - 1) then
+				data.cslen[tab] = data.cslen[tab] - 1
+				refund = refund + 10
+			end
+		end
+
+		if refund > 0 then
+			data.ec[potion] = data.ec[potion] + refund
+			for i=1, potion - 1 do
+				data.ec[i] = data.ec[i] or 0
 			end
 		end
 	end,
@@ -422,547 +432,47 @@ local data_migrations = {
 		-- hour_r moved forward) to a string, by adding each completion again
 		local list, reset = data.hour, data.hour_r
 		data.hour = ""
-		if type(list) ~= "table" or type(reset) ~= "number" then return end
-		for i=1, #list do
-			if type(list[i]) == "number" then
-				pdataFunctions.hourAdd(data, reset + list[i] * 10000)
+		if type(list) == "table" and type(reset) == "number" then
+			for i=1, #list do
+				if type(list[i]) == "number" then
+					pdataFunctions.hourAdd(data, reset + list[i] * 10000)
+				end
+			end
+		end
+
+		-- skins: bought (skins, and cskins' skins but the defaults) and
+		-- equipped (cskins) as bitfields; cslen is gone
+		local bought, worn = {}, {}
+		if type(data.skins) == "table" then
+			for i=1, #data.skins do
+				bought[#bought + 1] = data.skins[i]
+			end
+		end
+		if type(data.cskins) == "table" then
+			for i=1, #data.cskins do
+				worn[i] = data.cskins[i]
+				if not default_skins[worn[i]] then
+					bought[#bought + 1] = worn[i]
+				end
+			end
+		end
+		data.skins = pdataFunctions.skinBits(bought)
+		data.cskins = pdataFunctions.skinBits(worn)
+		data.cslen = nil
+
+		-- quests: times in minutes since 2020, written again in ms
+		local quests = data.quests
+		if type(quests) == "table" then
+			for i=1, 8 do
+				pdataFunctions.questTs(data, i, tonumber(quests[10 + 5 * (i - 1)]) or 0)
+			end
+			for _, i in next, {1, 5} do
+				pdataFunctions.questSkipped(data, i, tonumber(quests[i > 4 and 2 or 1]) or 0)
+				pdataFunctions.questStreakTs(data, i, tonumber(quests[i > 4 and 4 or 3]) or 0)
 			end
 		end
 	end,
 }
-
-do
-	local _cache = {
-		powers = newSessionTable(players_file),
-		skins = newSessionTable(players_file),
-		cskins = newSessionTable(players_file),
-	}
-	local testskins = newSessionTable(players_file)
-
-	local function refreshCache(file, key, start)
-		local cache = start and _cache[key][file]
-
-		if not cache then
-			-- requests partial refresh & cache doesn't exist, no need for refresh
-			if start then
-				return
-			end
-
-			cache = {}
-			start = 1
-			_cache[key][file] = cache
-		end
-
-		local list = file[key]
-		for i=start, #list do
-			cache[list[i]] = i
-		end
-
-		return cache
-	end
-
-	local function removeCachedIndex(file, key, index)
-		local cache = _cache[key][file]
-		local list = file[key]
-
-		if cache then
-			cache[list[index]] = nil
-		end
-
-		table.remove(list, index)
-		refreshCache(file, key, index)
-	end
-
-	local currency_price = {}
-	local event_run, event_run_ready
-
-	for _, currency in next, shop_currencies do
-		currency_price[currency.id] = currency.price or 0
-	end
-
-	-- events that use ec currencies set `ev` on their own table: the date they end (yymmdd)
-	-- returns the running one, nil if none
-	local function getEventRun()
-		if event_run_ready then
-			return event_run
-		end
-
-		event_run_ready = true
-
-		for _, evt in next, activeEvents do
-			if evt.ev and (not event_run or evt.ev < event_run) then
-				event_run = evt.ev -- smallest wins so it's stable if several are forced on
-			end
-		end
-
-		return event_run
-	end
-
-	-- converts all ec into coins when the stored run is missing or has ended
-	-- returns the amount of coins given, nil if the stored run is still valid
-	function pdataFunctions.syncEventRun(file)
-		local run = getEventRun()
-		local ev = file.ev
-
-		if ev then
-			if ev == run then
-				return
-			end
-
-			-- stored run is still going, this room is just older than it
-			-- (started before the event began), so don't touch anything
-			local today = tonumber(os.date("%Y")) % 100 * 10000
-				+ tonumber(os.date("%m")) * 100
-				+ tonumber(os.date("%d"))
-
-			if ev >= today then
-				return
-			end
-		end
-
-		local coins = 0
-		for id=1, #file.ec do
-			coins = coins + (file.ec[id] or 0) * (currency_price[id] or 0)
-		end
-
-		if #file.ec > 0 then
-			file.ec = {}
-		end
-		file.ev = run
-		file.coins = file.coins + coins
-
-		return coins
-	end
-
-	pdataFunctions.ec_limit = 2000
-	-- skins owned and equipped
-	pdataFunctions.skin_limit = 100
-
-	function pdataFunctions.ecFull(file, id)
-		return (file.ec[id] or 0) >= pdataFunctions.ec_limit
-	end
-
-	function pdataFunctions.tester(file)
-		return testskins[file] and true or false
-	end
-
-	function pdataFunctions.setTester(file, state)
-		if state then
-			if not testskins[file] then
-				testskins[file] = {}
-			end
-		else
-			testskins[file] = nil
-		end
-	end
-
-	-- category can be nil, 8 or 0
-	function pdataFunctions.findItem(file, id, category)
-		if category == 0 then
-			if not file.ec[id] or file.ec[id] <= 0 then
-				return nil, "ec"
-			end
-			return id, "ec"
-		end
-
-		local power = category == 8
-		local key = power and "powers" or "skins"
-		if power and id == 1 or not power and default_skins[id] or file.ownshop or testskins[file] then
-			return 0, key
-		end
-
-		local cache = _cache[key][file] or refreshCache(file, key)
-		if cache[id] or power then
-			return cache[id], key
-		end
-
-		key = "cskins"
-		cache = _cache[key][file] or refreshCache(file, key)
-		return cache[id], key
-	end
-
-	function pdataFunctions.addItem(file, id, category, amount)
-		if file:findItem(id, category) then
-			return
-		end
-
-		if category == 0 then
-			if amount <= 0 then return end
-			file.ec[id] = math.min(amount, pdataFunctions.ec_limit)
-			-- fill the gaps
-			for i=1, id do
-				if not file.ec[i] then
-					file.ec[i] = 0
-				end
-			end
-			return true
-		end
-
-		local key = category == 8 and "powers" or "skins"
-
-		table.insert(file[key], id)
-		refreshCache(file, key, #file[key])
-
-		if category == 8 then
-			table.insert(file.powuse, amount or 0)
-		end
-		return true
-	end
-
-	function pdataFunctions.removeItem(file, id, category)
-		if category == 0 then
-			return file:updateItem(id, 0, -file:getItemAmount(id, 0))
-		end
-
-		local index, key = file:findItem(id, category)
-		if not index or index == 0 then
-			return
-		end
-
-		if key == "cskins" then
-			local sum = 0
-
-			for i=1, 9 do
-				sum = sum + file.cslen[i]
-				if index <= sum then
-					-- category doesn't match
-					if category ~= i then return end
-					break
-				end
-			end
-
-			-- update cslen
-			file.cslen[category] = file.cslen[category] - 1
-		end
-
-		removeCachedIndex(file, key, index)
-
-		if category == 8 then
-			table.remove(file.powuse, index)
-		end
-
-		return true
-	end
-
-	function pdataFunctions.getItemAmount(file, id, category)
-		if category == 0 then return file.ec[id] or 0 end
-		if category ~= 8 then return 0 end
-
-		local cache = _cache.powers[file] or refreshCache(file, "powers")
-		local uses = cache[id] and file.powuse[cache[id]]
-		return uses or 0
-	end
-
-	function pdataFunctions.updateItem(file, id, category, useChange)
-		local index = file:findItem(id, category)
-		if index == 0 then return end
-		if not index then
-			return file:addItem(id, category, useChange)
-		end
-
-		if not useChange then return end
-
-		local uses = file:getItemAmount(id, category)
-
-		if category == 0 then
-			-- nothing to gain at the cap
-			if useChange > 0 and uses >= pdataFunctions.ec_limit then return end
-			file.ec[id] = math.max(0, math.min(uses + useChange, pdataFunctions.ec_limit))
-			if file.ec[id] == 0 and id == #file.ec then
-				-- remove fillers
-				for i=id, 1, -1 do
-					if file.ec[i] ~= 0 then break end
-					file.ec[i] = nil
-				end
-			end
-			return true
-		end
-
-		-- shop items other than powers has no amount field
-		-- powers with 0 amount cant be updated
-		if category ~= 8 or uses == 0 then return end
-
-		uses = uses + useChange
-		if uses > 1000000 then
-			return
-		end
-
-		if uses > 0 then
-			file.powuse[index] = uses
-		else
-			removeCachedIndex(file, "powers", index)
-			table.remove(file.powuse, index)
-			file:equip(8, 1)
-		end
-
-		return true
-	end
-
-	function pdataFunctions.resetEquipped(file)
-		-- add back to skins
-		if not file.ownshop then
-			local len = #file.cskins
-			local skinsOffset = #file.skins + 1
-			local skinsIndex = skinsOffset
-			local id
-
-			for i=1, len do
-				id = file.cskins[i]
-				if not default_skins[id] then
-					file.skins[skinsIndex] = id
-					skinsIndex = skinsIndex + 1
-				end
-			end
-
-			refreshCache(file, "skins", skinsOffset)
-		end
-
-		-- reset current skins
-		file.cskins = {}
-		_cache.cskins[file] = nil
-
-		for i=1, 9 do
-			file.cslen[i] = 0
-		end
-	end
-
-	function pdataFunctions.reachedSkinLimit(file)
-		return #file.skins + #file.cskins >= pdataFunctions.skin_limit
-	end
-
-	function pdataFunctions.isEquipped(file, category, id)
-		if testskins[file] and testskins[file][category] then
-			return testskins[file][category] == id
-		end
-
-		if category == 8 then
-			return file.cpower == id
-		end
-
-		-- if the category is not in cskins, it means it is equipped with the default skin
-		if file.cslen[category] == 0 then
-			return default_skins_by_cat[category] == id
-		end
-
-		local cache = _cache.cskins[file] or refreshCache(file, "cskins")
-		return cache[id]
-	end
-
-	function pdataFunctions.getEquipped(file, category)
-		if testskins[file] and testskins[file][category] then
-			return testskins[file][category]
-		end
-
-		if category == 8 then
-			return file.cpower
-		end
-
-		if file.cslen[category] == 0 then
-			return default_skins_by_cat[category]
-		end
-
-		local first = 1
-		for i=1, category - 1 do
-			first = first + file.cslen[i]
-		end
-
-		local last = first + file.cslen[category] - 1
-		local index = math.random(first, last)
-
-		return file.cskins[index]
-	end
-
-	function pdataFunctions.unequip(file, category, id)
-		if testskins[file] and testskins[file][category] == id then
-			testskins[file][category] = nil
-			return true
-		end
-
-		if category == 8 then
-			file.cpower = default_skins_by_cat[category]
-			return true
-		end
-
-		if not file:isEquipped(category, id) or file.cslen[category] == 0 then
-			return
-		end
-
-		-- isEquipped makes sure we have a fresh cache
-		local cache = _cache.cskins[file]
-
-		-- remove from cskins
-		local index = cache[id]
-		removeCachedIndex(file, "cskins", index)
-
-		-- update cslen
-		file.cslen[category] = file.cslen[category] - 1
-
-		-- add to skins
-		if not default_skins[id] and not file.ownshop then
-			file.skins[#file.skins + 1] = id
-			refreshCache(file, "skins", #file.skins)
-		end
-
-		return true
-	end
-
-	function pdataFunctions.equip(file, category, id)
-		if file:isEquipped(category, id) then
-			return
-		end
-
-		if testskins[file] then
-			testskins[file][category] = id
-			return true
-		end
-
-		if category == 8 then
-			file.cpower = id
-			return true
-		end
-
-		if default_skins_by_cat[category] ~= id then
-			local cache = _cache.skins[file] or refreshCache(file, "skins")
-			local index = cache[id]
-			if index then
-				-- remove from skins
-				removeCachedIndex(file, "skins", index)
-			elseif not file.ownshop then
-				return -- can't equip a skin that is not owned
-			end
-		end
-
-		-- add to cskins
-		local first = 1
-		for i=1, category - 1 do
-			first = first + file.cslen[i]
-		end
-
-		table.insert(file.cskins, first, id)
-		refreshCache(file, "cskins", first)
-
-		-- update cslen
-		file.cslen[category] = file.cslen[category] + 1
-		return true
-	end
-
-	local function quest_fn(field, daily, weekly)
-		return function(file, index, new_value, add)
-			local offset
-
-			if field then
-				offset = 8 + field + 5 * (index - 1)
-			else
-				offset = index > 4 and weekly or daily
-			end
-
-			if new_value then
-				if add then
-					file.quests[offset] = new_value + file.quests[offset]
-				else
-					file.quests[offset] = new_value
-				end
-			end
-
-			return file.quests[offset]
-		end
-	end
-
-	pdataFunctions.quest_skipped = quest_fn(nil, 1, 2)
-	pdataFunctions.quest_streak_ts = quest_fn(nil, 3, 4)
-	pdataFunctions.quest_completions = quest_fn(nil, 5, 6)
-	pdataFunctions.quest_streak = quest_fn(nil, 7, 8)
-
-	pdataFunctions.quest_id = quest_fn(1)
-	pdataFunctions.quest_ts = quest_fn(2)
-	pdataFunctions.quest_target = quest_fn(3)
-	pdataFunctions.quest_progress = quest_fn(4)
-	pdataFunctions.quest_extra = quest_fn(5)
-end
-
--- Maps completed in the last hour: hour has 2 chars per completion, its 10 s
--- units after hour_r, oldest first. The chars are base90, the bytes 36 ($) to
--- 126 (~) but 92 (\): JSON escapes none of them, and they sort like their values.
-do
-	local digit, value = {}, {}
-	for byte=36, 126 do
-		if byte ~= 92 then
-			value[byte] = byte < 92 and byte - 36 or byte - 37
-			digit[value[byte]] = string.char(byte)
-		end
-	end
-
-	local function decode(hour, index)
-		local high, low = string.byte(hour, index, index + 1)
-		return value[high] * 90 + value[low]
-	end
-
-	local function encode(units)
-		return digit[math.floor(units / 90)] .. digit[units % 90]
-	end
-
-	-- index in hour of the oldest completion in the hour before now
-	-- (#hour + 1 if there's none)
-	local function firstKept(file, now)
-		local hour = file.hour
-		local len = #hour
-		if len == 0 then return 1 end
-
-		-- units up to this one are an hour old
-		local old = math.floor((now - 3600000 - file.hour_r) / 10000)
-		if decode(hour, 1) > old then return 1 end
-		if decode(hour, len - 1) <= old then return len + 1 end
-
-		local index = 3
-		while decode(hour, index) <= old do
-			index = index + 2
-		end
-		return index
-	end
-
-	function pdataFunctions.hourCount(file, now)
-		return (#file.hour - firstKept(file, now) + 1) / 2
-	end
-
-	-- adds a completion at now, returns the count
-	function pdataFunctions.hourAdd(file, now)
-		local hour = string.sub(file.hour, firstKept(file, now))
-		local len = #hour
-		if len == 0 then
-			file.hour, file.hour_r = encode(0), now
-			return 1
-		end
-
-		local units = math.floor((now - file.hour_r) / 10000)
-		local last = decode(hour, len - 1)
-		if units < last then -- this room's clock is behind the last one's
-			units = last
-		elseif units >= 8100 then -- past 2 chars (22.5 h): count from the oldest
-			local oldest = decode(hour, 1)
-			local list = {}
-			for index=1, len - 1, 2 do
-				list[#list + 1] = encode(decode(hour, index) - oldest)
-			end
-			hour = table.concat(list)
-			file.hour_r = file.hour_r + oldest * 10000
-			units = units - oldest
-		end
-
-		file.hour = hour .. encode(units)
-		return len / 2 + 1
-	end
-
-	-- drops the completions over an hour old, and an invalid hour (edited)
-	function pdataFunctions.hourClean(file, now)
-		local hour = file.hour
-		if type(file.hour_r) ~= "number" or type(hour) ~= "string"
-		or #hour % 2 == 1 or string.find(hour, "[^$-Z%[%]^-~]") then
-			file.hour, file.hour_r = "", now
-			return
-		end
-		file.hour = string.sub(hour, firstKept(file, now))
-	end
-end
 
 function savePlayerData(player, immediate)
 	if not players_file[player] then return end
@@ -981,7 +491,7 @@ function savePlayerData(player, immediate)
 end
 
 local function updateData(player, data)
-	-- migrations can use file functions (e.g. removeItem)
+	-- migrations can use file functions (e.g. hourAdd)
 	setmetatable(data, pdataFunctions)
 
 	if not data.v and not data.parkour then
@@ -1081,7 +591,7 @@ function parseRoomPlayerData(player, data)
 		data.playerid = playerObj.id
 	end
 
-	local event_coins = data:syncEventRun()
+	local event_coins = data:ecSync()
 	if event_coins and event_coins > 0 then
 		translatedChatMessage("event_over", player, event_coins)
 	end

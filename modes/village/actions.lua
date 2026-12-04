@@ -133,14 +133,14 @@ onEvent("TradeNPC", function(player, shop)
       return
     end
   else
-    if file:getItemAmount(shop.coin_type, 0) < shop.left_amount then
+    if file:ecGet(shop.coin_type) < shop.left_amount then
       NPCInterface:update(player, shop, "insufficient_event_coins")
       return
     end
   end
 
   if shop.reward == 'power' then
-    if not file:updateItem(shop.power_id, 8, shop.right_amount) then return end
+    if not file:powerAdd(shop.power_id, shop.right_amount) then return end
     translatedChatMessage("npc_thanks", player)
   elseif shop.reward == 'badge' then
     if file.badges[shop.badge_group] == shop.badge_index then
@@ -154,7 +154,7 @@ onEvent("TradeNPC", function(player, shop)
       NewBadgeInterface:show(player, shop.badge_group, shop.badge_index)
     end
   elseif shop.reward == 'skin' then
-    if file:findItem(shop.skin_id) then
+    if file:skinOwns(shop.skin_id) then
       if NPCInterface.open[player] then
         NPCInterface:update(player, shop, "npc_already_have")
       end
@@ -168,7 +168,7 @@ onEvent("TradeNPC", function(player, shop)
   if shop.coin_type == 0 then
     file.coins = file.coins - shop.left_amount
   else
-    file:updateItem(shop.coin_type, 0, -shop.left_amount)
+    file:ecAdd(shop.coin_type, -shop.left_amount)
   end
 
   savePlayerData(player)

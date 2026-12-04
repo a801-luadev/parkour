@@ -32,7 +32,7 @@ do
 		end
 
 		-- the menu, top to bottom: new items, event prizes, the tabs
-		local menu = {G.NEW, G.PRIZES, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+		local menu = {G.NEW, G.PRIZES, 1, 2, 3, 4, 5, 6, 7, TAB.powers, TAB.snowball}
 		local menu_slot = {[0] = 2} -- the event coins under the prizes; the cart and equipped items have none
 		local view_title = {[0] = "shop_event_coins", [G.NEW] = "shop_new", [G.PRIZES] = "shop_prizes", [G.CART] = "shop_cart", [G.EQUIPPED] = "shop_equipped"}
 
@@ -188,16 +188,26 @@ do
 			return cart
 		end
 
-		local function canBuy(file, item, tab)
-			return tab ~= 0 and not item.currency and item.price > 0 and not file:findItem(item.id, tab)
+		-- a tab's item: a power (TAB.powers) or a skin
+		local function owns(file, item, tab)
+			if tab == TAB.powers then return file:powerOwns(item.id) end
+			return file:skinOwns(item.id)
 		end
 
-		-- really owned (not a default, a tester's or an owner's skin) and bought
-		-- with coins; powers aren't refunded
+		local function isEquipped(file, item, tab)
+			if tab == TAB.powers then return file:powerEquipped() == item.id end
+			return file:skinIsEquipped(item.id)
+		end
+
+		local function canBuy(file, item, tab)
+			return tab ~= TAB.event and not item.currency and item.price > 0 and not owns(file, item, tab)
+		end
+
+		-- bought (not a default, a tester's or an owner's skin) with coins;
+		-- powers aren't refunded
 		local function canRefund(file, item, tab)
-			if tab == 0 or tab == 8 or item.currency or item.price <= 0 then return false end
-			local index = file:findItem(item.id, tab)
-			return index ~= nil and index > 0
+			if tab == TAB.event or tab == TAB.powers or item.currency or item.price <= 0 then return false end
+			return file:skinBought(item.id)
 		end
 
 		-- coins an entry gives (refunds, event coins), negative for a purchase
@@ -208,7 +218,7 @@ do
 			elseif entry.kind == "refund" then
 				return math.floor(item.price * G.REFUND)
 			end
-			return file:getItemAmount(item.id, 0) * (item.price or 0)
+			return file:ecGet(item.id) * (item.price or 0)
 		end
 
 		-- adds an item to the cart (to buy, to refund, or all of an event coin to
@@ -230,8 +240,8 @@ do
 			end
 
 			local kind
-			if tab == 0 then
-				if file:getItemAmount(item.id, 0) <= 0 then return end
+			if tab == TAB.event then
+				if file:ecGet(item.id) <= 0 then return end
 				kind = "ec"
 			elseif canRefund(file, item, tab) then
 				kind = "refund"
@@ -250,7 +260,7 @@ do
 		-- refunds and event coins first, then purchases; saves once
 		local function checkout(player, file)
 			local cart = cartOf(player)
-			local coins, skins = file.coins, #file.skins + #file.cskins
+			local coins = file.coins
 			-- entries that no longer apply (the item was bought or lost since) go
 			local valid = {_len = 0, keys = {}}
 			local entry, ok
@@ -261,16 +271,13 @@ do
 				elseif entry.kind == "refund" then
 					ok = canRefund(file, entry.item, entry.tab)
 				else
-					ok = file:getItemAmount(entry.item.id, 0) > 0
+					ok = file:ecGet(entry.item.id) > 0
 				end
 				if ok then
 					valid._len = valid._len + 1
 					valid[valid._len] = entry
 					valid.keys[entry.tab * 1000000 + entry.item.id] = entry
 					coins = coins + entryValue(file, entry)
-					if entry.tab ~= 0 and entry.tab ~= 8 then
-						skins = skins + (entry.kind == "buy" and 1 or -1)
-					end
 				end
 			end
 			carts[player] = valid
@@ -281,29 +288,32 @@ do
 				translatedChatMessage("insufficient_coins", player)
 				return
 			end
-			if skins > file.skin_limit then
-				translatedChatMessage("shop_skin_limit", player, file.skin_limit)
-				return
-			end
 
-			local item, value
+			local item, value, bought
 			for pass=1, 2 do
 				for index=1, valid._len do
 					entry = valid[index]
 					item = entry.item
 					value = entryValue(file, entry)
 					if pass == 1 and entry.kind == "refund" then
-						if file:removeItem(item.id, entry.tab) then
+						if file:skinTake(item.id) then
 							file.coins = file.coins + value
 						end
 					elseif pass == 1 and entry.kind == "ec" then
-						if file:updateItem(item.id, 0, -file:getItemAmount(item.id, 0)) then
+						if file:ecAdd(item.id, -file:ecGet(item.id)) then
 							file.coins = file.coins + value
 						end
 					elseif pass == 2 and entry.kind == "buy" then
 						-- a refund counted above that didn't apply can't pay for it
-						if file.coins + value >= 0 and file:updateItem(item.id, entry.tab, item.uses) then
-							file.coins = file.coins + value
+						if file.coins + value >= 0 then
+							if entry.tab == TAB.powers then
+								bought = file:powerAdd(item.id, item.uses or 0)
+							else
+								bought = file:skinGive(item.id)
+							end
+							if bought then
+								file.coins = file.coins + value
+							end
 						end
 					end
 				end
@@ -316,15 +326,17 @@ do
 
 		-- equip or unequip an owned item
 		local function clickLabel(player, file, item, tab)
-			if tab == 0 or not file:findItem(item.id, tab) then return end
-			if file:isEquipped(tab, item.id) then
-				if tab == 8 then return end
-				file:unequip(tab, item.id)
+			if tab == TAB.event or not owns(file, item, tab) then return end
+			if isEquipped(file, item, tab) then
+				if tab == TAB.powers then return end
+				file:skinUnequip(item.id)
+			elseif tab == TAB.powers then
+				file:powerEquip(item.id)
 			else
-				if tab == 9 then
-					file:equip(8, 1)
+				if tab == TAB.snowball then
+					file:powerEquip(1)
 				end
-				file:equip(tab, item.id)
+				file:skinEquip(item.id)
 			end
 			unsaved_equip[player] = true
 			return true
@@ -347,7 +359,7 @@ do
 			if prize_lists then return prize_lists end
 			prize_lists = {public = {_len = 0, tabs = {}}, hidden = {_len = 0, tabs = {}}}
 			local prizes, items, item = eventCurrencies().prizes
-			for tab=1, 9 do
+			for tab=1, SKIN_TABS do
 				items = shop_items[tab].prizes
 				for index=1, items and #items or 0 do
 					item = items[index]
@@ -361,8 +373,8 @@ do
 
 		-- a power or a skin of a tab by its id
 		local function itemOf(tab, id)
-			if tab == 8 then
-				local items = shop_items[8]
+			if tab == TAB.powers then
+				local items = shop_items[TAB.powers]
 				for index=1, items._len do
 					if items[index].id == id then return items[index] end
 				end
@@ -376,30 +388,31 @@ do
 			local list
 
 			if view == G.EQUIPPED then
-				-- from the data: each tab's equipped skins (the default when
-				-- none), the power, a tester's pick
+				-- from the data: each tab's equipped skins by id (the default
+				-- when none), the power, a tester's pick
 				list = {_len = 0, tabs = {}}
-				local first, ids, seen, item = 1
-				for tab=1, 9 do
+				local ids, seen, item, equipped
+				for tab=1, TAB.powers do
 					ids, seen = {}, {}
-					if tab == 8 then
+					equipped = tab ~= TAB.powers and file:skinEquipped(tab)
+					if tab == TAB.powers then
 						ids[1] = file.cpower
-					elseif file.cslen[tab] == 0 then
+					elseif #equipped == 0 then
 						ids[1] = default_skins_by_cat[tab]
 					else
-						for index=first, first + file.cslen[tab] - 1 do
-							ids[#ids + 1] = file.cskins[index]
+						for index=1, #equipped do
+							ids[index] = equipped[index]
 						end
-						first = first + file.cslen[tab]
+						table.sort(ids)
 					end
-					if file:tester() then
-						ids[#ids + 1] = file:getEquipped(tab)
+					if file:testerOn() then
+						ids[#ids + 1] = tab == TAB.powers and file:powerEquipped() or file:skinPick(tab)
 					end
 					for index=1, #ids do
 						item = not seen[ids[index]] and itemOf(tab, ids[index])
 						seen[ids[index]] = true
 						-- isEquipped: a tester's pick replaces the rest
-						if item and file:isEquipped(tab, item.id) then
+						if item and isEquipped(file, item, tab) then
 							add(list, item, tab)
 						end
 					end
@@ -429,7 +442,7 @@ do
 			end
 			local hidden_list, owned = shared.hidden
 			for index=1, hidden_list._len do
-				if file:findItem(hidden_list[index].id, hidden_list.tabs[index]) then
+				if owns(file, hidden_list[index], hidden_list.tabs[index]) then
 					owned = owned or {_len = 0, tabs = {}}
 					add(owned, hidden_list[index], hidden_list.tabs[index])
 				end
@@ -439,7 +452,7 @@ do
 			end
 
 			local public = shared.public
-			local head = view <= 9 and math.min(1, public._len) or 0
+			local head = view <= TAB.powers and math.min(1, public._len) or 0
 			list = {_len = 0, tabs = {}}
 			for index=1, head do add(list, public[index], public.tabs[index]) end
 			for index=1, owned._len do add(list, owned[index], owned.tabs[index]) end
@@ -475,7 +488,7 @@ do
 			return {
 				cart = cartOf(player),
 				-- testers and owners see the ids
-				marked = file:tester() or file.ownshop,
+				marked = file:testerOn() or file.ownshop,
 				equip = "<font color='#ffffff'>" .. translatedMessage("equip", player) .. "</font>",
 				equipped = "<font color='#8fe07a'>" .. translatedMessage("equipped", player) .. "</font>",
 			}
@@ -485,7 +498,7 @@ do
 			local layer = shop_layer
 			local x, y = G.card[k][1], G.card[k][2]
 			local entry = ctx.cart.keys[tab * 1000000 + item.id]
-			local owned = tab ~= 0 and file:findItem(item.id, tab)
+			local owned = tab ~= TAB.event and owns(file, item, tab)
 
 			setImage(
 				layer, player, SLOT.mark[k],
@@ -501,19 +514,20 @@ do
 			-- the label: equip / equipped (a click unequips), a power's uses
 			-- for a purchase, how many event coins; testers see the id too
 			local label, action
-			if tab == 0 then
-				label = "x" .. file:getItemAmount(item.id, 0)
+			if tab == TAB.event then
+				label = "x" .. file:ecGet(item.id)
 			elseif owned then
-				if not file:isEquipped(tab, item.id) then
+				if not isEquipped(file, item, tab) then
 					label, action = ctx.equip, true
 				else
 					label = ctx.equipped
-					action = tab ~= 8 and not (file.cslen[tab] == 0 and default_skins_by_cat[tab] == item.id)
+					-- not the tab's default when it's on as the tab has nothing else
+					action = tab ~= TAB.powers and not (#file:skinEquipped(tab) == 0 and default_skins_by_cat[tab] == item.id)
 				end
 				if action then
 					label = "<a href='event:shop_label:" .. k .. "'>" .. label .. "</a>"
 				end
-			elseif tab == 8 and item.uses then
+			elseif tab == TAB.powers and item.uses then
 				label = "<j>x" .. item.uses .. "</j>"
 			end
 			if ctx.marked then
@@ -524,13 +538,14 @@ do
 			-- the price: what the cart would take or give
 			local currency = shop_currencies[item.currency] or shop_currencies.coins
 			local value, active, align, price
-			if tab == 8 and owned and owned > 0 and item.uses then
+			local uses = tab == TAB.powers and item.uses and file:powerUses(item.id)
+			if uses then
 				-- how many the player has, in place of the price
-				align, price = "center", priceText(file:getItemAmount(item.id, 8))
+				align, price = "center", priceText(uses)
 			elseif entry then
 				value, active = math.abs(entryValue(file, entry)), true
-			elseif tab == 0 then
-				value = file:getItemAmount(item.id, 0) * (item.price or 0)
+			elseif tab == TAB.event then
+				value = file:ecGet(item.id) * (item.price or 0)
 				active = value > 0
 			elseif item.currency then
 				value = item.price
@@ -584,11 +599,11 @@ do
 			-- the Loop calls this for every open bar (200 players in a
 			-- village): numbers first, the text only when one changed
 			local names = eventCurrencies().names
-			local marked = file.ownshop or file:tester()
+			local marked = file.ownshop or file:testerOn()
 			local seen = bar_seen[player]
 			if seen and seen.coins == file.coins and seen.marked == marked then
 				local index = 1
-				while index <= #names and seen[index] == file:getItemAmount(shop_currencies[names[index]].id, 0) do
+				while index <= #names and seen[index] == file:ecGet(shop_currencies[names[index]].id) do
 					index = index + 1
 				end
 				if index > #names then return end
@@ -599,7 +614,7 @@ do
 			end
 			seen.coins, seen.marked = file.coins, marked
 			for index=1, #names do
-				seen[index] = file:getItemAmount(shop_currencies[names[index]].id, 0)
+				seen[index] = file:ecGet(shop_currencies[names[index]].id)
 			end
 
 			-- under the game interface's buttons (":1"), which sit on it
@@ -616,7 +631,7 @@ do
 				setImage(layer, player, SLOT.ec[index], currency.coin_img or currency.img, ":0", 130 + 68 * (index - 1), y + 16, currency.coin_scale, true)
 				tabs[index] = 114 + 68 * (index - 1)
 				-- room for the digits: M only
-				text[index] = "      " .. fold(file:getItemAmount(currency.id, 0), nil, 1000000, 2)
+				text[index] = "      " .. fold(file:ecGet(currency.id), nil, 1000000, 2)
 			end
 			local coins = fold(file.coins, nil, 1000000, 2)
 			setText(
@@ -783,8 +798,8 @@ do
 		-- events have registered and changed their items (christmas unhides
 		-- a power)
 		onEvent("GameStart", function()
-			shop_state.indexTab(0)
-			shop_state.indexTab(8)
+			shop_state.indexTab(TAB.event)
+			shop_state.indexTab(TAB.powers)
 			prizeLists()
 		end)
 
@@ -838,7 +853,7 @@ do
 				end
 
 			elseif cb == "shop_settings" then
-				local power = view >= 1 and view <= 9 and shop_tab_to_power[view]
+				local power = view >= 1 and view <= TAB.powers and shop_tab_to_power[view]
 				if power then
 					eventChatCommand(player, "powers " .. power)
 				end

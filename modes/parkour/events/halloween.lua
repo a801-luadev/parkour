@@ -24,18 +24,17 @@ do
     local WAIT, COLLECT, DEPOSIT, DISTRIBUTING = 0, 1, 2, 3
 
     local halloween = {
-      ev = tonumber(os.date("%Y")) % 100 * 10000 + 1120, -- end date (yymmdd), see syncEventRun
-      potionEcIndex = 13,
+      ev = tonumber(os.date("%Y")) % 100 * 10000 + 1120, -- end date (yymmdd), see ecSync
       state = WAIT,
       materialTypes = 6,
       minPlayers = 2,
       materials = {
-        { name = "halloween_bone", ec = 7, rarity = 1, weight = 30, image = "199f896d411.png" },
-        { name = "halloween_spider_silk", ec = 8, rarity = 1, weight = 25, image = "199f89752fb.png" },
-        { name = "halloween_bat_wing", ec = 9, rarity = 2, weight = 20, image = "199f896b77a.png" },
-        { name = "halloween_ghost_dust", ec = 10, rarity = 2, weight = 15, image = "199f89719a6.png" },
-        { name = "halloween_pumpkin_seed", ec = 11, rarity = 3, weight = 7, image = "199f8973539.png" },
-        { name = "halloween_crystal_shard", ec = 12, rarity = 3, weight = 3, image = "199f896f0ea.png" },
+        { name = "halloween_bone", ec = EC.bone, rarity = 1, weight = 30, image = "199f896d411.png" },
+        { name = "halloween_spider_silk", ec = EC.spider_silk, rarity = 1, weight = 25, image = "199f89752fb.png" },
+        { name = "halloween_bat_wing", ec = EC.bat_wing, rarity = 2, weight = 20, image = "199f896b77a.png" },
+        { name = "halloween_ghost_dust", ec = EC.ghost_dust, rarity = 2, weight = 15, image = "199f89719a6.png" },
+        { name = "halloween_pumpkin_seed", ec = EC.pumpkin_seed, rarity = 3, weight = 7, image = "199f8973539.png" },
+        { name = "halloween_crystal_shard", ec = EC.crystal_shard, rarity = 3, weight = 3, image = "199f896f0ea.png" },
       },
       collect = { items = {}, bonus = {}, bonus_rev = {}, images = {}, collected={} },
       cauldron = {
@@ -135,7 +134,7 @@ do
             return
           end
 
-          file:updateItem(halloween.potionEcIndex, 0, amount)
+          file:ecAdd(EC.halloween_potion, amount)
           savePlayerData(targetPlayer)
 
           tfm.exec.chatMessage("<J>Gave " .. amount .. " potions to " .. targetPlayer, player)
@@ -166,7 +165,7 @@ do
           for i = 1, halloween.materialTypes do
             if not index or index == i then
               material = halloween.materials[i]
-              file:updateItem(material.ec, 0, count)
+              file:ecAdd(material.ec, count)
             end
           end
 
@@ -343,7 +342,7 @@ do
         material = halloween.materials[i]
         for player, amount in next, allDeposits[i] do
           file = players_file[player]
-          if file and in_room[player] and file:getItemAmount(material.ec, 0) >= amount then
+          if file and in_room[player] and file:ecGet(material.ec) >= amount then
             playerValues[player] = (playerValues[player] or 0) + (amount * material.rarity)
           else
             remove[player] = true
@@ -383,12 +382,12 @@ do
         for i=1, halloween.materialTypes do
           amount = allDeposits[i][player]
           if amount and amount > 0 and halloween.materials[i] then
-            file:updateItem(halloween.materials[i].ec, 0, -amount)
+            file:ecAdd(halloween.materials[i].ec, -amount)
           end
         end
 
         if potionReward > 0 then
-          file:updateItem(halloween.potionEcIndex, 0, potionReward)
+          file:ecAdd(EC.halloween_potion, potionReward)
           actualTotalPotions = actualTotalPotions + potionReward
         end
 
@@ -520,7 +519,7 @@ do
       end
 
       halloween.collect.collected[cindex][player] = true
-      pdata:updateItem(material.ec, 0, 1)
+      pdata:ecAdd(material.ec, 1)
       savePlayerData(player)
 
       local mat = halloween.materials[item.type]

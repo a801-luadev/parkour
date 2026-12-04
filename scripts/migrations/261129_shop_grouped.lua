@@ -2,7 +2,8 @@
 -- The shop from file 54 (rows of 11 fields) to file 64 in ShopRW's format:
 -- grouped by tab in shop order, columns, defaults left out. Drops the
 -- file's copy of built-in skins (90, the default rip skin, which shop.lua
--- defines itself). File 54 isn't changed, so rooms on the module before
+-- defines itself), and moves the snowball skins from tab 9 to 8 (powers,
+-- tab 8 then, aren't in the file and became tab 9). File 54 isn't changed, so rooms on the module before
 -- this keep their shop: run it before the update, which reads file 64.
 -- !load reads file 54 and shows what file 64 will hold, !save writes it.
 {% require-package "tech/filemanager" %}
@@ -20,6 +21,7 @@ function shop_grouped_2611()
     [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [7] = true, [28] = true,
     [34] = true, [46] = true, [57] = true, [90] = true, [213] = true, [214] = true, [215] = true,
   }
+  local old_tab = {1, 2, 3, 4, 5, 6, 7, nil, 8}
   local row_pattern = "^" .. string.rep("([^\2]+)\2", 10) .. "([^\2]+)$"
   -- the shop's "new" view: skins with a greater id
   local new_after = 282
@@ -46,15 +48,17 @@ function shop_grouped_2611()
     local skins, count, dropped, bad = {}, 0, 0, 0
     for row in data.shop.skins:gmatch("[^\1]+") do
       local id, tab, img, price, scale, hidden, shop_img, shop_scale, x, y, so = row:match(row_pattern)
-      id = tonumber(id)
-      if not id then
+      id, tab = tonumber(id), tonumber(tab)
+      -- file 54's tabs: 1-7, 9 snowball (8 was powers)
+      tab = old_tab[tab]
+      if not id or not tab then
         bad = bad + 1
       elseif built_in[id] then
         dropped = dropped + 1
       else
         skins[id] = {
           id = id,
-          tab = tonumber(tab),
+          tab = tab,
           img = img ~= "." and img or nil,
           price = tonumber(price) or -1,
           scale = scale ~= "." and tonumber(scale) or nil,

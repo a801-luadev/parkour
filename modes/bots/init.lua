@@ -148,8 +148,8 @@ local function apply_file_operation(data, operation, file, raw_data)
 		end
 		skin.id = id
 		if not skin.tab then return "need tab" end
-		if skin.tab < 1 or skin.tab > 9 or skin.tab == 8 or skin.tab % 1 ~= 0 then
-			return "tab must be 1-9 except 8"
+		if skin.tab < 1 or skin.tab > ShopRW.TABS or skin.tab % 1 ~= 0 then
+			return "tab must be 1-" .. ShopRW.TABS
 		end
 		skins[id] = skin
 

@@ -40,7 +40,7 @@ local function HalloweenInterface(halloween)
     local count, row, col, x, y, material
     for i=1, material_count do
       material = materials[i]
-      count = file:getItemAmount(material.ec, 0)
+      count = file:ecGet(material.ec)
       x = 90 + (i - 1) * 110
       y = 60
 
@@ -111,7 +111,7 @@ local function HalloweenInterface(halloween)
     if not file then return false end
 
     for i=1, material_count do
-      if file:getItemAmount(materials[i].ec, 0) > 0 then
+      if file:ecGet(materials[i].ec) > 0 then
         return true
       end
     end
@@ -169,7 +169,7 @@ local function HalloweenInterface(halloween)
       return
     end
     
-    local maxGain = pdataFunctions.ec_limit - currentPotion
+    local maxGain = pdataFunctions.ecLimit - currentPotion
     if maxGain < 1 then
       return
     end
@@ -248,7 +248,7 @@ local function HalloweenInterface(halloween)
   
     local _deposits = {}
     for i=1, material_count do
-      _deposits[i] = file:getItemAmount(materials[i].ec, 0)
+      _deposits[i] = file:ecGet(materials[i].ec)
       if _deposits[i] == 0 then _deposits[i] = nil end
     end
 
@@ -258,7 +258,7 @@ local function HalloweenInterface(halloween)
       return
     end
 
-    local currentPotion = file:getItemAmount(13, 0)
+    local currentPotion = file:ecGet(EC.halloween_potion)
     local potionGain, refundAmount = adjustDepositsForPotionLimit(currentPotion, _deposits, potionFromDeposits)
     if not potionGain then
       translatedChatMessage("halloween_potion_limit_reached", player)

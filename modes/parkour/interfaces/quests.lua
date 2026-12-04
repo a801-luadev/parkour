@@ -183,7 +183,7 @@ do
 				local index = i + (page == 2 and 4 or 0)
 				return string.format(
 					"<p align='center'><font color='#ffffff' size='14' face='Verdana'><b>%s",
-					Quests[data:quest_id(index)].prize(index > 4, data:quest_target(index), data:quest_extra(index))
+					Quests[data:questId(index)].prize(index > 4, data:questTarget(index), data:questExtra(index))
 				)
 			end
 		})
@@ -198,7 +198,7 @@ do
 				end
 
 				local index = i + (page == 2 and 4 or 0)
-				return "<textformat leftMargin='70'>" .. Quests[data:quest_id(index)].description(player, data, index)
+				return "<textformat leftMargin='70'>" .. Quests[data:questId(index)].description(player, data, index)
 			end
 		})
 		:addImage({ -- Milestone Image
@@ -227,7 +227,7 @@ do
 				local index = i + (page == 2 and 4 or 0)
 
 				-- completed
-				if data:quest_ts(index) > 0 then
+				if data:questTs(index) > 0 then
 					return "18bdfe01bb3.png"
 				end
 
@@ -255,7 +255,7 @@ do
 				-- skipped
 				if Quests.skipped(data, index) then return "" end
 
-				local ts = data:quest_ts(index)
+				local ts = data:questTs(index)
 
 				-- completed
 				if ts > 0 then return "" end
