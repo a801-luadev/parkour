@@ -52,7 +52,7 @@ local function generateRandomString(length)
     return randomString
 end
 
-local function table_find(tbl, value)
+function table.find(tbl, value)
 	for index=1, #tbl do
 		if tbl[index] == value then
 			return index

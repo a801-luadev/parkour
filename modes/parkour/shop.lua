@@ -863,7 +863,7 @@ do
 			if category == "bigbox" then
 				category = "bigBox"
 			end
-			category = table_find(shop_tabs, category)
+			category = table.find(shop_tabs, category)
 		end
 
 		category = category and math.floor(category)

@@ -290,7 +290,7 @@ newCmd({ name = {"addmap", "removemap"},
 		end
 
 		if not seen[code] then
-			in_rotation = table_find(list, code)
+			in_rotation = table.find(list, code)
 
 			if add and in_rotation then
 				tfm.exec.chatMessage("<v>[#] <r>Map @" .. code .. " is already in rotation.", player)
@@ -333,7 +333,7 @@ local function applyMapChanges(data)
 		done = {}
 		for j = 1, #codes do
 			code = codes[j]
-			index = table_find(list, code)
+			index = table.find(list, code)
 
 			if change[1] then
 				if index then
@@ -429,7 +429,7 @@ onEvent("NewGame", function()
 	current_difficulty = 0
 
 	for i=1, 5 do
-		if table_find(maps[i].list, map_code_num) then
+		if table.find(maps[i].list, map_code_num) then
 			current_difficulty = i
 			break
 		end

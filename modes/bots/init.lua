@@ -298,7 +298,7 @@ local function apply_file_operation(data, operation, file, raw_data)
 			if not mapcode then
 				return "invalid mapcode " .. operation[i]
 			end
-			index = table_find(list, mapcode)
+			index = table.find(list, mapcode)
 			if index then
 				indexList[#indexList + 1] = index
 			end

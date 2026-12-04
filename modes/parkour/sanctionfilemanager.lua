@@ -79,7 +79,7 @@ local function setSanction(file, id, sanction)
     -- Add moderator to the mod list if not already present
     if moderator then
         if type(moderator) == "string" then
-            local mod_index = table_find(file.mods, moderator)
+            local mod_index = table.find(file.mods, moderator)
             if not mod_index then
                 mod_index = 1 + #file.mods
                 file.mods[mod_index] = moderator

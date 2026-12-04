@@ -86,10 +86,19 @@ local function generateRandomString(length)
     return randomString
 end
 
-local function table_find(tbl, value)
+function table.find(tbl, value)
 	for index=1, #tbl do
 		if tbl[index] == value then
 			return index
+		end
+	end
+end
+
+function table.removeValue(list, value, first, last)
+	for i=last, first, -1 do
+		if list[i] == value then
+			table.remove(list, i)
+			return true
 		end
 	end
 end
