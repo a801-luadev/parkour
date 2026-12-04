@@ -38,6 +38,14 @@ do
 	local childTime = 0 -- time spent in nested events inside the running listener
 	local scheduled = {_count = 0, _pointer = 1}
 
+	-- eventAfter runs after a direct event only when something asked for it
+	-- during one (queueAfter, e.g. savePlayerData's queue), not after every
+	-- key press
+	local afterQueued = false
+	function queueAfter()
+		afterQueued = true
+	end
+
 	-- Listeners
 	local events = {}
 
@@ -137,7 +145,9 @@ do
 		end
 
 		if isDirect then
-			if eventAfter and not paused then
+			if afterQueued and eventAfter and not paused then
+				-- cleared first: what After queues waits for the next event
+				afterQueued = false
 				eventAfter()
 			end
 		end

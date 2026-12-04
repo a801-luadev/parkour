@@ -969,6 +969,7 @@ function savePlayerData(player, immediate)
 	if not immediate then
 		save_queue = save_queue or {}
 		save_queue[player] = true
+		queueAfter()
 		return
 	end
 
@@ -1148,7 +1149,7 @@ onEvent("Loop", function()
 	end
 end)
 
--- this event is called after every event
+-- this event is called after an event that queued a save (queueAfter)
 -- we save here using 2nd parameter (immediate save)
 -- this is to avoid saving same player too many times in a single event
 onEvent("After", function()
