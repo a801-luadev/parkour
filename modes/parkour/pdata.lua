@@ -386,8 +386,9 @@ do
 
 	-- each player's equipped skins by skin tab ([1 to SKIN_TABS] = ids): built
 	-- from cskins and the shop's skins (their tabs) when first needed, kept
-	-- with each equip, dropped when the shop changes (a skin's tab can only
-	-- be known once the shop file is loaded)
+	-- with each equip. A skin never changes tab, so only lists that left out
+	-- a skin the shop didn't know yet (unknown, before its file loaded) are
+	-- dropped when the shop changes.
 	local equipped = newSessionTable(players_file)
 
 	local function equippedOf(file)
@@ -401,20 +402,25 @@ do
 		local ids, skin, list = bitIds(file.cskins)
 		for i=1, #ids do
 			skin = skinOf(ids[i])
-			list = skin and tabs[skin.tab]
-			if list then
+			if skin then
+				list = tabs[skin.tab]
 				list[#list + 1] = ids[i]
+			else
+				tabs.unknown = true
 			end
 		end
 		equipped[file] = tabs
 		return tabs
 	end
 
-	-- shop.lua's indexShop, after every change to the shop's skins
+	-- shop.lua's indexShop, after every change to the shop's skins: the lists
+	-- that left a skin out are built again when next needed
 	shop_state.onIndex = function()
 		local files = {}
-		for file in next, equipped do
-			files[#files + 1] = file
+		for file, tabs in next, equipped do
+			if tabs.unknown then
+				files[#files + 1] = file
+			end
 		end
 		for i=1, #files do
 			equipped[files[i]] = nil
