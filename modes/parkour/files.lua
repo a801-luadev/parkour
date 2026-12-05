@@ -72,6 +72,9 @@ badges = { -- badge id, small image, big image
 	[8] = { -- Halloween Event
 		{32, "img@19a0404cea1", "img@19a04047b46"},
 	},
+	[9] = { -- Christmas Event
+		{33, "img@1a24e4b3c3a", "img@1a24e4b3617"},
+	},
 }
 
 function giveBadge(file, player, group, badge, best)
