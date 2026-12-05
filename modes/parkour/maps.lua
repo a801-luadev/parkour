@@ -27,9 +27,9 @@
 	runtime limitations in transformice lua, this is way better
 ]]
 
-local global_poll = false
-local first_data_load = true
-local maps_per_section = math.random(10, 20)
+global_poll = false
+first_data_load = true
+maps_per_section = math.random(10, 20)
 local maps = {
 	polls = {_count = 0},
 	poll_sections = {
@@ -45,9 +45,7 @@ local maps = {
 local current_difficulty = 0
 local inreview_map = false
 local maplist_index = 0
-local next_map
 local mapIsAboutToChange
-local map_images
 local map_features = {}
 local chair_img
 
@@ -70,7 +68,7 @@ maps[4].odd_mult = 2
 
 local is_invalid = false
 local count_stats = true
-local map_change_cd = 0
+map_change_cd = 0
 
 current_map = nil
 
@@ -80,7 +78,7 @@ local review_mode
 local smol_completions = submode == "smol" and { _max = 0, _maxName = nil }
 local isAieMap
 
-local function selectMap(sections, list, count)
+function selectMap(sections, list, count)
 	if sections._map_pointer > maps_per_section then
 		-- All maps played, reset sections
 		sections._map_pointer = 1
@@ -157,7 +155,7 @@ local function selectMap(sections, list, count)
 	return list[map]
 end
 
-local function newMap(difficulty, max_difficulty)
+function newMap(difficulty, max_difficulty)
 	count_stats = not review_mode
 	map_change_cd = os.time() + 20000
 
@@ -200,7 +198,6 @@ local function newMap(difficulty, max_difficulty)
 	tfm.exec.newGame(map, math.random(3000000) <= 1000000)
 end
 
-local invalidMap
 do
 local firstCall = true
 invalidMap = function(arg)
@@ -217,7 +214,7 @@ invalidMap = function(arg)
 end
 end
 
-local function getTagProperties(tag)
+function getTagProperties(tag)
 	local properties = {}
 	for name, value in string.gmatch(tag, '(%S+)%s*=%s*"([^"]*)"') do
 		properties[name] = tonumber(value) or value
@@ -225,7 +222,7 @@ local function getTagProperties(tag)
 	return properties
 end
 
-local function renderMapImages(player)
+function renderMapImages(player)
 	if chair_img and chair_pos and submode ~= "smol" then
 		tfm.exec.addImage(chair_img, chair_pos[3], chair_pos[1], chair_pos[2] + 10, player, 1, 1, 0, 1, 0.5, 0.5)
 	end
@@ -237,7 +234,7 @@ local function renderMapImages(player)
 	end
 end
 
-local function parseMapImages(params, images, limit, target)
+function parseMapImages(params, images, limit, target)
 	if params then
 		local match, addImage, tonumber = string.match, tfm.exec.addImage, tonumber
 		local sub = string.sub

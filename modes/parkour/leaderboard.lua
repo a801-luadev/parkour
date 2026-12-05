@@ -1,4 +1,4 @@
-local loaded_leaderboard = false
+loaded_leaderboard = false
 do
 max_leaderboard_rows = 73
 local max_weekleaderboard_rows = 31

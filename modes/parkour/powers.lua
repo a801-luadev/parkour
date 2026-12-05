@@ -1,4 +1,3 @@
-local max_leaderboard_rows
 local keyboard
 
 no_powers = {}
@@ -12,7 +11,6 @@ local first_player = nil
 local keys
 local powers
 local checkKill
-local getPowerUpgrade
 -- player -> the completion packet's flag bits this map: 2 touched a power,
 -- 8 linked by a soulmate, 16 pushed by a booster, 32 joined mid-map
 local runFlags = {}

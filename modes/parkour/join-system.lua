@@ -1,5 +1,4 @@
-local room_max_players = 12
-local relock_ts
+room_max_players = 12
 
 onEvent("PacketReceived", function(channel, id, packet)
 	if channel ~= "bots" then return end

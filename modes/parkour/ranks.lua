@@ -8,7 +8,7 @@ ranks = {
 	translator = {_count = 0},
 	hidden = {_count = 0}
 }
-local ranks_id = {
+ranks_id = {
 	admin = 2 ^ 0,
 	manager = 2 ^ 1,
 	mod = 2 ^ 2,

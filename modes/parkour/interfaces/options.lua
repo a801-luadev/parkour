@@ -1,4 +1,4 @@
-local OptionsInterface = Interface.new(168, 46, 465, 330, true)
+OptionsInterface = Interface.new(168, 46, 465, 330, true)
 OptionsInterface
 	:loadTemplate(WindowBackground)
 	:addTextArea({

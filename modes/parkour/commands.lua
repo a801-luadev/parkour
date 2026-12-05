@@ -1,5 +1,4 @@
 local ranks, perms
-local newCmd, execCmd, logCmd, chatlogCmd
 
 do
   local gmatch, lower = string.gmatch, string.lower

@@ -7,11 +7,10 @@ local prev_player_count = 0
 local victory_count = 0
 
 local enough_player_till
-local force_stats_count_debug = force_stats_count_debug
-local stats_room = tfm_mode ~= "village" and not is_tribe and submode ~= "smol"
+stats_room = tfm_mode ~= "village" and not is_tribe and submode ~= "smol"
 local stats_enabled = force_stats_count_debug
 
-local nohelp_room = string.find(room.lowerName, 'nohelp', 1, true) and true
+nohelp_room = string.find(room.lowerName, 'nohelp', 1, true) and true
 local disable_powers = nohelp_room
 
 local less_time = false
@@ -31,35 +30,29 @@ local cp_img = {
 	[false] = "17797d860b6.png", -- no soulmate
 }
 local no_help, ghost, golem = {}, {}, {}
-local activeEvents = {}
+activeEvents = {}
 local spec_mode = {}
 local checkpoints = {}
 review_mode = false
 local cp_available = {}
 local map_name
 local map_gravity = 10
-local cooldownMultiplier = 1
+cooldownMultiplier = 1
 
-local leaderboard, weekleaderboard, roomleaderboard, coinleaderboard = {}, {}, {}, {}
-local save_queue
+leaderboard, weekleaderboard, roomleaderboard, coinleaderboard = {}, {}, {}, {}
 
 local death_count, skip_death_count = {}, {}
 local less_life_quest = {}
 
 local bans = {}
 
-local difficulty_color = { 'vp', 'j', 'ch2', 'ce', 'vi' }
-local AfkInterface
+difficulty_color = { 'vp', 'j', 'ch2', 'ce', 'vi' }
 local checkCooldown
 local bindKeyboard
-local showStats
 
-local lastOpenedMap
-local lastPlayerLeft
-local lastUniquePlayerCount = room.uniquePlayers
+lastUniquePlayerCount = room.uniquePlayers
 
 -- anniversary on march 6
-local is_anniversary, is_before_anniversary, is_after_anniversary
 do
 	local now = os.time()
 	local date_current = os.date("*t", now / 1000)
@@ -154,7 +147,7 @@ local function addCheckpointImage(player, x, y)
 	checkpoints[player] = tfm.exec.addImage(img, "!1", x - 15, y - 15, player)
 end
 
-local function updateStatsCount(left)
+function updateStatsCount(left)
 	-- force_stats_count_debug never changes
 	if force_stats_count_debug then return end
 
@@ -174,7 +167,7 @@ local function updateStatsCount(left)
 	end
 end
 
-local function rewardSkin(player, id)
+function rewardSkin(player, id)
 	local skin = shop_skins[id] or file_skins[id]
 	if not skin then return end
 	local pdata = players_file[player]
@@ -222,7 +215,7 @@ function showStats()
 	))
 end
 
-local function setSpecScore(player, current, mode)
+function setSpecScore(player, current, mode)
 	if mode == true then
 		tfm.exec.setPlayerScore(player, 0, false)
 	else -- nil or 2
@@ -240,7 +233,7 @@ local function setSpecScore(player, current, mode)
 	end
 end
 
-local function enableSpecMode(player, mode)
+function enableSpecMode(player, mode)
 	local current = spec_mode[player]
 
 	mode = mode or nil
@@ -314,7 +307,7 @@ local function checkBan(player, data, id)
 	end
 end
 
-local function checkTitleAndNextFieldValue(player, title, sumValue, _playerData, _playerID)
+function checkTitleAndNextFieldValue(player, title, sumValue, _playerData, _playerID)
 	local field = _playerData[title.field]
 
 	if field < title.requirement then

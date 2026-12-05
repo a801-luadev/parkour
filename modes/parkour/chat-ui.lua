@@ -2,7 +2,6 @@
 
 local fastest = {}
 
-local GameInterface
 local setNameColor
 
 do

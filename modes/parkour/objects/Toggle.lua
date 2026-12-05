@@ -1,4 +1,3 @@
-local Toggle
 do
 	local callbacks = {}
 	local lastId = -1

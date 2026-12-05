@@ -1,4 +1,4 @@
-local function HalloweenInterface(halloween)
+function HalloweenInterface(halloween)
   local cauldron = {}
   local CLEAR_ALL_BUTTON = allocateId("textarea", 40000)
   local ADD_ALL_BUTTON = allocateId("textarea", 40000)

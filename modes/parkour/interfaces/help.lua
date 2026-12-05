@@ -1,4 +1,3 @@
-local HelpInterface
 do
 	local background = "img@1a23ac129a1" -- 800x375, menu slots and the X drawn in
 	local highlighter = "img@1a23ac130ea" -- 111x36, over the active menu slot

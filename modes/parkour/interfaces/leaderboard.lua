@@ -1,4 +1,3 @@
-local LeaderboardInterface
 do
 	local community_images = {}
 	local communities = {

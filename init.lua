@@ -94,6 +94,15 @@ function table.find(tbl, value)
 	end
 end
 
+-- the first item whose `key` is `value`
+function table.findBy(tbl, key, value)
+	for index=1, #tbl do
+		if tbl[index][key] == value then
+			return tbl[index]
+		end
+	end
+end
+
 function table.removeValue(list, value, first, last)
 	for i=last, first, -1 do
 		if list[i] == value then

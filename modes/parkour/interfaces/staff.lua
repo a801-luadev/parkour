@@ -1,4 +1,3 @@
-local Staff
 do
 	local nameCache = {}
 	local function formatName(name)

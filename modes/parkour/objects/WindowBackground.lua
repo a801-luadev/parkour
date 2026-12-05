@@ -1,4 +1,4 @@
-local WindowBackground = function(self)
+WindowBackground = function(self)
 	self:addTextArea({
 		color = {0x78462b, 0x78462b, 1}
 	}):addTextArea({

@@ -1,4 +1,3 @@
-local Profile
 do
 	local nameCache = {}
 	local function formatName(name)

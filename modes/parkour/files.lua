@@ -1,15 +1,7 @@
-local WEEKLY_RESET_INIT = 1722204000000
-local last_weekly_reset_ts
-local player_ranks
+WEEKLY_RESET_INIT = 1722204000000
 local no_powers
 local unbind
 local bindNecessary
-local NewBadgeInterface
-local Quests, Milestones
-
-local badges, titles
-
-local scheduleFile
 
 do
 local settings_length = 9

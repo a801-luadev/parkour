@@ -39,7 +39,7 @@ do
     shop_skins[46].img = "18c72ba881a.png"
     shop_skins[46].shop_img = "18c72bfa272.png"
 
-    findValueTbl(shop_items[TAB.powers], "id", 2).hidden = false
+    table.findBy(shop_items[TAB.powers], "id", 2).hidden = false
 
     local christmas = {
       -- end date (yymmdd), see ecSync

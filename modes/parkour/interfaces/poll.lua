@@ -1,4 +1,3 @@
-local polls
 do
 	polls = {}
 

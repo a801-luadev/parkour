@@ -1,5 +1,5 @@
-local ReportValidReasons = { "troll", "force", "hack", "bug" }
-local ReportInterface = Interface.new(168, 46, 500, 330, true)
+ReportValidReasons = { "troll", "force", "hack", "bug" }
+ReportInterface = Interface.new(168, 46, 500, 330, true)
 	:loadTemplate(WindowBackground)
 	:setShowCheck(function(player)
 		return true
@@ -89,6 +89,7 @@ local ReportInterface = Interface.new(168, 46, 500, 330, true)
 			end)
 	)
 
+do
 local reason_list = ReportValidReasons
 ReportValidReasons = {}
 
@@ -114,6 +115,7 @@ for i=1, count do
 			:setSize(100, 15)
 			:canUpdate(true)
 	)
+end
 end
 
 onEvent("ParsedTextAreaCallback", function(id, player, action, args)

@@ -8,19 +8,18 @@ local interfaces = {
 	[190] = ShopInterface,
 	[188] = QuestsInterface,
 }
-local interfaces_ordered = {_count = 0}
-local profile_request = {}
-local update_at = 0
-local previous_power_quantity = 0
-local online_staff = {
+interfaces_ordered = {_count = 0}
+profile_request = {}
+update_at = 0
+previous_power_quantity = 0
+online_staff = {
 	next_request = 0,
 	next_show = 0,
 	requesters = {_count = 0}
 }
-local shown_ranks = {"trainee", "mod", "mapper", "manager", "admin"}
-local current_poll
+shown_ranks = {"trainee", "mod", "mapper", "manager", "admin"}
 
-local function closeAllInterfaces(player)
+function closeAllInterfaces(player)
 	for index = 1, interfaces_ordered._count do
 		if interfaces_ordered[index].open[player] then
 			interfaces_ordered[index]:remove(player)
@@ -47,7 +46,7 @@ local function closeAllInterfaces(player)
 	end
 end
 
-local function checkProfileRequest(player, data)
+function checkProfileRequest(player, data)
 	local requesters = profile_request[player]
 	if not requesters then return end
 	profile_request[player] = nil
@@ -62,7 +61,7 @@ local function checkProfileRequest(player, data)
 	end
 end
 
-local function toggleInterface(interface, player, arg1, arg2, arg3, arg4)
+function toggleInterface(interface, player, arg1, arg2, arg3, arg4)
 	if not players_file[player] then return end
 	if not checkCooldown(player, "interfaceTrigger", 500) then return end
 
@@ -103,7 +102,7 @@ function setNameColor(player)
     )
 end
 
-local function showPoll(player)
+function showPoll(player)
 	if not current_poll then return end
 
 	local interface = current_poll.interface

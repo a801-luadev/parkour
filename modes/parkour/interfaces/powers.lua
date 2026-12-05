@@ -1,4 +1,3 @@
-local PowersInterface
 do
 	local selection, power
 	for index = 1, #powers do

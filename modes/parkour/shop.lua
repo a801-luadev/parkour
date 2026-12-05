@@ -1,6 +1,6 @@
 -- per tab: the skin tabs' default skins, then the powers' (power 1)
-local default_skins_by_cat = {1, 2, 7, 28, 46, 57, 90, 34, 1}
-local default_skins = {}
+default_skins_by_cat = {1, 2, 7, 28, 46, 57, 90, 34, 1}
+default_skins = {}
 
 do
 	for i=1, #default_skins_by_cat do
@@ -8,17 +8,9 @@ do
 	end
 end
 
-local function findValueTbl(arr, key, val)
-	for i=1, #arr do
-		if arr[i][key] == val then
-			return arr[i]
-		end
-	end
-end
-
 -- items here are reused in event tab of shop_items, ids are indices
 -- event: the activeEvents name whose currency it is (the shop's currency bar, prizes)
-local shop_currencies = {
+shop_currencies = {
 	coins = {
 		img = "18b2a0bc298.png",
 		id = 0,
@@ -110,7 +102,7 @@ local shop_currencies = {
 }
 -- the skin tabs (1 to SKIN_TABS, saved in the shop file), then powers;
 -- the shop interface's views come after them
-local shop_tabs = { [0]="event", "smallbox", "bigBox", "trampoline", "balloon", "choco", "cloud", "rip", "snowball", "powers" }
+shop_tabs = { [0]="event", "smallbox", "bigBox", "trampoline", "balloon", "choco", "cloud", "rip", "snowball", "powers" }
 -- ids by name, from the lists above: TAB.powers (9), EC.halloween_potion (13)
 TAB, EC = {}, {}
 SKIN_TABS = ShopRW.TABS
@@ -119,8 +111,8 @@ do
 	for name, currency in next, shop_currencies do EC[name] = currency.id end
 end
 -- the power whose settings a tab's gear opens
-local shop_tab_to_power = { 6, 10, 11, 4, 9, 7, 8, 3, 3 }
-local shop_items = {
+shop_tab_to_power = { 6, 10, 11, 4, 9, 7, 8, 3, 3 }
+shop_items = {
 	[0] = { -- Event
 	},
 	{ -- smallbox
@@ -194,7 +186,7 @@ local shop_items = {
 	},
 }
 
-local shop_migrate_ids = {
+shop_migrate_ids = {
 ['2.2'] = 132,
 ['2.3'] = 191,
 ['2.4'] = 50,
@@ -356,7 +348,7 @@ local shop_migrate_ids = {
 ['2871'] = 108
 }
 
-local shop_skins = {
+shop_skins = {
 -- Defaults
 [1] = {
 	price = 0,
@@ -581,11 +573,10 @@ local shop_skins = {
 	shop_scale = 0.5,
 },
 }
-local file_skins = {}
-local shop_state = {}
-local room_skins = {}
+file_skins = {}
+shop_state = {}
+room_skins = {}
 
-local spawnSkinObj2
 
 do
 	local event_items = shop_items[0]

@@ -1,4 +1,3 @@
-local Button
 do
 	local callbacks = {}
 	local lastId = -1

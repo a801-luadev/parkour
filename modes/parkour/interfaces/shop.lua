@@ -1,4 +1,3 @@
-local ShopInterface
 do
 	-- in a function of its own: its locals would go over the build's 200
 	local function init()

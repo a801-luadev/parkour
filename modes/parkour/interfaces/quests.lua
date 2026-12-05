@@ -1,4 +1,3 @@
-local QuestsInterface
 
 do
 	local closeButton = Button.new()

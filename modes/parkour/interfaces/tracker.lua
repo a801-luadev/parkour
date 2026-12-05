@@ -1,4 +1,4 @@
-local PowerTracker = {}
+PowerTracker = {}
 do
 	local pageIndex = {}
 

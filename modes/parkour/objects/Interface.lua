@@ -1,4 +1,3 @@
-local Interface
 do
 	local all_interfaces = {}
 
