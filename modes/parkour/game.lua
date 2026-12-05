@@ -619,7 +619,10 @@ onEvent("NewGame", function()
   local xml = info and info.xml
   local code = room.currentMap
   local smolified = info and info.author == '#Module'
-	local original_author = xml and xml:match('%s+PKAUTHOR="(.-)"%s*')
+	-- a plain find first: only smol maps have it, and a pattern searched over
+	-- the whole xml costs several times more in TFM
+	local original_author = xml and string.find(xml, 'PKAUTHOR="', 1, true)
+	original_author = original_author and xml:match('%s+PKAUTHOR="(.-)"%s*', original_author - 1)
 
 	if original_author and original_author ~= '#Module' then
 		info.author = original_author:gsub('<', ''):gsub('&', '')
@@ -630,7 +633,9 @@ onEvent("NewGame", function()
   -- xmlMapInfo doesn't reset if the map doesn't have an xml
   if xml and tostring(info.mapCode) == code and not smolified then
 		map_name = ("<J>%s <BL>- %s"):format(info.author:gsub('#0000$', ''), room.currentMap)
-		map_gravity = tonumber(xml:match('G=".-,(.-)"')) or 10
+		-- most maps have no G: a plain find first, like PKAUTHOR
+		map_gravity = string.find(xml, 'G="', 1, true)
+		map_gravity = tonumber(map_gravity and xml:match('G=".-,(.-)"', map_gravity)) or 10
 	end
 
 	-- prevent /np abuse

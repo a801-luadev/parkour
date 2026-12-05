@@ -79,8 +79,9 @@ onEvent("NewGame", function()
 			end
 		end
 
-		-- remove chair
-		next_xml = string.gsub(next_xml, chair, "")
+		-- remove chair (a plain find: the tag isn't a pattern)
+		local at = string.find(next_xml, chair, 1, true)
+		next_xml = string.sub(next_xml, 1, at - 1) .. string.sub(next_xml, at + #chair)
 		-- replace with nail
 		next_xml = string.gsub(
 			next_xml,

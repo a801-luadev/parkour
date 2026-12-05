@@ -471,13 +471,23 @@ onEvent("NewGame", function()
 	local info = room.xmlMapInfo
 	local xml = info.xml
 
-	local hole = string.match(xml, '<T%s+.-/>')
-	if hole then
+	-- Plain finds where possible: in TFM, a pattern searched over the whole
+	-- xml costs several times what a plain find does
+	if string.find(xml, '<T ', 1, true) then
 		return invalidMap("hole")
 	end
 
+	-- the start of the tag around position at
+	local function tagStart(at)
+		while at > 1 and string.byte(xml, at) ~= 60 do -- "<"
+			at = at - 1
+		end
+		return at
+	end
+
 	local count = 1
-	local mouse_start = string.match(xml, '<DS%s+(.-)%s*/>')
+	local mouse_start = string.find(xml, '<DS ', 1, true)
+	mouse_start = mouse_start and string.match(xml, '^<DS%s+(.-)%s*/>', mouse_start)
 
 	if not mouse_start then
 		return invalidMap("mouse_start")
@@ -517,10 +527,16 @@ onEvent("NewGame", function()
 	end
 
 	chair_pos = nil
-	for tag in string.gmatch(xml, '<P%s+(.-)%s*/>') do
-		properties = getTagProperties(tag)
+	local at, start, tag = 0
+	while true do
+		-- the chair's colour, then the decoration it's in
+		at = string.find(xml, '"329cd2"', at + 1, true)
+		if not at then break end
+		start = tagStart(at)
+		tag = string.sub(xml, start, start + 2) == "<P " and string.match(xml, '^<P%s+(.-)%s*/>', start)
+		properties = tag and getTagProperties(tag)
 
-		if properties.T == 19 and properties.C == "329cd2" then
+		if properties and properties.T == 19 and properties.C == "329cd2" then
 			local foreground = properties.P and (properties.P == "1" or properties.P:sub(1, 2) == "1,")
 
 			chair_pos = { properties.X, properties.Y - 40, foreground and "!999" or "_999" }
@@ -571,11 +587,22 @@ onEvent("NewGame", function()
 		tfm.exec.addImage(chair_img, chair_pos[3], chair_pos[1], chair_pos[2] + 10, nil, 1, 1, 0, 1, 0.5, 0.5)
 	end
 
-	if string.find(xml, '<S [^>]*T="19"') then
+	-- a ground of type t: each T="t", back to its tag
+	local function hasGround(t)
+		local needle, at, start = 'T="' .. t .. '"', 0
+		while true do
+			at = string.find(xml, needle, at + 1, true)
+			if not at then return false end
+			start = tagStart(at)
+			if string.sub(xml, start, start + 2) == "<S " then return true end
+		end
+	end
+
+	if hasGround(19) then
 		map_features.acid = true
 	end
 
-	if string.find(xml, ' friction="', 1, true) or string.find(xml, '<S [^>]*T="20"') then
+	if string.find(xml, ' friction="', 1, true) or hasGround(20) then
 		map_features.honey = true
 	end
 
