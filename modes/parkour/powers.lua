@@ -921,7 +921,7 @@ powers = {
 		default = {3, 8}, -- J
 
 		fnc = function(player, key, down, x, y)
-			local id = allocateId("textarea", 1000, 10000)
+			local id = allocateId("ground", 1000, 10000)
 			tfm.exec.addPhysicObject(id, x, y, {
 				height = 100,
 				width = 30,
