@@ -46,9 +46,9 @@ do
 							pieces[count] = '<p align="center"><R>------ NEW ROUND ------</R></p>'
 						else
 							pieces[count] = string.format(
-								"%s<n> -> </n><a href='event:showpow:%s:%s:%s:%s'>%s%s</a>",
+								"%s<n> -> </n><a href='event:showpow:%s:%s:%s:%s:%s'>%s%s</a>",
 								formatName(power[1]),
-								power[3], power[4], power[5], power[6], power[2],
+								power[3], power[4], power[5], power[6], power[2], power[2],
 								power[5] ~= 0 and " #" .. power[5] or ""
 							)
 						end

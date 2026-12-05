@@ -4,6 +4,9 @@ local keyboard
 no_powers = {}
 local used_powers = {_count = 0}
 local power_collisions = {_id=0}
+-- powers that help without a contact, by name: their tracker id -> players
+-- (a global: the main chunk is at its 200 locals)
+power_users = {link = {}, booster = {}}
 local first_player = nil
 
 local keys
@@ -272,11 +275,13 @@ shop_powers[5] = {
 		local img = {}
 		local boost = {angle,x,y,img}
 		booster[id] = boost
+		power_users.booster[id] = {}
 		for target in next, in_room do
 			img[target] = tfm.exec.addImage("img@1943409e46e", "!99", x, y, target, 1, 1, angle, 1, 0.5, 0.5)
 			tfm.exec.addBonus(0, boost[2], boost[3], id, 0, false, target)
 		end
 		addNewTimer(self.despawn_time, self.despawn, id)
+		return id
 	end,
 
 	despawn = function(id)
@@ -778,6 +783,9 @@ powers = {
 		fnc = function(player, key, down, x, y)
 			local soulmate = tfm.get.room.playerList[player].spouseName
 			tfm.exec.linkMice(player, soulmate, true)
+			local links = power_users.link
+			links[#links + 1] = {[capitalize(soulmate)] = true}
+			return #links
 		end
 	},
 	{
@@ -1111,7 +1119,7 @@ local function addTracklist(power, player, x, y, id)
 			keep[ keep._count ] = item
 		end
 
-		if id and not power_collisions[id] then
+		if id and not power_users[power.name] and not power_collisions[id] then
 			power_collisions[id] = {}
 		end
 	end
@@ -1357,6 +1365,7 @@ onEvent("NewGame", function()
 	local now = os.time()
 	first_player = nil
 	power_collisions = {_id=1+power_collisions._id}
+	power_users = {link = {}, booster = {}}
 
 	powerContact = {}
 
@@ -1499,6 +1508,10 @@ onEvent("PlayerBonusGrabbed", function(player, bonus)
 	end
 	local vx, vy = math.cos(boost[1]), math.sin(boost[1])
 	tfm.exec.movePlayer(player, 0, 0, true, vx * 120, vy * 120, true)
+	local users = power_users.booster[bonus]
+	if users then
+		users[player] = true
+	end
 end)
 
 end
