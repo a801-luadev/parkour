@@ -1297,7 +1297,12 @@ end)
 onEvent("PlayerCompleted", function(player, info, file)
 	local id = info.id
 
-	if stats_enabled then
+	if stats_enabled and room.xmlMapInfo and room.xmlMapInfo.permCode == 42 then
+		-- P42 (in review): coins only, no map, title, weekly, hourly or
+		-- quest progress
+		file.coins = file.coins + (is_anniversary and 2 or 1) * (inreview_map and 4 or current_difficulty)
+		savePlayerData(player)
+	elseif stats_enabled then
 		local earned_coins = (is_anniversary and 2 or 1) * (inreview_map and 4 or current_difficulty)
 
 		file.c = file.c + 1
