@@ -262,6 +262,7 @@ shop_powers[4] = {
 }
 shop_powers[5] = {
 	name = "booster",
+	booster_image = "img@1943409e46e",
 	cooldown_img = "img@1943409e46e",
 	cooldown_scale = 0.5,
 	cooldown = 10 * 1000,
@@ -277,7 +278,7 @@ shop_powers[5] = {
 		booster[id] = boost
 		power_users.booster[id] = {}
 		for target in next, in_room do
-			img[target] = tfm.exec.addImage("img@1943409e46e", "!99", x, y, target, 1, 1, angle, 1, 0.5, 0.5)
+			img[target] = tfm.exec.addImage(self.booster_image, "!99", x, y, target, 1, 1, angle, 1, 0.5, 0.5)
 			tfm.exec.addBonus(0, boost[2], boost[3], id, 0, false, target)
 		end
 		addNewTimer(self.despawn_time, self.despawn, id)
@@ -1506,6 +1507,8 @@ onEvent("PlayerBonusGrabbed", function(player, bonus)
 	if boost[4][player] then
 		tfm.exec.removeImage(boost[4][player], true)
 	end
+	-- a faded one stays where it was, removed with the others on despawn
+	boost[4][player] = tfm.exec.addImage(shop_powers[5].booster_image, "!99", boost[2], boost[3], player, 1, 1, boost[1], 0.3, 0.5, 0.5)
 	local vx, vy = math.cos(boost[1]), math.sin(boost[1])
 	tfm.exec.movePlayer(player, 0, 0, true, vx * 120, vy * 120, true)
 	local users = power_users.booster[bonus]
