@@ -346,6 +346,8 @@ end)
 onEvent("LeaderboardUpdate", function(player, time)
 	local playerData = room.playerList[player]
 	local completedTime = tonumber(time)
+	-- the new row's place, for the completion packet (0: off the board)
+	roomleaderboard.place = 0
 
 	if not playerData or not completedTime then return end
 
@@ -372,5 +374,6 @@ onEvent("LeaderboardUpdate", function(player, time)
 	if total >= max_roomleaderboard_rows then
 		rows[total + 1] = nil
 	end
+	rows.place = pos
 end)
 end

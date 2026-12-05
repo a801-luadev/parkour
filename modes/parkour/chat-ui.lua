@@ -93,7 +93,6 @@ onEvent("PlayerCompleted", function(player, info, file)
 	-- eventPlayerWon's time is wrong. Also, eventPlayerWon's time sometimes bug.
 	local taken = (os.time() - (times.generated[player] or times.map_start)) / 1000
 	local first = not fastest.record
-	local contact = powerContact[player]
 
 	if first or taken < fastest.record then
 		local old = fastest.player
@@ -104,36 +103,6 @@ onEvent("PlayerCompleted", function(player, info, file)
 
 		if old and in_room[old] then
 			setNameColor(old)
-		end
-	end
-
-	if stats_enabled then
-		local map = tonumber((string.gsub(room.currentMap, "@", "", 1)))
-		local packedTime = taken * 1000
-		local flags = (first and 1 or 0) + (contact and 2 or 0) + (disable_powers and 4 or 0) + (fastest.player == player and 8 or 0)
-
-		if taken < 30 then
-			sendPacket("common", packets.rooms.suspicious,
-				player .. "\000" ..
-				id .. "\000" ..
-				file.c .. "\000" ..
-				packedTime .. "\000" ..
-				map .. "\000" ..
-				room.shortName .. "\000" ..
-				room.uniquePlayers .. "\000" ..
-				flags
-			)
-		else
-			sendPacket("victory", -1,
-				player .. "\001" ..
-				id .. "\001" ..
-				file.c .. "\001" ..
-				packedTime .. "\001" ..
-				map .. "\001" ..
-				room.shortName .. "\001" ..
-				room.uniquePlayers .. "\001" ..
-				flags .. "\000"
-			)
 		end
 	end
 
@@ -150,6 +119,39 @@ onEvent("PlayerCompleted", function(player, info, file)
 	end
 
 	eventLeaderboardUpdate(player, taken)
+
+	if stats_enabled then
+		local map = tonumber((string.gsub(room.currentMap, "@", "", 1)))
+		local packedTime = taken * 1000
+		local flags = (first and 1 or 0) + (disable_powers and 4 or 0) + (runFlags[player] or 0)
+		local place = roomleaderboard.place
+
+		if taken < 30 then
+			sendPacket("common", packets.rooms.suspicious,
+				player .. "\000" ..
+				id .. "\000" ..
+				file.c .. "\000" ..
+				packedTime .. "\000" ..
+				map .. "\000" ..
+				room.shortName .. "\000" ..
+				room.uniquePlayers .. "\000" ..
+				flags .. "\000" ..
+				place
+			)
+		else
+			sendPacket("victory", -1,
+				player .. "\001" ..
+				id .. "\001" ..
+				file.c .. "\001" ..
+				packedTime .. "\001" ..
+				map .. "\001" ..
+				room.shortName .. "\001" ..
+				room.uniquePlayers .. "\001" ..
+				flags .. "\001" ..
+				place .. "\000"
+			)
+		end
+	end
 
 	if is_tribe then
 		translatedChatMessage("tribe_house", player)

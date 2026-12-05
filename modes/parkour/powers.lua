@@ -13,7 +13,9 @@ local keys
 local powers
 local checkKill
 local getPowerUpgrade
-local powerContact = {}
+-- player -> the completion packet's flag bits this map: 2 touched a power,
+-- 8 linked by a soulmate, 16 pushed by a booster, 32 joined mid-map
+local runFlags = {}
 
 do
 local facing = {}
@@ -24,6 +26,13 @@ local keybindings = {}
 local cooldownSlots = {}
 local booster = {}
 local golem_message_ts = 0
+
+local function addRunFlag(player, bit)
+	local flags = runFlags[player] or 0
+	if flags % (bit + bit) < bit then
+		runFlags[player] = flags + bit
+	end
+end
 
 -- Keep track of the times the key has been binded and wrap system.bindKeyboard
 function bindKeyboard(player, key, down, active)
@@ -784,8 +793,10 @@ powers = {
 		fnc = function(player, key, down, x, y)
 			local soulmate = tfm.get.room.playerList[player].spouseName
 			tfm.exec.linkMice(player, soulmate, true)
+			soulmate = capitalize(soulmate)
+			addRunFlag(soulmate, 8)
 			local links = power_users.link
-			links[#links + 1] = {[capitalize(soulmate)] = true}
+			links[#links + 1] = {[soulmate] = true}
 			return #links
 		end
 	},
@@ -1171,7 +1182,7 @@ onEvent("ContactListener", function(player, id, pos)
 	local col = power_collisions[id]
 	if col and not col[player] then
 		col[player] = no_help[player] or true
-		powerContact[player] = true
+		addRunFlag(player, 2)
 	end
 end)
 
@@ -1368,7 +1379,7 @@ onEvent("NewGame", function()
 	power_collisions = {_id=1+power_collisions._id}
 	power_users = {link = {}, booster = {}}
 
-	powerContact = {}
+	runFlags = {}
 
 	local to_remove, count = {}, 0
 	for player in next, no_powers do
@@ -1420,7 +1431,11 @@ onEvent("NewGame", function()
 	end
 end)
 
-onEvent("NewPlayer", function(player)
+onEvent("NewPlayer", function(player, init)
+	if levels and not init then
+		addRunFlag(player, 32)
+	end
+
 	for player2 in next, in_room do
 		updatePlayerCollision(player2)
 
@@ -1511,6 +1526,7 @@ onEvent("PlayerBonusGrabbed", function(player, bonus)
 	boost[4][player] = tfm.exec.addImage(shop_powers[5].booster_image, "!99", boost[2], boost[3], player, 1, 1, boost[1], 0.3, 0.5, 0.5)
 	local vx, vy = math.cos(boost[1]), math.sin(boost[1])
 	tfm.exec.movePlayer(player, 0, 0, true, vx * 120, vy * 120, true)
+	addRunFlag(player, 16)
 	local users = power_users.booster[bonus]
 	if users then
 		users[player] = true
