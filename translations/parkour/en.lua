@@ -333,7 +333,7 @@ translations.en = {
 	shop_event_coins = "Event Coins",
 	shop_cart = "Cart",
 	shop_equipped = "Equipped Items",
-	shop_skin_limit = "<v>[#] <r>You can't have more than %s skins.",
+	shop_cart_full = "<v>[#] <r>The cart is full. Check it out or take some out.",
 	saving = "<p align='right'>Saving...",
 	new_image = "<J>Your appearance has been changed. You can turn it back to normal by typing !image",
 	smol_best = "<j>New smol mode room leader: <v>%s</v> with <vp>%s</vp> map completions!",

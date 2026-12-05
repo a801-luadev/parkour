@@ -143,6 +143,7 @@ do
 
 		local lists = newSessionTable() -- the shown view's items, list.tabs[i] the tab of each
 		local carts = newSessionTable() -- [i] = {item, tab, kind}, keys[tab * 1000000 + id] = entry
+		local CART_LIMIT = 100 -- a checkout's work stays small
 		local confirming = newSessionTable() -- the cart total shows the confirmation text
 		local unsaved_equip = newSessionTable() -- an equip made with the shop open, saved when it closes
 		local last = newSessionTable() -- view * 1000 + page when the shop closed
@@ -237,6 +238,11 @@ do
 				cart._len = cart._len - 1
 				cart.keys[key] = nil
 				return true
+			end
+
+			if cart._len >= CART_LIMIT then
+				translatedChatMessage("shop_cart_full", player)
+				return
 			end
 
 			local kind

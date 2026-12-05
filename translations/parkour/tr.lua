@@ -331,7 +331,7 @@ translations.tr = {
 	shop_event_coins = "Etkinlik Coinleri",
 	shop_cart = "Sepet",
 	shop_equipped = "Kullanılan Eşyalar",
-	shop_skin_limit = "<v>[#] <r>En fazla %s eşyaya sahip olabilirsiniz.",
+	shop_cart_full = "<v>[#] <r>Sepet dolu. Alışverişinizi tamamlayın ya da bazı ürünleri sepetten çıkarın.",
 	saving = "<p align='right'>Kaydediliyor...",
 	new_image = "<J>Görünüşünüz değiştirildi. Normal haline döndürmek için !image yazabilirsiniz.",
 	smol_best = "<j>Yeni smol oda lideri: %s, %s harita tamamladı!",
