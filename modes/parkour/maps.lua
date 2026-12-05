@@ -37,8 +37,10 @@ local maps = {
 		_pointer = 0,
 		_map_pointer = 1,
 	},
-	-- review rooms play only the poll maps
+	-- review rooms play only the poll maps, or this map (not a parkour map)
+	-- while there are none
 	polls_only = string.find(room.lowerName, "review", 1, true) and true,
+	no_polls_map = 7987170,
 }
 local current_difficulty = 0
 local inreview_map = false
@@ -168,8 +170,12 @@ local function newMap(difficulty, max_difficulty)
 
 	local map
 
-	if not difficulty and maps.polls_only and maps.polls._count > 0 then
-		map = selectMap(maps.poll_sections, maps.polls, maps.polls._count)
+	if not difficulty and maps.polls_only then
+		if maps.polls._count > 0 then
+			map = selectMap(maps.poll_sections, maps.polls, maps.polls._count)
+		else
+			map = maps.no_polls_map
+		end
 		current_map = map
 		tfm.exec.newGame(map, math.random(3000000) <= 1000000)
 		return
@@ -405,6 +411,12 @@ onEvent("GameDataLoaded", function(data)
 		-- so _count will be ignored
 		maps.polls._count = #data.map_polls
 		fitSections(maps.poll_sections, maps.polls._count)
+
+		-- poll maps came: leave the map played while there were none
+		if (maps.polls_only and not first_data_load and not review_mode
+			and current_map == maps.no_polls_map and maps.polls._count > 0) then
+			newMap()
+		end
 	end
 
 	if data.maps then
@@ -462,6 +474,16 @@ onEvent("NewGame", function()
 	-- checkpoints are
 
 	levels = nil
+
+	if map_code_num == maps.no_polls_map then
+		-- not a parkour map: no levels, so nobody completes it, in any room
+		-- and whatever its perm or XML
+		inreview_map = false
+		global_poll = false
+		is_invalid = false
+		return
+	end
+
 	if not room.xmlMapInfo or not room.xmlMapInfo.xml or tonumber(room.currentMap) or tonumber(room.xmlMapInfo.mapCode) ~= map_code_num then
 		if not room.xmlMapInfo then
 			return
