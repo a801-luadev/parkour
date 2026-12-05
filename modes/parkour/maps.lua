@@ -601,25 +601,30 @@ onEvent("NewGame", function()
 
 	tfm.exec.setGameTime(1080)
 
+	local polled = false
+	local map = tonumber((string.gsub(room.currentMap, "@", "", 1)))
+	for index = 1, maps.polls._count do
+		if maps.polls[index] == map then
+			polled = true
+			break
+		end
+	end
+
 	if (count_stats
 		and not is_tribe
 		and not review_mode
 		and info.permCode ~= 41
+		-- review rooms also play the P42 poll maps that aren't in rotation
+		and not (polled and maps.polls_only and info.permCode == 42)
 		and info.author ~= "#Module") then
+		global_poll = false
 		invalidMap("no_perm")
 		return
 	end
 	is_invalid = false
 
-	global_poll = false
-	local map = tonumber((string.gsub(room.currentMap, "@", "", 1)))
-	for index = 1, maps.polls._count do
-		if maps.polls[index] == map then
-			global_poll = true
-			-- poll starts in modes/parkour/ui.lua
-			break
-		end
-	end
+	-- poll starts in modes/parkour/ui.lua
+	global_poll = polled
 
 	if review_mode or info.permCode == 41 or info.permCode == 42 then
 		if not xml:find(' d="', 1, true) and not xml:find(' D="', 1, true) then
