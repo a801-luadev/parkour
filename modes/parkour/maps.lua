@@ -32,6 +32,13 @@ local first_data_load = true
 local maps_per_section = math.random(10, 20)
 local maps = {
 	polls = {_count = 0},
+	poll_sections = {
+		_count = 0,
+		_pointer = 0,
+		_map_pointer = 1,
+	},
+	-- review rooms play only the poll maps
+	polls_only = string.find(room.lowerName, "review", 1, true) and true,
 }
 local current_difficulty = 0
 local inreview_map = false
@@ -160,6 +167,13 @@ local function newMap(difficulty, max_difficulty)
 	end
 
 	local map
+
+	if not difficulty and maps.polls_only and maps.polls._count > 0 then
+		map = selectMap(maps.poll_sections, maps.polls, maps.polls._count)
+		current_map = map
+		tfm.exec.newGame(map, math.random(3000000) <= 1000000)
+		return
+	end
 
 	difficulty = difficulty or 1
 	max_difficulty = max_difficulty or 3
@@ -359,12 +373,45 @@ local function applyMapChanges(data)
 	changes._count = 0
 end
 
+-- the list behind these sections now has count maps: reset the sections if
+-- they no longer fit it
+local function fitSections(sections, count)
+	if sections._count == 0 then return end
+
+	if sections._count ~= math.ceil(count / maps_per_section) then
+		sections._map_pointer = maps_per_section + 1 -- reset everything
+
+	else
+		-- same number of sections, but the last one has to match the new length
+		-- (# since _count is only set once a section is shuffled)
+		local modulo = count % maps_per_section
+
+		if modulo == 0 then
+			modulo = maps_per_section
+		end
+
+		if #sections[sections._count] ~= modulo then
+			sections._map_pointer = maps_per_section + 1
+		end
+	end
+end
+
 onEvent("GameDataLoaded", function(data)
+	-- before the maps, so the first map of a review room is a poll map
+	if data.map_polls then
+		maps.polls = data.map_polls
+
+		-- even if we are modifying the file object, internally it's an array
+		-- so _count will be ignored
+		maps.polls._count = #data.map_polls
+		fitSections(maps.poll_sections, maps.polls._count)
+	end
+
 	if data.maps then
 		applyMapChanges(data)
 
 		local in_file = { data.maps, data.maps2, data.maps3, data.maps4, data.maps5 }
-		local memory, sections
+		local memory
 
 		for i=1, 5 do
 			if in_file[i] then
@@ -378,25 +425,7 @@ onEvent("GameDataLoaded", function(data)
 					memory.count = 1
 				end
 
-				sections = memory.sections
-				if sections._count ~= 0 then
-					if sections._count ~= math.ceil(memory.count / maps_per_section) then
-						sections._map_pointer = maps_per_section + 1 -- reset everything
-
-					else
-						-- same number of sections, but the last one has to match the new length
-						-- (# since _count is only set once a section is shuffled)
-						local modulo = memory.count % maps_per_section
-
-						if modulo == 0 then
-							modulo = maps_per_section
-						end
-
-						if #sections[sections._count] ~= modulo then
-							sections._map_pointer = maps_per_section + 1
-						end
-					end
-				end
+				fitSections(memory.sections, memory.count)
 			end
 		end
 
@@ -409,14 +438,6 @@ onEvent("GameDataLoaded", function(data)
 			newMap()
 			first_data_load = false
 		end
-	end
-
-	if data.map_polls then
-		maps.polls = data.map_polls
-
-		-- even if we are modifying the file object, internally it's an array
-		-- so _count will be ignored
-		maps.polls._count = #data.map_polls
 	end
 end)
 end
