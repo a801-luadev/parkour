@@ -20,6 +20,8 @@ do
 			-- views: 1-9 the shop tabs, 0 the event coins (from the bar)
 			NEW = 10, PRIZES = 11, CART = 12, EQUIPPED = 13,
 			REFUND = 0.7,
+			-- a 100x~15 image turned 45 degrees is ~81 across: 0.72 fits it in 60
+			DIAGONAL = math.pi / 4, DIAGONAL_SCALE = 0.72,
 		}
 		for i=1, 15 do
 			G.page_x[i] = 93 + math.floor((i - 1) * 44.43 + 0.5)
@@ -101,7 +103,7 @@ do
 
 		-- adds, replaces or (image nil) removes the image of a slot; center: anchored at its center
 		-- shown: {image id, image, target, x, y, scale}
-		local function setImage(layer, player, slot, image, target, x, y, scale, center)
+		local function setImage(layer, player, slot, image, target, x, y, scale, center, rotation)
 			local images = layer.images[player]
 			if not images then
 				images = {}
@@ -109,7 +111,7 @@ do
 			end
 			local old = images[slot]
 			if old then
-				if old[2] == image and old[3] == target and old[4] == x and old[5] == y and old[6] == scale then
+				if old[2] == image and old[3] == target and old[4] == x and old[5] == y and old[6] == scale and old[7] == rotation then
 					return
 				end
 				tfm.exec.removeImage(old[1])
@@ -118,8 +120,8 @@ do
 			if image then
 				local anchor = center and 0.5 or 0
 				images[slot] = {
-					tfm.exec.addImage(image, target, x, y, player, scale, scale, 0, 1, anchor, anchor),
-					image, target, x, y, scale,
+					tfm.exec.addImage(image, target, x, y, player, scale, scale, rotation or 0, 1, anchor, anchor),
+					image, target, x, y, scale, rotation,
 				}
 			end
 		end
@@ -510,10 +512,16 @@ do
 				entry and (entry.kind == "buy" and IMG.buy or IMG.refund),
 				":11", x, y - 4
 			)
+			-- a trampoline or plank without a shop image is its in-game image,
+			-- 100 wide: turned 45 degrees and scaled down to fit the card's 60x60
+			local scale, rotation = item.shop_scale
+			if not item.shop_img and not item.shop_img_fnc and (tab == TAB.trampoline or tab == TAB.choco) then
+				scale, rotation = scale or G.DIAGONAL_SCALE, -G.DIAGONAL
+			end
 			setImage(
 				layer, player, SLOT.item[k],
 				item.shop_img_fnc and item.shop_img_fnc(player, file) or item.shop_img or item.img,
-				":12", x + 39, y + 35, item.shop_scale, true
+				":12", x + 39, y + 35, scale, true, rotation
 			)
 
 			-- the label: equip / equipped (a click unequips), a power's uses
