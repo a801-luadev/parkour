@@ -11,7 +11,6 @@ local interfaces = {
 interfaces_ordered = {_count = 0}
 profile_request = {}
 update_at = 0
-previous_power_quantity = 0
 online_staff = {
 	next_request = 0,
 	next_show = 0,
@@ -30,11 +29,7 @@ function closeAllInterfaces(player)
 	if Profile.open[player] then
 		Profile:remove(player)
 	end
-	for i=1, 3 do
-		if PowerTracker[i].open[player] then
-			PowerTracker[i]:remove(player)
-		end
-	end
+	PowerTracker:remove(player)
 	if Staff.open[player] then
 		Staff:remove(player)
 	end
@@ -332,13 +327,25 @@ newCmd({ name = "hide",
 
 newCmd({ name = "track",
 	perm = "use_tracker",
-	fn = function(player)
-		local i = math.max(1, math.min(3, players_file[player].tracki or 2))
+	fn = function(player, args)
+		if args[1] == "reset" then
+			PowerTracker:place(player)
+			return
+		end
+		local x, y = tonumber(args[1]), tonumber(args[2])
+		if x and y and x == x and y == y then -- not nan
+			PowerTracker:place(player, x, y)
+			return
+		end
 
-		if PowerTracker[i].open[player] then return end
+		if PowerTracker.open[player] then
+			-- moved off screen: the command closes it
+			PowerTracker:remove(player)
+			return
+		end
 
 		closeAllInterfaces(player)
-		PowerTracker[i]:show(player, used_powers)
+		PowerTracker:show(player, used_powers)
 	end })
 
 newCmd({ name = {"profile", "p"},
@@ -485,6 +492,7 @@ onEvent("ParsedTextAreaCallback", function(id, player, action, args)
 				cols = power_collisions[id]
 			end
 			if power_collisions._id == pcid and cols then
+				PowerTracker:showTouched(player, cols)
 				local list, len = {}, 0
 				for name, nohelp in next, cols do
 					len = 1 + len
@@ -631,15 +639,7 @@ onEvent("Loop", function(elapsed)
 		used_powers = used_powers.keep
 	end
 
-	if previous_power_quantity ~= used_powers._count then
-		previous_power_quantity = used_powers._count
-
-		for i=1, 3 do
-			for player in next, PowerTracker[i].open do
-				PowerTracker[i]:update(player, used_powers)
-			end
-		end
-	end
+	PowerTracker.refresh(used_powers)
 
 	if update_at >= now then
 		local minutes = math.floor((update_at - now) / 60000)

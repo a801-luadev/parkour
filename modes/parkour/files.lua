@@ -423,6 +423,14 @@ local data_migrations = {
 	[14] = function(player, data)
 		data.v = 15
 		-- data.be = nil -- badge group shown with F2, nil for a random one
+		-- data.trackx, data.tracky = nil -- the power tracker's position, nil
+		-- for the default (175, 25); from tracki (1 left, 2 center, 3 right)
+		if data.tracki == 1 then
+			data.trackx = -225
+		elseif data.tracki == 3 then
+			data.trackx = 575
+		end
+		data.tracki = nil
 
 		-- hour: from a list of 10 s units after hour_r (negative ones too, as
 		-- hour_r moved forward) to a string, by adding each completion again
