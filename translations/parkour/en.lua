@@ -292,6 +292,7 @@ translations.en = {
 	help_badge_30 = "This player has got the fastest time in 60 maps.",
 	help_badge_31 = "This player has bought this badge in Lemonade Festival.",
 	help_badge_32 = "This player has bought this badge in Halloween Event.",
+	help_badge_33 = "This player has bought this badge in Christmas Event.",
 	make_public = "make public",
 	make_private = "make private",
 	moderators = "Moderators",

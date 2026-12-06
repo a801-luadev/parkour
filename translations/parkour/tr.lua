@@ -290,6 +290,7 @@ translations.tr = {
 	help_badge_30 = "Bu oyuncu 70 haritayı en kısa sürede tamamladı.",
 	help_badge_31 = "Bu oyuncu Limonata Festivalinde bu rozeti satın aldı.",
 	help_badge_32 = "Bu oyuncu Cadılar Bayramında bu rozeti satın aldı.",
+	help_badge_33 = "Bu oyuncu Yılbaşı Etkinliğinde bu rozeti satın aldı.",
 	make_public = "herkese açık",
 	make_private = "kişiye özel",
 	moderators = "Moderatörler",
