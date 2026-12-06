@@ -747,9 +747,13 @@ do
 			setImage(layer, player, "page", IMG.page, ":11", G.page_x[page - from + 1] - 1, top + G.page_y)
 		end
 
-		-- After a click that changes only some cards (a cart or an equip
+		-- After a click that changes only some cards (a cart click, an equip
 		-- click, the first tick): those cards and the cart total. The list
 		-- and the page stay; a click that changes them renders all.
+		local ALL_CARDS = {}
+		for k=1, 18 do
+			ALL_CARDS[k] = k
+		end
 		local function refresh(player, slots)
 			local file, list = players_file[player], lists[player]
 			if not file or not list then return end
@@ -929,20 +933,14 @@ do
 				end
 
 				if not clickLabel(player, file, item, tab) then return end
-				-- the equipped view's list changes; elsewhere this card, and
-				-- the tab's default (equipped when the tab has nothing else)
+				-- the equipped view's list changes; elsewhere the page's cards
+				-- (the power equipped before, a tab's default, a tester's
+				-- pick it replaced): only the changed ones make game calls
 				if view == G.EQUIPPED then
 					ShopInterface:update(player, view, page)
 					return
 				end
-				local slots, default, other = {n}, default_skins_by_cat[tab]
-				for k=1, 18 do
-					other = list[(page - 1) * 18 + k]
-					if k ~= n and other and other.id == default and list.tabs[(page - 1) * 18 + k] == tab then
-						slots[2] = k
-					end
-				end
-				refresh(player, slots)
+				refresh(player, ALL_CARDS)
 			end
 		end)
 	end
