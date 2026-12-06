@@ -101,7 +101,7 @@ translations.en = {
 	npc_sell_badge = "<v>Bring me enough coins of this type and get the badge!",
 	npc_sell_skin = "<v>Do you want this skin? Get me this type of coins.",
 	npc_sell_skin_sale = "<v>This skin is on sale!",
-	golem_around = "<CH>Someone is using golem power, you can hold <V>SPACE <CH>key to get help!",
+	golem_around = "<CH>Someone is using golem power, press <V>SPACE <CH>to stand on golems, and press it again to stop!",
 
 	-- Anniversary
 	anniversary = "<bv>Double parkour coins next week (France time) and all powers are available for parkour's birthday week!",

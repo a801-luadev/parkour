@@ -101,7 +101,7 @@ translations.tr = {
 	npc_sell_badge = "<v>Bu coin türünde yeterli miktarda getir ve bu rozet senin olsun!",
 	npc_sell_skin = "<v>Bu eşyayı istiyor musun? Bana bu coinlerden getir.",
 	npc_sell_skin_sale = "<v>Bu eşya indirimde!",
-	golem_around = "<CH>Birisi golem gücünü kullanıyor, <V>BOŞLUK <CH>tuşuna basılı tutarak yardım alabilirsin!",
+	golem_around = "<CH>Birisi golem gücünü kullanıyor, golemlerin üstünde durmak için <V>BOŞLUK <CH>tuşuna bas, kapatmak için tekrar bas!",
 
 	-- Anniversary
 	anniversary = "<bv>Gelecek hafta (Fransa saatiyle) iki kat Parkour coin aktif ve Parkour'un doğum günü haftasında tüm güçler açık!",

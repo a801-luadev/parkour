@@ -24,6 +24,8 @@ local keybindings = {}
 local cooldownSlots = {}
 local booster = {}
 local golem_message_ts = 0
+-- players with space bound: those who haven't won, while a golem is around
+local space_bound = {}
 
 local function addRunFlag(player, bit)
 	local flags = runFlags[player] or 0
@@ -68,6 +70,49 @@ function bindKeyboard(player, key, down, active)
 		if count == 1 then
 			system.bindKeyboard(player, key, down, false)
 		end
+	end
+end
+
+-- Space turns standing on golems on and off (golem_riders)
+local function bindGolemSpace(player, active)
+	if not space_bound[player] == not active then return end
+	space_bound[player] = active or nil
+	bindKeyboard(player, 32, true, active)
+	if not active and golem_riders[player] then
+		golem_riders[player] = nil
+		updatePlayerCollision(player)
+	end
+end
+
+-- returns the golem's start time, which its despawn checks
+local function golemStarted(player)
+	local first = not next(golem)
+	local since = os.time()
+	golem[player] = since
+	updatePlayerCollision(player)
+	if first then
+		for target in next, in_room do
+			if not victory[target] and target:sub(1, 1) ~= "*" then
+				bindGolemSpace(target, true)
+			end
+		end
+	end
+	return since
+end
+
+-- the golem despawned, died or left: the last one unbinds space and resets
+-- the riders
+local function golemEnded(player)
+	golem[player] = nil
+	if next(golem) then return end
+
+	local bound, riders = space_bound, golem_riders
+	space_bound, golem_riders = {}, {}
+	for target in next, bound do
+		bindKeyboard(target, 32, true, false)
+	end
+	for target in next, riders do
+		updatePlayerCollision(target)
 	end
 end
 
@@ -338,10 +383,9 @@ shop_powers[7] = {
 			skin.x or 0.5, skin.y or 0.52,
 			true
 		)
-		golem[player] = true
-		updatePlayerCollision(player)
+		local since = golemStarted(player)
 		addNewTimer(self.despawn_time - 1000, self.fadeOutImage, imgID)
-		addNewTimer(self.despawn_time, self.despawn, player)
+		addNewTimer(self.despawn_time, self.despawn, player, since)
 
 		if golem_message_ts < os.time() then
 			golem_message_ts = os.time() + 5 * 60 * 1000
@@ -353,8 +397,10 @@ shop_powers[7] = {
 		tfm.exec.removeImage(imgID, true)
 	end,
 
-	despawn = function(player)
-		golem[player] = nil
+	-- since: a golem that died, or a newer one, isn't this one
+	despawn = function(player, since)
+		if golem[player] ~= since then return end
+		golemEnded(player)
 		updatePlayerCollision(player)
 	end
 }
@@ -383,10 +429,9 @@ shop_powers[8] = {
 			skin.x or 0.5, skin.y or 0.5,
 			true
 		)
-		golem[player] = true
-		updatePlayerCollision(player)
+		local since = golemStarted(player)
 		addNewTimer(self.despawn_time - 1000, self.fadeOutImage, imgID)
-		addNewTimer(self.despawn_time, self.despawn, player)
+		addNewTimer(self.despawn_time, self.despawn, player, since)
 		tfm.exec.setPlayerGravityScale(player, 0.5, 0.5)
 
 		if golem_message_ts < os.time() then
@@ -399,9 +444,13 @@ shop_powers[8] = {
 		tfm.exec.removeImage(imgID, true)
 	end,
 
-	despawn = function(player)
-		golem[player] = nil
-		updatePlayerCollision(player)
+	-- since: a newer golem isn't this one
+	despawn = function(player, since)
+		if golem[player] then
+			if golem[player] ~= since then return end
+			golemEnded(player)
+			updatePlayerCollision(player)
+		end
 		tfm.exec.setPlayerGravityScale(player, 1, 1)
 	end
 }
@@ -1187,7 +1236,10 @@ end)
 onEvent("Keyboard", function(player, key, down, x, y, vx, vy)
 	if victory[player] then return end
 	if key == 32 then
-		updatePlayerCollision(player, down)
+		if down and space_bound[player] then
+			golem_riders[player] = not golem_riders[player] or nil
+			updatePlayerCollision(player)
+		end
 		return
 	end
 end)
@@ -1293,7 +1345,11 @@ onEvent("PlayerLeft", function(player)
 	keybindings[player] = nil
 	powers.teleport.click[player] = nil
 	ghost[player] = nil
-	golem[player] = nil
+	golem_riders[player] = nil
+	space_bound[player] = nil
+	if golem[player] then
+		golemEnded(player)
+	end
 	cooldownSlots[player] = nil
 end)
 
@@ -1366,6 +1422,8 @@ onEvent("PlayerCompleted", function(player, info, file)
 		savePlayerData(player)
 	end
 
+	bindGolemSpace(player, false)
+
 	if not no_powers[player] then
 		bindNecessary(player)
 	end
@@ -1417,14 +1475,22 @@ onEvent("NewGame", function()
 		end
 	})
 
+	-- a new map resets collision to the default, but ghosts could still fall
+	-- through the ground on spawn, so they're reset here too
+	local ghosts = ghost
 	for player in next, ghost do
 		bindKeyboard(player, 1, true, false)
 		bindKeyboard(player, 3, true, false)
 	end
-	ghost, golem = {}, {}
+	for player in next, space_bound do
+		bindKeyboard(player, 32, true, false)
+	end
+	ghost, golem, golem_riders, space_bound = {}, {}, {}, {}
 
 	for player in next, in_room do
 		unbind(player)
+	end
+	for player in next, ghosts do
 		updatePlayerCollision(player)
 	end
 end)
@@ -1434,29 +1500,43 @@ onEvent("NewPlayer", function(player, init)
 		addRunFlag(player, 32)
 	end
 
-	for player2 in next, in_room do
+	-- the joining client sees everyone at the default collision
+	for player2 in next, ghost do
 		updatePlayerCollision(player2)
-
-		if ghost[player2] then
-			tfm.exec.setPlayerGravityScale(player2, 0, 0)
-		end
+		tfm.exec.setPlayerGravityScale(player2, 0, 0)
+	end
+	for player2 in next, golem do
+		updatePlayerCollision(player2)
+	end
+	for player2 in next, golem_riders do
+		updatePlayerCollision(player2)
 	end
 
 	-- skip souris
 	if player:sub(1, 1) == "*" then return end
 
-	bindKeyboard(player, 32, true, true)
-	bindKeyboard(player, 32, false, true)
+	if next(golem) then
+		bindGolemSpace(player, true)
+	end
 end)
 
+-- a player who isn't a winner anymore (!redo) while a golem is around
+onEvent("PlayerRespawn", function(player)
+	if next(golem) and not victory[player] and player:sub(1, 1) ~= "*" then
+		bindGolemSpace(player, true)
+	end
+end)
+
+-- a respawn resets collision to the default
 onEvent("PlayerDied", function(player)
 	if ghost[player] then
 		ghost[player] = nil
 		bindKeyboard(player, 1, true, false)
 		bindKeyboard(player, 3, true, false)
 	end
-	golem[player] = nil
-	updatePlayerCollision(player)
+	if golem[player] then
+		golemEnded(player)
+	end
 end)
 
 newCmd({ name = "disablepowers",

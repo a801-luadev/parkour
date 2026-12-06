@@ -122,12 +122,21 @@ local function changePlayerSize(name, size)
 	return tfm.exec.changePlayerSize(name, size)
 end
 
-local function updatePlayerCollision(player, allowGolem)
+-- players who turned on standing on golems (space, while a golem is around)
+golem_riders = {}
+
+-- collision other than the default: a joining client sees everyone at the
+-- default, so these are sent again on join
+local function customCollision(player)
+	return ghost[player] or golem[player] or golem_riders[player]
+end
+
+local function updatePlayerCollision(player)
 	if ghost[player] then
 		tfm.exec.setPlayerCollision(player, 0)
 	elseif golem[player] then
 		tfm.exec.setPlayerCollision(player, -1, 1 + 512, 2 + 4 + 16 + 256)
-	elseif allowGolem then
+	elseif golem_riders[player] then
 		tfm.exec.setPlayerCollision(player, -1, 1 + 256, 2 + 4 + 16 + 512)
 	else
 		-- default is 2 + 4 + 16
@@ -581,7 +590,9 @@ onEvent("PlayerRespawn", function(player)
 	if (not levels) or (not players_level[player]) then return end
 
 	tfm.exec.linkMice(player, player, false)
-	updatePlayerCollision(player)
+	if customCollision(player) then
+		updatePlayerCollision(player)
+	end
 
 	local level = levels[ players_level[player] ]
 	if not level then return end
