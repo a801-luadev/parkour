@@ -73,14 +73,29 @@ function bindKeyboard(player, key, down, active)
 	end
 end
 
--- Space turns standing on golems on and off (golem_riders)
+-- Space turns standing on golems on and off (golem_riders), with an image
+-- under the player while it's on
+-- (death removes the image: it's added again on respawn)
+local function addRideImage(player)
+	golem_riders[player] = tfm.exec.addImage("17948da0435.png", "$" .. player, 0, 20, nil, 25, 2, 0, 1, 0.5, 0.5)
+end
+
+local function golemRide(player, on)
+	if on then
+		addRideImage(player)
+	else
+		tfm.exec.removeImage(golem_riders[player])
+		golem_riders[player] = nil
+	end
+	updatePlayerCollision(player)
+end
+
 local function bindGolemSpace(player, active)
 	if not space_bound[player] == not active then return end
 	space_bound[player] = active or nil
 	bindKeyboard(player, 32, true, active)
 	if not active and golem_riders[player] then
-		golem_riders[player] = nil
-		updatePlayerCollision(player)
+		golemRide(player, false)
 	end
 end
 
@@ -111,7 +126,8 @@ local function golemEnded(player)
 	for target in next, bound do
 		bindKeyboard(target, 32, true, false)
 	end
-	for target in next, riders do
+	for target, img in next, riders do
+		tfm.exec.removeImage(img)
 		updatePlayerCollision(target)
 	end
 end
@@ -1237,8 +1253,7 @@ onEvent("Keyboard", function(player, key, down, x, y, vx, vy)
 	if victory[player] then return end
 	if key == 32 then
 		if down and space_bound[player] then
-			golem_riders[player] = not golem_riders[player] or nil
-			updatePlayerCollision(player)
+			golemRide(player, not golem_riders[player])
 		end
 		return
 	end
@@ -1522,7 +1537,9 @@ end)
 
 -- a player who isn't a winner anymore (!redo) while a golem is around
 onEvent("PlayerRespawn", function(player)
-	if next(golem) and not victory[player] and player:sub(1, 1) ~= "*" then
+	if golem_riders[player] then
+		addRideImage(player)
+	elseif next(golem) and not victory[player] and player:sub(1, 1) ~= "*" then
 		bindGolemSpace(player, true)
 	end
 end)

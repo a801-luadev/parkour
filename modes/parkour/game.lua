@@ -123,6 +123,7 @@ local function changePlayerSize(name, size)
 end
 
 -- players who turned on standing on golems (space, while a golem is around)
+-- -> the image under them
 golem_riders = {}
 
 -- collision other than the default: a joining client sees everyone at the
