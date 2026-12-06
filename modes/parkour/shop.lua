@@ -13,6 +13,7 @@ end
 shop_currencies = {
 	coins = {
 		img = "18b2a0bc298.png",
+		npc_img = "18b29f6977c.png", -- on village npcs' pages
 		id = 0,
 	},
 	-- Christmas

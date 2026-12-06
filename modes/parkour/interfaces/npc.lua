@@ -152,7 +152,12 @@ NPCInterface = Interface.new(200, 35, 400, 350, true)
 		:onClick(function(self, player)
 			local data = self.parent.args[player][1]
 			if data.prev then
-				self.parent:update(player, data.prev)
+				-- pick: the player's own page (a badge group's next step)
+				if data.prev.pick then
+					self.parent:update(player, data.prev.pick(player))
+				else
+					self.parent:update(player, data.prev)
+				end
 			end
 		end)
 		:canUpdate(true):onUpdate(function(self, player)
@@ -172,7 +177,11 @@ NPCInterface = Interface.new(200, 35, 400, 350, true)
 		:onClick(function(self, player)
 			local data = self.parent.args[player][1]
 			if data.next then
-				self.parent:update(player, data.next)
+				if data.next.pick then
+					self.parent:update(player, data.next.pick(player))
+				else
+					self.parent:update(player, data.next)
+				end
 			end
 		end)
 		:canUpdate(true):onUpdate(function(self, player)

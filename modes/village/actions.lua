@@ -1,124 +1,143 @@
-local npc_shop = {}
+-- a currency's image on an npc's page
+local function currencyImage(currency)
+  return currency.npc_img or currency.img
+end
 
-local function parseSellerNpc(npc, reward)
-  local coin_type = tonumber(npc.param[1])
-  local price = tonumber(npc.param[2])
-  local amount = tonumber(npc.param[3])
-  local message, left_image, right_image = npc.param[4], npc.param[5], npc.param[6]
-
-  local shop = {
+-- one shop item (see filemanagers.lua) into a page, nil when it's unknown
+local function shopPage(npc, item)
+  local page = {
     name = npc.name,
-    message = message,
+    message = npc.message,
     left_disabled = true,
-    left_image = left_image,
-    left_amount = price,
-    right_amount = amount,
+    right_amount = 1,
     right_button = "buy",
-    right_image = right_image,
-    coin_type = coin_type,
-    reward = reward,
   }
 
-  if reward == 'power' then
-    shop.power_id = tonumber(npc.param[7])
-  elseif reward == 'badge' then
-    shop.badge_group = tonumber(npc.param[7])
-    shop.badge_index = tonumber(npc.param[8])
-  elseif reward == 'skin' then
-    shop.skin_id = tonumber(npc.param[7])
+  local id = item:match("^skin (%d+)$")
+  if id then
+    local skin = shop_skins[tonumber(id)]
+    local currency = skin and shop_currencies[skin.currency or "coins"]
+    if not currency or not skin.price or skin.price < 0 then return end
+    page.reward = "skin"
+    page.skin_id = tonumber(id)
+    page.right_image = skin.shop_img or skin.img
+    page.coin_type = currency.id
+    page.left_image = currencyImage(currency)
+    page.left_amount = skin.price
+    return page
   end
 
-  return shop
-end
+  local kind, a, b, currency, price = item:match("^(%a+) (%d+)[%.x](%d+) (%S+) (%d+)$")
+  currency = shop_currencies[currency]
+  if not currency then return end
+  a, b = tonumber(a), tonumber(b)
+  page.coin_type = currency.id
+  page.left_image = currencyImage(currency)
+  page.left_amount = tonumber(price)
 
-function npc_actions.sell_power(player, npc)
-  local shop = npc_shop[npc.name]
-  if not shop then
-    shop = parseSellerNpc(npc, 'power')
-    npc_shop[npc.name] = shop
+  if kind == "badge" and item:find("^badge %d+%.") then
+    local badge = badges[a] and badges[a][b]
+    if not badge then return end
+    page.reward = "badge"
+    page.badge_group = a
+    page.badge_index = b
+    page.right_image = badge[3]
+    return page
+  elseif kind == "power" and item:find("^power %d+x") then
+    local power = table.findBy(shop_items[TAB.powers], "id", a)
+    if not power then return end
+    page.reward = "power"
+    page.power_id = a
+    page.right_amount = b
+    page.right_image = power.img
+    return page
   end
-  NPCInterface:show(player, shop)
 end
 
-function npc_actions.sell_badge(player, npc)
-  local shop = npc_shop[npc.name]
-  if not shop then
-    shop = parseSellerNpc(npc, 'badge')
-    npc_shop[npc.name] = shop
-  end
-  NPCInterface:show(player, shop)
-end
-
-function npc_actions.sell_skin(player, npc)
-  local shop = npc_shop[npc.name]
-  if not shop then
-    shop = parseSellerNpc(npc, 'skin')
-    npc_shop[npc.name] = shop
-  end
-  NPCInterface:show(player, shop)
-end
-
-function npc_actions.multishop(player, npc)
-  local shop = npc_shop[npc.name]
-  if not shop then
-    local skin_id, skin, currency
-    local message = npc.param[1]
-    local first = {}
-
-    shop = first
-
-    for i=2, #npc.param do
-      skin_id = tonumber(npc.param[i])
-      skin = shop_skins[skin_id]
-
-      if skin then
-        currency = shop_currencies[skin.currency]
-
-        if currency then
-          shop.next = {
-            name = npc.name,
-            message = message,
-            left_disabled = true,
-            left_image = currency.shop_img or currency.img or currency.coin_img,
-            left_amount = skin.price,
-            right_amount = 1,
-            right_button = "buy",
-            right_image = skin.shop_img or skin.img,
-            coin_type = currency.id,
-            reward = "skin",
-            skin_id = skin_id,
-            prev = shop,
-          }
-          shop = shop.next
-        end
+-- a badge group's steps share a page: each player sees the lowest step
+-- above the badge they have, the top one once they have it
+local function ladderPick(steps)
+  return function(player)
+    local file = players_file[player]
+    local have = file and file.badges[steps[1].badge_group] or 0
+    for i = 1, #steps do
+      if steps[i].badge_index > have then
+        return steps[i]
       end
     end
-
-    if not first.next then return end
-
-    if first.next == shop then
-      first = shop
-      shop.prev = nil
-      shop.next = nil
-    else
-      shop.next = first.next
-      first.next.prev = shop
-      first = shop
-    end
-
-    npc_shop[npc.name] = first
+    return steps[#steps], "npc_already_have"
   end
-  NPCInterface:show(player, shop)
 end
 
+-- the page a player sees for page (a badge step picks theirs)
+local function pageFor(player, page)
+  if page.pick then
+    return page.pick(player)
+  end
+  return page
+end
+
+-- a shop npc's pages, nil when none of its items is known
+function npc_builders.shop(npc)
+  local slots, count, ladders = {}, 0, {}
+  local page, steps
+
+  for item in npc.items:gmatch("[^;]+") do
+    page = shopPage(npc, item)
+    if page and page.reward == "badge" then
+      steps = ladders[page.badge_group]
+      if steps then
+        steps[#steps + 1] = page
+        page = nil
+      else
+        steps = {page}
+        ladders[page.badge_group] = steps
+      end
+    end
+    if page then
+      count = count + 1
+      slots[count] = page
+    end
+  end
+  if count == 0 then return end
+
+  for _, steps in next, ladders do
+    table.sort(steps, function(a, b) return a.badge_index < b.badge_index end)
+    local pick = ladderPick(steps)
+    for i = 1, #steps do
+      steps[i].pick = pick
+    end
+  end
+
+  -- pages go round, a badge group's steps all link to its neighbours
+  if count > 1 then
+    local prev, nxt
+    for i = 1, count do
+      prev = slots[i == 1 and count or i - 1]
+      nxt = slots[i == count and 1 or i + 1]
+      steps = slots[i].reward == "badge" and ladders[slots[i].badge_group] or {slots[i]}
+      for j = 1, #steps do
+        steps[j].prev = prev
+        steps[j].next = nxt
+      end
+    end
+  end
+
+  return slots[1]
+end
+
+function npc_actions.shop(player, npc)
+  NPCInterface:show(player, pageFor(player, npc.data))
+end
+
+-- a message ending in _<first>-<last> says one of key_<first> to key_<last>
 function npc_actions.chat(player, npc)
   if not checkCooldown(player, "npc_" .. npc.name, 5000) then return end
-  local msg_type = npc.param[1]
-  local key = npc.param[2]
-  if msg_type == 'random' then
-    local first = npc.param[3]
-    local last = npc.param[4]
-    key = key .. '_' .. math.random(first, last)
+  local key, first, last = npc.message:match("^(.-)_(%d+)%-(%d+)$")
+  if key then
+    key = key .. "_" .. math.random(tonumber(first), tonumber(last))
+  else
+    key = npc.message
   end
   translatedChatMessage(key, player)
 end
@@ -126,6 +145,15 @@ end
 onEvent("TradeNPC", function(player, shop)
   local file = players_file[player]
   if not shop or not file then return end
+
+  -- badges: never a downgrade
+  if shop.reward == 'badge' and (file.badges[shop.badge_group] or 0) >= shop.badge_index
+  or shop.reward == 'skin' and file:skinOwns(shop.skin_id) then
+    if NPCInterface.open[player] then
+      NPCInterface:update(player, shop, "npc_already_have")
+    end
+    return translatedChatMessage("npc_already_have", player)
+  end
 
   if shop.coin_type == 0 then
     if file.coins < shop.left_amount then
@@ -143,23 +171,9 @@ onEvent("TradeNPC", function(player, shop)
     if not file:powerAdd(shop.power_id, shop.right_amount) then return end
     translatedChatMessage("npc_thanks", player)
   elseif shop.reward == 'badge' then
-    if file.badges[shop.badge_group] == shop.badge_index then
-      if NPCInterface.open[player] then
-        NPCInterface:update(player, shop, "npc_already_have")
-      end
-      return translatedChatMessage("npc_already_have", player)
-    end
     file.badges[shop.badge_group] = shop.badge_index
-    if shop.badge_index > 0 then
-      NewBadgeInterface:show(player, shop.badge_group, shop.badge_index)
-    end
+    NewBadgeInterface:show(player, shop.badge_group, shop.badge_index)
   elseif shop.reward == 'skin' then
-    if file:skinOwns(shop.skin_id) then
-      if NPCInterface.open[player] then
-        NPCInterface:update(player, shop, "npc_already_have")
-      end
-      return translatedChatMessage("npc_already_have", player)
-    end
     if not rewardSkin(player, shop.skin_id) then return end
   else
     return
@@ -174,6 +188,7 @@ onEvent("TradeNPC", function(player, shop)
   savePlayerData(player)
 
   if NPCInterface.open[player] then
-    NPCInterface:update(player, shop, "npc_thanks")
+    -- a badge group's next step
+    NPCInterface:update(player, (pageFor(player, shop)), "npc_thanks")
   end
 end)

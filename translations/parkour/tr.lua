@@ -152,6 +152,7 @@ translations.tr = {
 	found_gift4 = "<ch>Tebrikler, <J>%s</J>! <J>%s</J> coin kazandın!",
 	found_gift5 = "<ch>Muazzam! <J>%s</J>, Noel Baba'nın sürpriz hediyesini açtın ve <J>%s</J> coin kaptın!",
 	christmas_village = "<ROSE>Şimdi <b><u>/room #parkour0village</u></b> odasına giderek hediye kutularını özel ödüllerle takas edebilirsin!",
+	christmas_badge = "Bana 100 hediye kutusu getir, bu Noel Rozeti senin olsun!",
 
 	-- Halloween
 	halloween_msg_1 = "<CE>Perde inceliyor... <B>Büyülü malzemeler</B> ortaya saçıldı! Toplayabildiğini topla!",

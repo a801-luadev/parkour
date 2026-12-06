@@ -3,7 +3,7 @@ local files = {
 	leaderboard = 77, -- ranking, weekly
 	sanction = 84, -- sanction
 	shop = 64, -- shop
-	npc = 51, -- npc, xml
+	npc = 52, -- npc
 }
 
 local filemanagers = {
@@ -166,23 +166,23 @@ local filemanagers = {
 					type = "dictionary",
 					map = {
 						{
-							name = "action",
+							name = "body", -- x;y;title;female;look
 							type = "string"
 						},
 						{
-							name = "param",
+							name = "when", -- always, never, event <name>, MMDD-MMDD, YYMMDD-YYMMDD
 							type = "string"
 						},
 						{
-							name = "active",
-							type = "number"
-						},
-						{
-							name = "look",
+							name = "action", -- shop, chat
 							type = "string"
 						},
 						{
-							name = "definition",
+							name = "message", -- translation key
+							type = "string"
+						},
+						{
+							name = "items", -- shop items, ;-separated
 							type = "string"
 						},
 					}

@@ -154,6 +154,7 @@ translations.en = {
 	found_gift4 = "<ch>Congratulations to <J>%s</J> on winning <J>%s</J> coins! The Christmas spirit is shining bright!",
 	found_gift5 = "<ch>Santa's gift has bestowed <J>%s</J> with <J>%s</J> dazzling coins!",
 	christmas_village = "<ROSE>You can go to <b><u>/room #parkour0village</u></b> to trade your gifts for exclusive rewards!",
+	christmas_badge = "Ho ho ho! Bring me 100 gifts and this Christmas Badge is yours!",
 
 	-- Halloween
 	halloween_msg_1 = "<CE>The veil between worlds trembles... <B>Arcane materials</B> have emerged!",
