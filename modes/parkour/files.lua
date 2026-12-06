@@ -422,6 +422,7 @@ local data_migrations = {
 	end,
 	[14] = function(player, data)
 		data.v = 15
+		-- data.be = nil -- badge group shown with F2, nil for a random one
 
 		-- hour: from a list of 10 s units after hour_r (negative ones too, as
 		-- hour_r moved forward) to a string, by adding each completion again

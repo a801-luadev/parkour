@@ -1288,16 +1288,19 @@ onEvent("Keyboard", function(player, key, down, x, y, vx, vy)
 		local pbg = players_file[player] and players_file[player].badges
 		if not pbg then return end
 
-		local available = {}
-		for index=1, #badges do
-			if badges[index] and pbg[index] and pbg[index] > 0 then
-				available[1 + #available] = index
+		local index = emoteBadge(player)
+		if not index then
+			local available = {}
+			for index=1, #badges do
+				if badges[index] and pbg[index] and pbg[index] > 0 then
+					available[1 + #available] = index
+				end
 			end
+
+			if #available == 0 then return end
+
+			index = available[math.random(#available)]
 		end
-
-		if #available == 0 then return end
-
-		local index = available[math.random(#available)]
 		local badge = badges[index][pbg[index]]
 
 		addNewTimer(

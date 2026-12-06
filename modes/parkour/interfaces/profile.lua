@@ -1,4 +1,9 @@
 do
+	local background = "img@1a25136bdbc" -- 500x375, the badge panel and the X drawn in
+	local highlighter = "img@1a25136b247" -- 40x40, under the badge used with F2
+	-- badge panel: 3 columns of 40px cells, from 29, 69 (inside 14-164, 55-361)
+	local cell_x, cell_y, columns = 29, 69, 3
+
 	local nameCache = {}
 	local function formatName(name)
 		if nameCache[name] then
@@ -20,44 +25,128 @@ do
 		{"translator", "173f3263916.png"}
 	}
 	local images = {}
-	local badgeTAs = {}
+	local highlights = {} -- [player] = image id
+	local bigBadges = {} -- [player] = image id
+	local slots = {} -- [player] = {[group] = cell index} of the profile shown
+	local unsaved = {} -- [player] = true: their F2 badge changed, saved on close
 
-	for i=1, #badges do
-		badgeTAs[i] = allocateId("textarea", 20000)
+	local function hasBadge(file, group)
+		local pbg = file and file.badges
+		return badges[group] and pbg and pbg[group] and pbg[group] > 0
 	end
 
-	Profile = Interface.new(200, 30, 400, 360, true)
+	-- the badge group a player shows with F2, nil for a random one
+	function emoteBadge(player)
+		local file = players_file[player]
+		local group = file and file.be
+		if group and not hasBadge(file, group) then
+			file.be = nil -- the badge is gone: saved with the next save
+			return
+		end
+		return group
+	end
+
+	-- the badge group described: the clicked one, else the last one they have
+	local function shownGroup(file, group)
+		if group and hasBadge(file, group) then
+			return group
+		end
+		for index = #badges, 1, -1 do
+			if hasBadge(file, index) then
+				return index
+			end
+		end
+	end
+
+	local function infoText(player, profile, data, group)
+		local file = data or players_file[profile]
+		group = shownGroup(file, group)
+		if not group then
+			return ""
+		end
+		return "<v>" .. translatedMessage("help_badge_" .. badges[group][file.badges[group]][1], player)
+	end
+
+	-- the badges' links, one textarea over the panel: a line per row (a size
+	-- 33 Verdana line is ~40px), tabstops for the columns (40px apart, from
+	-- the text's start 2px into the textarea); 3 spaces at 33 are ~35px
+	local function badgeLinks(file)
+		local lines, line, count = {}, {}, 0
+		for index = 1, #badges do
+			if hasBadge(file, index) then
+				count = count + 1
+				line[#line + 1] = "<a href='event:big_badge:" .. index .. "'>   </a>"
+				if count % columns == 0 then
+					lines[#lines + 1] = table.concat(line, "\t")
+					line = {}
+				end
+			end
+		end
+		if #line > 0 then
+			lines[#lines + 1] = table.concat(line, "\t")
+		end
+		return "<textformat tabstops='[40,80]'><font size='33'>" .. table.concat(lines, "\n") .. "</font></textformat>"
+	end
+
+	-- the shown badge's 100x100 image at the bottom right (388-488, 261-361)
+	local function drawBigBadge(player)
+		if bigBadges[player] then
+			tfm.exec.removeImage(bigBadges[player])
+			bigBadges[player] = nil
+		end
+
+		local shown = Profile.args[player]
+		local file = shown[2] or players_file[ shown[1] ]
+		local group = shownGroup(file, shown[3])
+		if not group then return end
+
+		bigBadges[player] = tfm.exec.addImage(
+			badges[group][file.badges[group]][3], ":3",
+			Profile.x + 388, Profile.y + 261, player
+		)
+	end
+
+	-- the highlighter under the F2 badge, own profile only
+	local function drawEmoteChoice(player)
+		if highlights[player] then
+			tfm.exec.removeImage(highlights[player])
+			highlights[player] = nil
+		end
+
+		local group = Profile.args[player][1] == player and emoteBadge(player)
+		local slot = group and slots[player] and slots[player][group]
+		if not slot then return end
+
+		highlights[player] = tfm.exec.addImage(
+			highlighter, ":2",
+			Profile.x + cell_x + 40 * ((slot - 1) % columns),
+			Profile.y + cell_y + 40 * math.floor((slot - 1) / columns),
+			player
+		)
+	end
+
+	Profile = Interface.new(150, 25, 500, 375, true) -- under the 25px top bar
 		:setShowCheck(function(self, player, profile, data)
 			local file = data or players_file[profile]
 			return (file
 					and file.v == data_version)
 		end)
-		:loadTemplate(WindowBackground)
 
-		:addTextArea({
-			x = 10, y = 270,
-			width = 380,
-			height = 80,
-			color = {0x0C1A1E, 0x0C1A1E, 1},
+		:addImage({
+			image = background,
+			target = ":1",
+			x = 0, y = 0
 		})
 
 		:addTextArea({
 			alpha = 0,
-			x = 5, y = 5,
-			width = 370,
-			height = 100,
+			x = 13, y = 8,
+			width = 310,
+			height = 34,
 			canUpdate = true,
 			text = function(self, player, profile)
 				return "<font size='20' face='Verdana'><v><b>" .. formatName(profile)
 			end
-		})
-		:addTextArea({
-			x = 10, y = 45, height = 1, width = 380,
-			border = 0x9d7043
-		})
-		:addTextArea({
-			x = 5, y = 47, height = 1, width = 390,
-			color = {0x1c3a3e, 0x1c3a3e, 1}
 		})
 
 		:onUpdate(function(self, player, profile, data)
@@ -72,59 +161,73 @@ do
 				container._count = 0
 			end
 
-			local x = self.x + 355
+			local x = self.x + 427
 			if not (data or players_file[profile]).hidden then
 				for index = 1, #staff do
 					if ranks[ staff[index][1] ][profile] then
 						container._count = container._count + 1
-						container[ container._count ] = tfm.exec.addImage(staff[index][2], "~1", x, self.y + 10, player)
+						container[ container._count ] = tfm.exec.addImage(staff[index][2], ":3", x, self.y + 14, player)
 						x = x - 25
 					end
 				end
 			end
 
-			x = self.x + 15
-			local limit = x + 40 * 9
-			local y = self.y + 275
-			local pbg = (data or players_file[profile]).badges
-			if pbg then
-				local badge
-				for index = 1, #badges do
-					if pbg[index] and pbg[index] > 0 then
-						badge = badges[index][pbg[index]]
-
-						container._count = container._count + 1
-						container[ container._count ] = tfm.exec.addImage(badge[2], "~1", x, y, player)
-						ui.addTextArea(
-							badgeTAs[index],
-							"<a href='event:big_badge:" .. index .. ":" .. pbg[index] .. "'>\n\n\n\n\n\n",
-							player, x, y, 30, 30,
-							0, 0, 0, true
-						)
-
-						x = x + 40
-						if x >= limit then
-							x = self.x + 15
-							y = y + 40
-						end
-					else
-						ui.removeTextArea(badgeTAs[index], player)
-					end
+			local slot = {}
+			slots[player] = slot
+			local file = data or players_file[profile]
+			local count = 0
+			for index = 1, #badges do
+				if hasBadge(file, index) then
+					count = count + 1
+					slot[index] = count
+					container._count = container._count + 1
+					container[ container._count ] = tfm.exec.addImage(
+						badges[index][file.badges[index]][2], ":3",
+						self.x + cell_x + 5 + 40 * ((count - 1) % columns),
+						self.y + cell_y + 5 + 40 * math.floor((count - 1) / columns),
+						player
+					)
 				end
 			end
+
+			drawEmoteChoice(player)
+			drawBigBadge(player)
 		end)
 		:onRemove(function(self, player, profile)
 			for index = 1, images[player]._count do
 				tfm.exec.removeImage(images[player][index])
 			end
-			for index = 1, #badges do
-				ui.removeTextArea(badgeTAs[index], player)
-			end
 			images[player]._count = 0
+			if highlights[player] then
+				tfm.exec.removeImage(highlights[player])
+				highlights[player] = nil
+			end
+			if bigBadges[player] then
+				tfm.exec.removeImage(bigBadges[player])
+				bigBadges[player] = nil
+			end
+			slots[player] = nil
+			if unsaved[player] then
+				unsaved[player] = nil
+				savePlayerData(player)
+			end
 		end)
 
+		-- Badge links over the panel's cells (cell_x, cell_y)
 		:addTextArea({
-			x = 5, y = 50,
+			x = cell_x + 3, y = cell_y - 2,
+			width = 40 * columns, height = 290,
+			canUpdate = true,
+			text = function(self, player, profile, data)
+				return badgeLinks(data or players_file[profile])
+			end,
+			alpha = 0
+		})
+
+		:addTextArea({
+			name = "stats",
+			x = 175, y = 52,
+			width = 315, height = 205,
 			canUpdate = true,
 			text = function(self, player, profile, data)
 				local file = (data or players_file[profile])
@@ -163,45 +266,70 @@ do
 					) or ""
 				)
 			end,
-			alpha = 0, height = 200
-		})
-
-		:addTextArea({
-			x = 5, y = 245,
-			canUpdate = true,
-			text = function(self, player, profile, data)
-				local count = 0
-				local pbg = (data or players_file[profile]).badges
-				if pbg then
-					for index = 1, #badges do
-						if pbg[index] and pbg[index] > 0 then
-							count = count + 1
-						end
-					end
-				end
-				return translatedMessage("badges", player, count)
-			end,
-			height = 20,
 			alpha = 0
 		})
 
+		-- Badges: the help text, or the clicked badge's (args[3]), left of its
+		-- big image
 		:addTextArea({
-			text = "<a href='event:hideprofile'><font color='#b84c36' size='15'><b>X</b></font></a>",
-			alpha = 0,
-			x = 380, y = 0,
-			width = 20, height = 20
+			name = "info",
+			x = 175, y = 261,
+			width = 205, height = 100,
+			canUpdate = true,
+			text = function(self, player, profile, data, group)
+				return infoText(player, profile, data, group)
+			end,
+			alpha = 0
 		})
+
+		-- Close button: the X box is 459-486, 13-40
+		:addTextArea({
+			text = "<a href='event:hideprofile'><font size='50'>   </font></a>",
+			alpha = 0,
+			x = 454, y = 8,
+			width = 37, height = 37
+		})
+
+	onEvent("PlayerLeft", function(player)
+		images[player] = nil
+		highlights[player] = nil
+		bigBadges[player] = nil
+		slots[player] = nil
+		unsaved[player] = nil
+	end)
 
 	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
 		if action == "big_badge" then
-			if not checkCooldown(player, "big_badge", 2000) then return end
-			local group, badge = args:match("(%d+):(%d+)")
-			group = tonumber(group)
-			badge = tonumber(badge)
-			if not group or not badge or not badges[group] or not badges[group][badge] then
+			if not Profile.open[player] then return end
+			if not checkCooldown(player, "big_badge", 1000) then return end
+			local group = tonumber(args)
+			local shown = Profile.args[player]
+			local file = shown[2] or players_file[ shown[1] ]
+			if not group or not hasBadge(file, group) then
 				return
 			end
-			NewBadgeInterface:show(player, group, badge)
+			if shownGroup(file, shown[3]) ~= group then
+				shown[3] = group
+				ui.updateTextArea(
+					Profile.elements.info.id,
+					infoText(player, shown[1], shown[2], group),
+					player
+				)
+				drawBigBadge(player)
+			end
+
+			-- own profile: the clicked badge is shown with F2, the chosen one
+			-- clicked again goes back to random
+			if shown[1] == player and players_file[player] then
+				local file = players_file[player]
+				if emoteBadge(player) == group then
+					file.be = nil
+				else
+					file.be = group
+				end
+				unsaved[player] = true
+				drawEmoteChoice(player)
+			end
 		elseif action == "prof_maps" then
 			if not checkCooldown(player, "mapsToggle", 500) then return end
 			if not players_file[player] then return end
@@ -214,8 +342,11 @@ do
 
 			savePlayerData(player)
 
-			if Profile.open[player] then
-				Profile:update(player, player)
+			-- only the stats change: the rest isn't redrawn
+			local shown = Profile.open[player] and Profile.args[player]
+			if shown and shown[1] == player then
+				local stats = Profile.elements.stats
+				ui.updateTextArea(stats.id, stats:text_fnc(player, player, shown[2]), player)
 			end
 		end
 	end)
