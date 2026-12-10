@@ -176,6 +176,16 @@ onEvent("PlayerCompleted", function(player, info, file)
 				break
 			end
 		end
+
+		local skin
+		for index = 1, #map_skins do
+			skin = shop_skins[ map_skins[index] ]
+			if file.c == skin.maps then
+				for _player in next, in_room do
+					translatedChatMessage("unlocked_skin", _player, player, translatedMessage(shop_tabs[skin.tab], _player))
+				end
+			end
+		end
 	end
 end)
 

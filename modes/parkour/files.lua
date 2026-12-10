@@ -455,7 +455,10 @@ local data_migrations = {
 		end
 
 		-- skins: bought (skins, and cskins' skins but the defaults) and
-		-- equipped (cskins) as bitfields; cslen is gone
+		-- equipped (cskins) as bitfields; cslen is gone.
+		-- The balloon tab's default (28) was the bubble from 400 maps, which
+		-- is its own skin now (2019).
+		local bubble = (tonumber(data.c) or 0) >= 400
 		local bought, worn = {}, {}
 		if type(data.skins) == "table" then
 			for i=1, #data.skins do
@@ -467,6 +470,8 @@ local data_migrations = {
 				worn[i] = data.cskins[i]
 				if not default_skins[worn[i]] then
 					bought[#bought + 1] = worn[i]
+				elseif bubble and worn[i] == 28 then
+					worn[i] = 2019
 				end
 			end
 		end

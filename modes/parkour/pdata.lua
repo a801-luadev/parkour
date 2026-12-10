@@ -460,7 +460,10 @@ do
 		local ids, skin, list = bitIds(file.cskins)
 		for i=1, #ids do
 			skin = skinOf(ids[i])
-			if skin then
+			-- a map count skin below its count (maps taken away) isn't worn
+			if skin and skin.maps and file.c < skin.maps then
+				file.cskins = setBit(file.cskins, ids[i], false)
+			elseif skin then
 				list = tabs[skin.tab]
 				list[#list + 1] = ids[i]
 			else
@@ -485,10 +488,15 @@ do
 		end
 	end
 
-	-- default skins are everyone's; owners and testers have them all
+	-- default skins are everyone's; owners and testers have them all.
+	-- A skin with a map count (maps) is owned from that count, never bought.
 	function pdataFunctions.skinOwns(file, id)
 		if default_skins[id] or file.ownshop or testskins[file] then
 			return true
+		end
+		local skin = skinOf(id)
+		if skin and skin.maps then
+			return file.c >= skin.maps
 		end
 		return hasBit(file.skins, id)
 	end
@@ -499,7 +507,26 @@ do
 		if default_skins[id] or file.ownshop or testskins[file] then
 			return false
 		end
+		local skin = skinOf(id)
+		if skin and skin.maps then
+			return false
+		end
 		return hasBit(file.skins, id)
+	end
+
+	-- a tab's skin while nothing else of it is equipped: the balloon's is the
+	-- highest map count skin the player has, else the tab's default
+	local function defaultOf(file, tab)
+		if tab == TAB.balloon then
+			local skin
+			for i=#map_skins, 1, -1 do
+				skin = shop_skins[ map_skins[i] ]
+				if skin.tab == tab and file.c >= skin.maps then
+					return map_skins[i]
+				end
+			end
+		end
+		return default_skins_by_cat[tab]
 	end
 
 	function pdataFunctions.skinGive(file, id)
@@ -538,7 +565,7 @@ do
 		end
 
 		if #equippedOf(file)[tab] == 0 then
-			return default_skins_by_cat[tab] == id
+			return defaultOf(file, tab) == id
 		end
 		return hasBit(file.cskins, id)
 	end
@@ -552,7 +579,7 @@ do
 
 		local list = equippedOf(file)[tab]
 		if #list == 0 then
-			return default_skins_by_cat[tab]
+			return defaultOf(file, tab)
 		end
 		return list[math.random(#list)]
 	end

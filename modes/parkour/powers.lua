@@ -573,44 +573,12 @@ powers = {
 			contactListener = true,
 		},
 
+		-- the look is the balloon tab's skin: map count skins took the old
+		-- upgrades' places (shop.lua's 2018, 2019)
 		fnc = function(player, key, down, x, y)
 			local antiGrav = map_gravity <= 0
-			return spawnSkinObj(2000, player, TAB.balloon, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, antiGrav and (map_gravity == 0 and powers.balloon.physics_nograv or powers.balloon.physics_antigrav) or powers.balloon.physics_default)
+			return spawnSkinObj(4000, player, TAB.balloon, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, antiGrav and (map_gravity == 0 and powers.balloon.physics_nograv or powers.balloon.physics_antigrav) or powers.balloon.physics_default)
 		end,
-
-		upgrades = {
-			{
-				name = "masterBalloon", maps = 200,
-				id = 4,
-
-				small = "173db167a26.png", big = "173db165783.png",
-				smallX = 0, smallY = 10,
-				bigX = 0, bigY = 10,
-
-				cooldown_img = "17127e5b2d5.png",
-
-				fnc = function(player, key, down, x, y)
-					local antiGrav = map_gravity <= 0
-					return spawnSkinObj(3000, player, TAB.balloon, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, antiGrav and (map_gravity == 0 and powers.balloon.physics_nograv or powers.balloon.physics_antigrav) or powers.balloon.physics_default)
-				end
-			},
-			{
-				name = "bubble", maps = 400,
-				id = 4,
-
-				small = "173db16a824.png", big = "173db175547.png",
-				smallX = 0, smallY = 0,
-				bigX = 0, bigY = 0,
-
-				cooldown_img = "17127e5b2d5.png",
-
-				fnc = function(player, key, down, x, y)
-					local skinID = players_file[player]:skinPick(TAB.balloon)
-					local antiGrav = map_gravity <= 0
-					return spawnSkinObj2(4000, skinID == 28 and 59 or nil, skinID, TAB.balloon, x, y + 10 * (antiGrav and -1 or 1), antiGrav and 180 or 0, 0, 0, false, antiGrav and (map_gravity == 0 and powers.balloon.physics_nograv or powers.balloon.physics_antigrav) or powers.balloon.physics_default)
-				end
-			},
-		}
 	},
 	[5] = {
 		name = "teleport", maps = 35,

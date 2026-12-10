@@ -35,7 +35,6 @@ do
     shop_skins[7].shop_img = "18c72bddd28.png"
     shop_skins[28].img = "18c72bccb7c.png"
     shop_skins[28].shop_img = "18b401ac8c7.png"
-    shop_skins[28].shop_img_fnc = nil
     shop_skins[46].img = "18c72ba881a.png"
     shop_skins[46].shop_img = "18c72bfa272.png"
 

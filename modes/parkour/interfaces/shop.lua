@@ -515,12 +515,12 @@ do
 			-- a trampoline or plank without a shop image is its in-game image,
 			-- 100 wide: turned 45 degrees and scaled down to fit the card's 60x60
 			local scale, rotation = item.shop_scale
-			if not item.shop_img and not item.shop_img_fnc and (tab == TAB.trampoline or tab == TAB.choco) then
+			if not item.shop_img and (tab == TAB.trampoline or tab == TAB.choco) then
 				scale, rotation = scale or G.DIAGONAL_SCALE, -G.DIAGONAL
 			end
 			setImage(
 				layer, player, SLOT.item[k],
-				item.shop_img_fnc and item.shop_img_fnc(player, file) or item.shop_img or item.img,
+				item.shop_img or item.img,
 				":12", x + 39, y + 35, scale, true, rotation
 			)
 

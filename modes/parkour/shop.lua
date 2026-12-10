@@ -370,11 +370,6 @@ shop_skins = {
 [28] = {
 	price = 0,
 	shop_img = '18b31269b0a.png',
-	shop_img_fnc = function(player, file)
-		if file.c >= 400 then
-			return "173db16a824.png"
-		end
-	end,
 	tab = TAB.balloon
 },
 [34] = {
@@ -573,7 +568,35 @@ shop_skins = {
 	scale = 0.5,
 	shop_scale = 0.5,
 },
+
+-- the balloon's old upgrades: owned from a map count (maps), shown to who
+-- owns them
+[2018] = {
+	maps = 200,
+	so = 2804,
+	price = 0,
+	hidden = true,
+	shop_img = '173db165783.png',
+	tab = TAB.balloon,
+},
+[2019] = {
+	maps = 400,
+	so = 59,
+	price = 0,
+	hidden = true,
+	shop_img = '173db175547.png',
+	tab = TAB.balloon,
+},
 }
+
+-- the skins owned from a map count, by count
+map_skins = {}
+for id, skin in next, shop_skins do
+	if skin.maps then
+		map_skins[#map_skins + 1] = id
+	end
+end
+table.sort(map_skins, function(a, b) return shop_skins[a].maps < shop_skins[b].maps end)
 file_skins = {}
 shop_state = {}
 room_skins = {}
