@@ -17,7 +17,6 @@ translations.id = {
 	code_error = "<r>Terjadi kesalahan: <bl>%s-%s-%s %s",
 	emergency_mode = "<r>Penghentian darurat, tidak ada pemain baru diizinkan. Dimohon untuk pergi ke ruangan #parkour lain.",
 	leaderboard_not_loaded = "<r>Papan peringkat belum bisa dimuat. Mohon Tunggu sebentar.",
-	max_power_keys = "<v>[#] <r>Anda hanya bisa memiliki paling banyak %s kemampuan dengan kata kunci yang sama.",
 	room_name_length = "<ROSE><b>[KESALAHAN]</b> Nama ruangan melebihi panjang yang diizinkan yaitu <b>45</b> karakter. Silakan pilih nama yang lebih pendek.",
 
 	-- Help window

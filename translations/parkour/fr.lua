@@ -17,7 +17,6 @@ translations.fr = {
 	code_error = "<r>Une erreur est survenue: <bl>%s-%s-%s %s",
 	emergency_mode = "<r>Mise en place du blocage d'urgence, aucun nouveau joueur ne peut rejoindre. Merci d'aller dans un autre salon #parkour.",
 	leaderboard_not_loaded = "<r>Le tableau des scores n'a pas été encore chargé. Attendez une minute.",
-	max_power_keys = "<v>[#] <r>Vous pouvez avoir maximum %s pouvoirs sur la même touche.",
 	room_name_length = "<ROSE><b>[ERREUR]</b> Le nom du salon excède la limite autorisée de <b>45</b> caractères. Merci de choisir un nom plus court.",
 
 	-- Help window

@@ -18,7 +18,6 @@ translations.cn = {
 	emergency_mode = "<r>正在啟動緊急終止模式, 新玩家無法加入遊戲。請前往另一個　#parkour 房間。",
 	leaderboard_not_loaded = "<r>排行榜沒被加載。請稍後片刻。",
 	npc_already_have = "<r>你已經擁有了。",
-	max_power_keys = "<v>[#] <r>你只可以在同一個按鍵使用最多 %s 個能力。",
 	room_name_length = "<ROSE><b>[錯誤]</b> 房間名字超過了上限 <b>45</b> 個字元。請使用更短的名字。",
 	bad_outfit = "<r>你穿著的裝扮中有不能在 parkour 使用的飾物/皮毛。",
 	insufficient_coins = "<v>[#] <r>你沒有足夠的金幣。",

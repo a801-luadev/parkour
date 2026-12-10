@@ -17,7 +17,6 @@ translations.hu = {
 	code_error = "<r>Hiba jelent meg: <bl>%s-%s-%s %s",
 	emergency_mode = "<r>Vészleállítás kezdeményezése, új játékosok nem engedélyezettek. Kérjük, menj egy másik #parkour szobába.",
 	leaderboard_not_loaded = "<r>A ranglista még nem töltött be. Várj egy percet.",
-	max_power_keys = "<v>[#] <r>Legfeljebb %s képességet használhatsz ugyanazon a billentyűgombon.",
 	room_name_length = "<ROSE><b>[HIBA]</b> A szoba neve túllépi a megengedett <b>45</b> karakterszámot. Válassz egy rövidebb nevet.",
 
 	-- Help window

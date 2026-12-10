@@ -107,12 +107,12 @@ onEvent("PlayerCompleted", function(player, info, file)
 
 	setNameColor(player) -- just in case PlayerRespawn triggers first
 
-	if file.settings[7] == 0 then
+	if file.settings[SET.announcements] == 0 then
 		translatedChatMessage("finished", player, player, taken)
 	end
 
 	for _player in next, in_room do
-		if players_file[_player] and players_file[_player].settings[7] == 1 then
+		if players_file[_player] and players_file[_player].settings[SET.announcements] == 1 then
 			translatedChatMessage("finished", _player, player, taken)
 		end
 	end
@@ -165,8 +165,9 @@ onEvent("PlayerCompleted", function(player, info, file)
 
 	elseif stats_enabled then
 		local power
-		for index = 1, #powers do
-			power = powers[index]
+		local ids = powers.ids
+		for index = 1, #ids do
+			power = powers[ids[index]]
 
 			if file.c == power.maps then
 				for _player in next, in_room do
@@ -564,7 +565,7 @@ onEvent("PlayerDataParsed", function(player, data)
 
 	Quests.trigger_map(player)
 
-	if data.settings[6] == 1 then
+	if data.settings[SET.welcome] == 1 then
 		translatedChatMessage("welcome", player)
 		tfm.exec.chatMessage("<rose>" .. links.discord, player)
 		--translatedChatMessage("forum_topic", player, links.forum)

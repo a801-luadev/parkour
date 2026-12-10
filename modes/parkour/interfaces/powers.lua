@@ -1,17 +1,8 @@
 do
-	local selection, power
-	for index = 1, #powers do
-		selection = 1
-		power = powers[index]
-		if power.default then
-			power.key = keyboard.keys[ power.default[1] ][ power.default[2] ]
-
-			for layer = 1, power.default[1] - 1 do
-				selection = selection + #keyboard.keys[layer]
-			end
-
-			power.default = selection + power.default[2]
-		end
+	-- the name of the key a power resolves to, for the keyboard (nil: none)
+	local function keyName(player, power)
+		local code = keyOf(player, powers[power].slot)
+		return code and keyboard.bindings[code]
 	end
 
 	local images = {}
@@ -32,14 +23,6 @@ do
 			end
 		end
 		return power
-	end
-
-	-- Binds the player's powers again, with their new keys
-	local function rebindKeys(player)
-		unbind(player)
-		if not no_powers[player] then
-			bindNecessary(player)
-		end
 	end
 
 	local defaultKeyToggle
@@ -138,7 +121,7 @@ do
 		:addTextArea({
 			canUpdate = true,
 			text = function(self, player, power)
-				local name = getPlayerPower(player, powers[power]).name
+				local name = powers[power].label or getPlayerPower(player, powers[power]).name
 				return "<p align='center'><font size='20'><vp><b>" .. translatedMessage(name, player)
 			end,
 			alpha = 0,
@@ -156,31 +139,18 @@ do
 		:loadComponent(
 			Toggle.new(10, 10, false)
 			:onToggle(function(self, player, state)
+				setLayout(player, state)
+
 				if Keyboard.open[player] then
 					local power = self.parent.args[player][1]
-					if keys[player][power] then
-						Keyboard:update(player, state, nil, keyboard.bindings[ keys[player][power] ])
-					else
-						Keyboard:update(player, state, powers[power].default)
-					end
+					Keyboard:update(player, state, nil, keyName(player, power))
 				elseif Keyboard.args[player] then
 					Keyboard.args[player][1] = state
 				end
-
-				players_file[player].settings[5] = state and 1 or 0
-
-				if victory[player] then
-					unbind(player)
-					if not no_powers[player] then
-						bindNecessary(player)
-					end
-				end
-
-				savePlayerData(player)
 			end)
 			:onUpdate(function(self, player)
 				local state = not not self.state[player]
-				local setting = players_file[player].settings[5] == 1
+				local setting = players_file[player].settings[SET.qwerty] == 1
 				if state ~= setting then
 					self:toggle(player)
 				end
@@ -207,30 +177,8 @@ do
 
 				else
 					local power = PowersInterface.args[player][1]
-					local pkeys = players_file[player].keys
-
-					local key
-					if powers[power].key and powers[power].key[1] then -- variation qwerty/azerty
-						local setting = players_file[player].settings[5] + 1
-						key = powers[power].key[setting]
-					else
-						key = powers[power].key
-					end
-					keys[player][power] = keyboard.bindings[key]
-					pkeys[power] = 0
-
-					for index = 1, power do
-						if not pkeys[index] then
-							pkeys[index] = 0
-						end
-					end
-
-					savePlayerData(player)
-
-					Keyboard:update(player, Keyboard.args[player][1], nil, key)
-
-					if not keys.triggers[player] then return end
-					rebindKeys(player)
+					setKey(player, powers[power].slot, 1)
+					Keyboard:update(player, Keyboard.args[player][1], nil, keyName(player, power))
 				end
 			end)
 			:onUpdate(function(self, player)
@@ -245,9 +193,7 @@ do
 				end
 
 				local power = PowersInterface.args[player][1]
-				local key = players_file[player].keys[power]
-
-				local state = key == 0 or not key
+				local state = players_file[player]:keySlot(powers[power].slot) == 1
 
 				if (not not self.state[player]) ~= state then
 					self:toggle(player)
@@ -266,26 +212,21 @@ do
 				end
 			end
 
-			local numkey = powers[power].default
-			local keyname
-			if keys[player][power] then
-				numkey = nil
-				keyname = keyboard.bindings[ keys[player][power] ]
-			end
+			local keyname = keyName(player, power)
 
 			if not Keyboard.open[player] then
 				local qwerty = (self.open[player] and Keyboard.args[player][1] or
-								players_file[player].settings[5] == 1)
+								players_file[player].settings[SET.qwerty] == 1)
 
-				Keyboard:show(player, qwerty, numkey, keyname)
+				Keyboard:show(player, qwerty, nil, keyname)
 			else
-				Keyboard:update(player, Keyboard.args[player][1], numkey, keyname)
+				Keyboard:update(player, Keyboard.args[player][1], nil, keyname)
 			end
 
 			local completed = players_file[player].c
 			local pos = leaderboard[player] or max_leaderboard_rows + 1
 			local img, cond
-			if power > 1 then
+			if powers[power - 1] then
 				if powers[power - 1].ranking then
 					cond = pos <= powers[power - 1].ranking
 				else
@@ -320,7 +261,7 @@ do
 				":3", self.x + 300 + img.bigX, self.y + 30 + img.bigY, player
 			)
 
-			if power < #powers then
+			if powers[power + 1] then
 				if powers[power + 1].ranking then
 					cond = pos <= powers[power + 1].ranking
 				else
@@ -358,7 +299,7 @@ do
 			canUpdate = true,
 			x = 193, y = 47,
 			text = function(self, player, power)
-				if power > 1 then
+				if powers[power - 1] then
 					return "<a href='event:power:" .. (power - 1) .. "'>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
 				end
 				return ""
@@ -376,7 +317,7 @@ do
 			canUpdate = true,
 			x = 458, y = 47,
 			text = function(self, player, power)
-				if power < #powers then
+				if powers[power + 1] then
 					return "<a href='event:power:" .. (power + 1) .. "'>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
 				end
 				return ""
@@ -392,7 +333,7 @@ do
 			if not checkCooldown(player, "showpowers", 1000) then return end
 			local page = tonumber(args)
 
-			if page and page > 0 and page <= #powers then
+			if page and powers[page] then
 				PowersInterface:update(player, page)
 			end
 		elseif Keyboard.open[player] and action == "keyboard" then
@@ -401,48 +342,18 @@ do
 
 			local binding = keyboard.bindings[args]
 			if binding then
-				Keyboard:update(player, Keyboard.args[player][1], nil, args)
+				local power = PowersInterface.args[player][1]
+				-- the power's key again: no key
+				if keyOf(player, powers[power].slot) == binding then
+					binding = 0
+				end
+				if not setKey(player, powers[power].slot, binding) then return end
+
+				Keyboard:update(player, Keyboard.args[player][1], nil, keyName(player, power))
 
 				if defaultKeyToggle and defaultKeyToggle.state[player] then
 					defaultKeyToggle:toggle(player)
 				end
-
-				local power = PowersInterface.args[player][1]
-				local old = keys[player][power]
-				if old == binding then return end
-
-				if not old then
-					if powers[power].key and powers[power].key[1] then -- variation qwerty/azerty
-						old = keyboard.bindings[ powers[power].key[ players_file[player].settings[5] + 1 ] ]
-					else
-						old = keyboard.bindings[ powers[power].key ]
-					end
-				end
-
-				local pkeys = players_file[player].keys
-				local count = 0
-				for index = 1, #pkeys do
-					if pkeys[index] == binding then
-						count = count + 1
-					end
-				end
-
-				if count >= 2 then
-					return translatedChatMessage("max_power_keys", player, 2)
-				end
-
-				pkeys[power] = binding
-				for index = 1, power do
-					if not pkeys[index] then
-						pkeys[index] = 0
-					end
-				end
-
-				keys[player][power] = binding
-				savePlayerData(player)
-
-				if not keys.triggers[player] then return end
-				rebindKeys(player)
 			end
 		end
 	end)

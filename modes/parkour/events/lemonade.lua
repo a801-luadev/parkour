@@ -130,7 +130,7 @@ do
       local file = players_file[target]
       if not file then return end
 
-      if file.settings[6] == 1 then
+      if file.settings[SET.welcome] == 1 then
         translatedChatMessage("lemonade_welcome", target)
       end
 

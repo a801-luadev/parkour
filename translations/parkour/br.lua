@@ -18,7 +18,6 @@ translations.br = {
 	emergency_mode = "<r>Começando desativação de emergência, novos jogadores não serão mais permitidos. Por favor, vá para outra sala #parkour.",
 	leaderboard_not_loaded = "<r>O ranking ainda não foi carregado. Aguarde um minuto.",
 	npc_already_have = "Você ja tem isso.",
-	max_power_keys = "<v>[#] <r>Você pode ter no máximo %s poderes na mesma tecla.",
 	room_name_length = "<ROSE><b>[ERRO]</b> O nome da sala excede o tamanho máximo de <b>45</b> caracteres. Por favor, escolha um nome menor.",
 	bad_outfit = "<r>Seu pelo ou algum item que esteja usando não pode ser usado em Parkour.",
 	insufficient_coins = "<v>[#] <r>Você não tem moedas suficiente. ",

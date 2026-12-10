@@ -3,8 +3,18 @@ local no_powers
 local unbind
 local bindNecessary
 
+-- player settings (pdata's settings list) by name, in the options' order:
+SET = {
+	qwerty = 1, -- QWERTY (1) or AZERTY (0)
+	cooldowns = 2, -- power cooldowns
+	buttons = 3, -- interface buttons
+	welcome = 4, -- welcome message
+	announcements = 5, -- map completion announcements
+	nohelp = 6, -- the no help symbol
+}
+
 do
-local settings_length = 9
+local settings_length = 6
 
 -- sanction second: wins wait for its first load
 local file_queue = { files.init, files.sanction, files.shop, files.leaderboard }
@@ -474,6 +484,55 @@ local data_migrations = {
 				pdataFunctions.questSkipped(data, i, tonumber(quests[i > 4 and 2 or 1]) or 0)
 				pdataFunctions.questStreakTs(data, i, tonumber(quests[i > 4 and 4 or 3]) or 0)
 			end
+		end
+
+		-- keys: a char per key slot (pdata.lua's keySet).
+		-- Powers 1-16 keep their slots, and their old 0 (the default) is "_".
+		-- Kill key (was settings[2]) goes to slot 26.
+		-- Interfaces are slots 19-24 (settings[9] turned them all off).
+		local old, settings = data.keys, data.settings
+		local keys, count = {}, {}
+		if type(old) == "table" then
+			for i=1, #old do
+				local code = tonumber(old[i]) or 0
+				keys[i] = code > 0 and code or 1
+				count[keys[i]] = (count[keys[i]] or 0) + 1
+			end
+		end
+		-- the keys a hotkey fired before: the menus (unless turned off), F
+		-- and the kill key
+		local menu_off = settings[9] == 1
+		local kill = tonumber(settings[2]) or 77
+		local live = {[70] = true, [kill] = true}
+		if not menu_off then
+			for _, code in next, {72, 76, 79, 80, 190, 188} do
+				live[code] = true
+			end
+		end
+		data.keys = ""
+		for i=1, math.min(#keys, 16) do
+			local code = keys[i]
+			-- powers put on one spare key together (two could share one) are
+			-- unwanted, and a hotkey keeps its key
+			if code > 1 and (count[code] > 1 or live[code]) then
+				code = 0
+			end
+			pdataFunctions.keySet(data, i, code)
+		end
+		if menu_off then
+			for slot=19, 24 do
+				pdataFunctions.keySet(data, slot, 0)
+			end
+		end
+		if kill ~= 77 then
+			pdataFunctions.keySet(data, 26, kill)
+		end
+
+		-- settings: in the options' order (SET), without the checkpoint style
+		-- (never read), the kill key (keys) and the menu keys' switch
+		data.settings = {}
+		for i, old_index in next, {5, 3, 4, 6, 7, 8} do
+			data.settings[i] = tonumber(settings[old_index]) or (old_index == 8 and 0 or 1)
 		end
 	end,
 }

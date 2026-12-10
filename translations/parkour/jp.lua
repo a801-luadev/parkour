@@ -18,7 +18,6 @@ translations.jp = {
 	emergency_mode = "<r>緊急シャットダウンを実行中。他の#parkourルームへ移動してください。",
 	leaderboard_not_loaded = "<r>リーダーボードはまだ読み込み中。 しばらくお待ちください。",
 	npc_already_have = "<r>あなたはすでにこれを持っています。",
-	max_power_keys = "<v>[#] <r>同じキーには最大%sつのパワーしか持つことができません。",
 	room_name_length = "<ROSE><b>[エラー]</b> ルームの名前が<b>45</b>文字を超えているようです。もっと短い名前をお選びください。",
 	bad_outfit = "<r>#parkourでは、全員のゲームパフォーマンスに影響を与えるため、スピリット毛皮は無効化されています。",
 	insufficient_coins = "<v>[#] <r>コインが足りません。",

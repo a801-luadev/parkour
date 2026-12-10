@@ -11,6 +11,7 @@
 --   tester  tester mode: every item owned, equips kept apart, never saved
 --   hour    maps completed in the last hour: hour, hour_r
 --   quest   daily and weekly quests: quests
+--   key     key slots: keys, a char per slot
 pdataFunctions = {}
 pdataFunctions.__index = pdataFunctions
 
@@ -239,6 +240,59 @@ do
 			file.cpower = 1
 		end
 		return true
+	end
+
+	---------------------------------------------------------------- keys
+
+	-- keys: a char per key slot (keys.lua), slot n at char n.
+	-- "_" (and past the end) is the slot's default, "~" no key, else the
+	-- key's char: letters and digits are themselves, the rest below.
+	-- Saved data keeps chars, so one never changes or goes to another key.
+	-- New keys: punctuation is itself (- = `).
+	-- F1-F10 are the US layout's Shift + 1-0 (! @ # $ % ^ & * ( )).
+	-- The others get a free lowercase letter or symbol.
+	-- Never " or \ (JSON escapes them).
+	local KEY_DEFAULT, KEY_NONE = 95, 126
+	local key_char, char_key = {}, {}
+	for code, char in next, {
+		[8] = "b", [9] = "t", [16] = "s", [17] = "c", [18] = "a", [20] = "l",
+		[32] = " ", [46] = "d", [91] = "w", [92] = "r", [113] = "@",
+		[186] = ";", [188] = ",", [190] = ".", [191] = "/",
+		[219] = "[", [220] = "|", [221] = "]", [222] = "'",
+	} do
+		key_char[code] = char
+	end
+	for code=48, 57 do key_char[code] = string.char(code) end
+	for code=65, 90 do key_char[code] = string.char(code) end
+	for code, char in next, key_char do
+		char_key[byte(char)] = code
+	end
+
+	-- 0 no key, 1 the default, else a key code
+	function pdataFunctions.keySlot(file, slot)
+		local char = byte(file.keys, slot)
+		if not char or char == KEY_DEFAULT then return 1 end
+		if char == KEY_NONE then return 0 end
+		return char_key[char] or 1
+	end
+
+	-- false (nothing set) for a key without a char
+	function pdataFunctions.keySet(file, slot, value)
+		local char = value == 0 and "~" or value == 1 and "_" or key_char[value]
+		if not char then return false end
+		local keys = file.keys
+		if slot > #keys then
+			if value == 1 then return true end
+			file.keys = keys .. string.rep("_", slot - 1 - #keys) .. char
+		else
+			file.keys = sub(keys, 1, slot - 1) .. char .. sub(keys, slot + 1)
+		end
+		return true
+	end
+
+	-- whether a key code can be saved
+	function pdataFunctions.keyStored(code)
+		return key_char[code] ~= nil
 	end
 
 	---------------------------------------------------------------- skins

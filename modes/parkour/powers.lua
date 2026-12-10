@@ -473,9 +473,9 @@ shop_powers[8] = {
 
 -- in small x: positive -> towards the sides, negative -> towards the center
 powers = {
-	{
+	[1] = {
 		name = "fly", maps = 5,
-		id = 1,
+		id = 1, slot = 1,
 		isVisual = true,
 
 		small = "173db50edf6.png", big = "173db512e9c.png", -- icons
@@ -484,7 +484,7 @@ powers = {
 		bigX = 0, bigY = -10,
 
 		cooldown = nil,
-		default = {5, 4}, -- SPACE
+		default = "SPACE",
 
 		fnc = function(player, key, down, x, y)
 			if ghost[player] then
@@ -494,9 +494,9 @@ powers = {
 			end
 		end
 	},
-	{
+	[2] = {
 		name = "speed", maps = 10,
-		id = 2,
+		id = 2, slot = 2,
 		isVisual = true,
 
 		small = "173db21af6a.png", big = "173db214773.png",
@@ -507,15 +507,15 @@ powers = {
 		cooldown_img = "17127e682ff.png",
 
 		cooldown = 1000,
-		default = {4, 1}, -- SHIFT
+		default = "Shift",
 
 		fnc = function(player, key, down, x, y)
 			tfm.exec.movePlayer(player, 0, 0, true, facing[player] and 60 or -60, 0, true)
 		end
 	},
-	{
+	[3] = {
 		name = "shop_power", maps = 15,
-		id = 3,
+		id = 3, slot = 3,
 
 		small = "173db1165c1.png", big = "173db111ba4.png",
 		lockedSmall = "173db118b89.png", lockedBig = "173db114395.png",
@@ -529,7 +529,7 @@ powers = {
 			local power = shop_powers[power_id]
 			return power
 		end,
-		default = {2, 4}, -- E
+		default = "E",
 
 		fnc = function(player, key, down, x, y, vx, vy)
 			local file = players_file[player]
@@ -545,9 +545,9 @@ powers = {
 			return power:fnc(player, key, down, x, y, vx, vy)
 		end
 	},
-	{
+	[4] = {
 		name = "balloon", maps = 20,
-		id = 4,
+		id = 4, slot = 4,
 
 		small = "173db033fb8.png", big = "173db02a545.png",
 		lockedSmall = "173db039519.png", lockedBig = "173db035f01.png",
@@ -557,7 +557,7 @@ powers = {
 		cooldown_img = "17127e5b2d5.png",
 
 		cooldown = 10000,
-		default = {2, 2}, -- Q, A
+		default = {"Q", "A"},
 
 		physics_default = {
 			contactListener = true,
@@ -612,9 +612,9 @@ powers = {
 			},
 		}
 	},
-	{
+	[5] = {
 		name = "teleport", maps = 35,
-		id = 5,
+		id = 5, slot = 5,
 		isVisual = true,
 
 		small = "173db226b7a.png", big = "173db21f2b7.png",
@@ -629,9 +629,9 @@ powers = {
 
 		fnc = tfm.exec.movePlayer
 	},
-	{
+	[6] = {
 		name = "smallbox", maps = 50,
-		id = 6,
+		id = 6, slot = 6,
 
 		small = "173db0ecb64.png", big = "173db0cd7fb.png",
 		lockedSmall = "173db0d3c0b.png", lockedBig = "173db0d172b.png",
@@ -641,7 +641,7 @@ powers = {
 		cooldown_img = "17127e77dbe.jpg",
 
 		cooldown = 10000,
-		default = {4, 3}, -- Z, W
+		default = {"Z", "W"},
 
 		fnc = function(player, key, down, x, y)
 			local antiGrav = map_gravity <= 0
@@ -650,9 +650,9 @@ powers = {
 			})
 		end
 	},
-	{
+	[7] = {
 		name = "cloud", maps = 100,
-		id = 7,
+		id = 7, slot = 7,
 
 		small = "173db14a1d6.png", big = "173db145497.png",
 		lockedSmall = "173db15baf3.png", lockedBig = "173db15868b.png",
@@ -662,7 +662,7 @@ powers = {
 		cooldown_img = "17127e5f927.png",
 
 		cooldown = 10000,
-		default = {4, 4}, -- X
+		default = "X",
 
 		fnc = function(player, key, down, x, y)
 			local antiGrav = map_gravity <= 0
@@ -671,9 +671,9 @@ powers = {
 			})
 		end
 	},
-	{
+	[8] = {
 		name = "rip", maps = 700,
-		id = 8,
+		id = 8, slot = 8,
 
 		small = "173db33e169.png", big = "173db33602c.png",
 		lockedSmall = "173db3407b0.png", lockedBig = "173db33ac9c.png",
@@ -683,7 +683,7 @@ powers = {
 		cooldown_img = "17127e69ea4.png",
 
 		cooldown = 10000,
-		default = {4, 6}, -- V
+		default = "V",
 
 		fnc = function(player, key, down, x, y)
 			local antiGrav = map_gravity <= 0
@@ -692,9 +692,9 @@ powers = {
 			})
 		end
 	},
-	{
+	[9] = {
 		name = "choco", maps = 1500,
-		id = 9,
+		id = 9, slot = 9,
 
 		small = "173db2812bc.png", big = "173db27b241.png",
 		lockedSmall = "173db2853a0.png", lockedBig = "173db27dba6.png",
@@ -704,17 +704,25 @@ powers = {
 		cooldown_img = "17127fc6b27.png",
 
 		cooldown = 25000,
-		default = {5, 1}, -- CTRL
+		default = "Ctrl",
+		extra = {slot = 17, variant = "flat", label = "chocoFlat"},
 
-		fnc = function(player, key, down, x, y)
+		-- variant "flat": lying under the player (the extra key)
+		fnc = function(player, key, down, x, y, vx, vy, variant)
+			if variant == "flat" then
+				local antiGrav = map_gravity <= 0
+				return spawnSkinObj(4000, player, TAB.choco, x, y + 10 * (antiGrav and -1 or 1), 0, 0, 0, false, {
+					contactListener = true,
+				})
+			end
 			return spawnSkinObj(4000, player, TAB.choco, x + 20 * (facing[player] and 1 or -1), y - 30, 90, 0, 0, false, {
 				contactListener = true,
 			})
 		end
 	},
-	{
+	[10] = {
 		name = "bigBox", maps = 2500,
-		id = 10,
+		id = 10, slot = 10,
 
 		small = "173db0ecb64.png", big = "173db0cd7fb.png",
 		lockedSmall = "173db0d3c0b.png", lockedBig = "173db0d172b.png",
@@ -724,7 +732,7 @@ powers = {
 		cooldown_img = "17127e77dbe.jpg",
 
 		cooldown = 25000,
-		default = {4, 7}, -- B
+		default = "B",
 
 		fnc = function(player, key, down, x, y)
 			local antiGrav = map_gravity <= 0
@@ -733,9 +741,9 @@ powers = {
 			})
 		end
 	},
-	{
+	[11] = {
 		name = "trampoline", maps = 4000,
-		id = 11,
+		id = 11, slot = 11,
 
 		small = "173db3307ed.png", big = "173db3288d3.png",
 		lockedSmall = "173db3335b7.png", lockedBig = "173db32e496.png",
@@ -745,7 +753,7 @@ powers = {
 		cooldown_img = "171cd9f5188.png",
 
 		cooldown = 25000,
-		default = {4, 8}, -- N
+		default = "N",
 
 		fnc = function(player, key, down, x, y)
 			local antiGrav = map_gravity <= 0
@@ -754,9 +762,9 @@ powers = {
 			})
 		end
 	},
-	{
+	[12] = {
 		name = "pig", maps = 5000,
-		id = 12,
+		id = 12, slot = 12,
 
 		small = "173deea75bd.png", big = "173deea2cc0.png",
 		lockedSmall = "173deea9a02.png", lockedBig = "173deea4edc.png",
@@ -766,7 +774,7 @@ powers = {
 		cooldown_img = "1741cfb9868.png",
 
 		cooldown = 30000,
-		default = {3, 9}, -- K
+		default = "K",
 
 		piggies = {
 			"17404198506.png", -- angry
@@ -824,9 +832,9 @@ powers = {
 			tfm.exec.explosion(x, y, 10, 100, true)
 		end
 	},
-	{
+	[13] = {
 		name = "link", maps = 6000,
-		id = 13,
+		id = 13, slot = 13,
 		noChairCooldown = true,
 
 		small = "18a1f4da09f.png", big = "18a1f4d198c.png",
@@ -837,7 +845,7 @@ powers = {
 		cooldown_img = "18a1f569408.png",
 
 		cooldown = 60000,
-		default = {2, 8}, -- U
+		default = "U",
 
 		cond = function(player, key, down, x, y)
 			local soulmate = tfm.get.room.playerList[player].spouseName
@@ -863,9 +871,9 @@ powers = {
 			return #links
 		end
 	},
-	{
+	[14] = {
 		name = "sink", ranking = 70,
-		id = 14,
+		id = 14, slot = 14,
 
 		small = "173deeb1e05.png", big = "173deeac174.png",
 		lockedSmall = "173deeb3dac.png", lockedBig = "173deeaf781.png",
@@ -875,7 +883,7 @@ powers = {
 		cooldown_img = "1741cfd281e.png",
 
 		cooldown = 30000,
-		default = {4, 5}, -- C
+		default = "C",
 
 		fnc = function(player, key, down, x, y)
 			local id = allocateId("ground", 1000, 10000)
@@ -987,9 +995,9 @@ powers = {
 			},
 		}
 	},
-	{
+	[15] = {
 		name = "ladder", ranking = 28,
-		id = 15,
+		id = 15, slot = 15,
 
 		small = "img@19461bc077d", big = "img@19461bc077d",
 		lockedSmall = "img@19530ca5bbe", lockedBig = "img@19530ca5bbe",
@@ -1001,7 +1009,7 @@ powers = {
 		cooldown_scale = 0.4,
 
 		cooldown = 30000,
-		default = {3, 8}, -- J
+		default = "J",
 
 		fnc = function(player, key, down, x, y)
 			local id = allocateId("ground", 1000, 10000)
@@ -1020,9 +1028,9 @@ powers = {
 			tfm.exec.removePhysicObject(id)
 		end
 	},
-	{
+	[16] = {
 		name = "chair", ranking = 14,
-		id = 16,
+		id = 16, slot = 16,
 
 		small = "1745a769e88.png", big = "1745a765105.png",
 		lockedSmall = "1745a76c506.png", lockedBig = "1745a7675e6.png",
@@ -1032,7 +1040,7 @@ powers = {
 		cooldown_img = "17459a21979.png",
 
 		cooldown = 15000,
-		default = {3, 6}, -- G
+		default = "G",
 
 		fnc = function(player, key, down, x, y)
 			local id = allocateId("ground", 1000, 10000)
@@ -1054,10 +1062,63 @@ powers = {
 			tfm.exec.removeImage(img)
 		end
 	},
+	[19] = {
+		name = "badge_emote", maps = 0,
+		id = 19, slot = 18,
+		isVisual = true,
+
+		small = "150ab0c288e.png", big = "150ab0c288e.png",
+		lockedSmall = "150ab0c288e.png", lockedBig = "150ab0c288e.png",
+		smallX = 0, smallY = 0,
+		bigX = 0, bigY = 0,
+
+		default = "F2",
+
+		-- the chosen badge (emoteBadge) or a random one, over the head
+		fnc = function(player, key, down, x, y)
+			if not checkCooldown(player, "badgeSmiley", 5000) then return end
+			local pbg = players_file[player] and players_file[player].badges
+			if not pbg then return end
+
+			local index = emoteBadge(player)
+			if not index then
+				local available = {}
+				for index=1, #badges do
+					if badges[index] and pbg[index] and pbg[index] > 0 then
+						available[1 + #available] = index
+					end
+				end
+
+				if #available == 0 then return end
+
+				index = available[math.random(#available)]
+			end
+			local badge = badges[index][pbg[index]]
+
+			addNewTimer(
+				3000,
+				tfm.exec.removeImage,
+				tfm.exec.addImage(badge[2], '$'..player, 0, -40, nil, 1, 1, 0, 1, 0.5, 0.5, false)
+			)
+		end
+	},
 }
 
+-- the power ids in order, since the list has gaps.
+-- A power's slot (keys.lua) is saved data, so it never changes.
+powers.ids = {}
+for id in next, powers do
+	if type(id) == "number" then
+		powers.ids[#powers.ids + 1] = id
+	end
+end
+table.sort(powers.ids)
+
+-- triggers: each player's power keys while bound (bindNecessary)
+-- held: players whose click power has a key, so a click needs it held
 keys = {
-	triggers = {}
+	triggers = {},
+	held = {},
 }
 
 function getPowerUpgrade(completed, pos, power, strict, with_review)
@@ -1093,58 +1154,41 @@ end
 local function bindTriggers(player, triggers, active)
 	bindKeyboard(player, 0, true, active)
 	bindKeyboard(player, 2, true, active)
-	bindKeyboard(player, 113, true, active)
 
-	local list, click
-	for key in next, triggers do
+	for key, trigger in next, triggers do
 		bindKeyboard(player, key, true, active)
-
-		list, click = triggers[key], false
-		for index = 1, list._count do
-			if list[index] and list[index].click then
-				click = true
-			end
-		end
 		-- a click power needs the key held
-		if click then
+		if trigger[1].click then
 			bindKeyboard(player, key, false, active)
 		end
 	end
 end
 
+-- triggers: key code -> {power (its upgrade), variant} for the powers the
+-- player has, on their slots' keys (keys.lua)
 function bindNecessary(player)
-	if not keys[player] or not players_file[player] or keys.triggers[player] then return end
+	local file = players_file[player]
+	if not file or keys.triggers[player] then return end
 
 	local triggers = {}
-	local completed = players_file[player].c
+	local completed = file.c
 	local pos = leaderboard[player] or max_leaderboard_rows + 1
-	local variation_index = players_file[player].settings[5] + 1
 
-	local player_keys = keys[player]
-	local power, key
-	for index = 1, #powers do
-		power = getPowerUpgrade(completed, pos, powers[index], true, review_mode or is_anniversary)
+	local slot, power, code
+	for id = 1, #keySlots do
+		slot = keySlots[id]
+		power = slot.power and getPowerUpgrade(completed, pos, slot.power, true, review_mode or is_anniversary)
 
 		if power and (power.isVisual or submode ~= "smol") then
+			code = keyOf(player, id)
 			if power.click then
 				system.bindMouse(player, true)
+				-- with a key, a click needs it held
+				keys.held[player] = code and true
 			end
 
-			if powers[index].key or player_keys[index] then
-				if player_keys[index] then
-					key = player_keys[index]
-				elseif powers[index].key[1] then -- variation qwerty/azerty
-					key = keyboard.bindings[ powers[index].key[variation_index] ]
-				else
-					key = keyboard.bindings[ powers[index].key ]
-				end
-
-				if triggers[key] then
-					triggers[key]._count = triggers[key]._count + 1
-					triggers[key][ triggers[key]._count ] = power
-				elseif key then
-					triggers[key] = {_count = 1, [1] = power}
-				end
+			if code then
+				triggers[code] = {power, slot.variant}
 			end
 		end
 	end
@@ -1160,6 +1204,7 @@ function unbind(player)
 	system.bindMouse(player, false)
 
 	keys.triggers[player] = nil
+	keys.held[player] = nil
 end
 
 function checkKill(player)
@@ -1201,11 +1246,11 @@ local function addTracklist(power, player, x, y, id)
 end
 
 do
-local function usePower(player, _power, key, down, x, y, chairCd, onlyVisual, vx, vy)
+local function usePower(player, _power, key, down, x, y, chairCd, onlyVisual, vx, vy, variant)
 	local power = _power.proxyFor and _power.proxyFor(player) or _power
 
 	if key == -1 then -- mouse click
-		if power.click and not power.click[player] and keys[player][power.id] then
+		if power.click and not power.click[player] and keys.held[player] then
 			return
 		end
 	else
@@ -1223,7 +1268,7 @@ local function usePower(player, _power, key, down, x, y, chairCd, onlyVisual, vx
 	if power.cooldown and not checkCooldown(
 		player, power.name, power.cooldown * cooldownMultiplier,
 		power.cooldown_img, power.cooldown_scale,
-		players_file[player].settings[3] == 1
+		players_file[player].settings[SET.cooldowns] == 1
 	) then return end
 
 	local id
@@ -1231,7 +1276,7 @@ local function usePower(player, _power, key, down, x, y, chairCd, onlyVisual, vx
 	if key == -1 then -- mouse click
 		id = _power.fnc(player, x, y)
 	else
-		id = _power.fnc(player, key, down, x, y, vx, vy)
+		id = _power.fnc(player, key, down, x, y, vx, vy, variant)
 	end
 
 	addTracklist(power, player, x, y, id)
@@ -1283,46 +1328,14 @@ onEvent("Keyboard", function(player, key, down, x, y, vx, vy)
 		return
 	end
 
-	if key == 113 then
-		if not checkCooldown(player, "badgeSmiley", 5000) then return end
-		local pbg = players_file[player] and players_file[player].badges
-		if not pbg then return end
-
-		local index = emoteBadge(player)
-		if not index then
-			local available = {}
-			for index=1, #badges do
-				if badges[index] and pbg[index] and pbg[index] > 0 then
-					available[1 + #available] = index
-				end
-			end
-
-			if #available == 0 then return end
-
-			index = available[math.random(#available)]
-		end
-		local badge = badges[index][pbg[index]]
-
-		addNewTimer(
-			3000,
-			tfm.exec.removeImage,
-			tfm.exec.addImage(badge[2], '$'..player, 0, -40, nil, 1, 1, 0, 1, 0.5, 0.5, false)
-		)
-		return
-	end
-
 	if mapIsAboutToChange then return end
 
-	local power = keys.triggers[player][key]
-	if power then
+	local trigger = keys.triggers[player][key]
+	if trigger then
 		local chairCd = victory[player] > os.time() and
 			chair_pos and ((x - chair_pos[1]) ^ 2 + (y - chair_pos[2]) ^ 2) <= 10000
 		local onlyVisual = disable_powers or submode == "smol"
-		for index = 1, power._count do
-			if power[index] then
-				usePower(player, power[index], key, down, x, y, chairCd, onlyVisual, vx, vy)
-			end
-		end
+		usePower(player, trigger[1], key, down, x, y, chairCd, onlyVisual, vx, vy, trigger[2])
 	end
 end)
 
@@ -1341,18 +1354,19 @@ end)
 end
 
 onEvent("GameStart", function()
-	local upgrade
-	for index = 1, #powers do
-		powers[ powers[index].name ] = powers[index]
+	local upgrade, power
+	for index = 1, #powers.ids do
+		power = powers[ powers.ids[index] ]
+		powers[power.name] = power
 
-		if powers[index].upgrades then
-			for _index = 1, #powers[index].upgrades do
-				upgrade = powers[index].upgrades[_index]
+		if power.upgrades then
+			for _index = 1, #power.upgrades do
+				upgrade = power.upgrades[_index]
 				powers[ upgrade.name ] = upgrade
 
-				upgrade.cooldown_x = powers[index].cooldown_x
-				upgrade.cooldown_y = powers[index].cooldown_y
-				upgrade.cooldown = powers[index].cooldown
+				upgrade.cooldown_x = power.cooldown_x
+				upgrade.cooldown_y = power.cooldown_y
+				upgrade.cooldown = power.cooldown
 			end
 		end
 	end
@@ -1360,6 +1374,7 @@ end)
 
 onEvent("PlayerLeft", function(player)
 	keys.triggers[player] = nil
+	keys.held[player] = nil
 	keybindings[player] = nil
 	powers.teleport.click[player] = nil
 	ghost[player] = nil
@@ -1372,13 +1387,6 @@ onEvent("PlayerLeft", function(player)
 end)
 
 onEvent("PlayerDataParsed", function(player, data)
-	keys[player] = {}
-	for index = 1, #data.keys do
-		if data.keys[index] > 0 then
-			keys[player][index] = data.keys[index]
-		end
-	end
-
 	checkKill(player)
 end)
 

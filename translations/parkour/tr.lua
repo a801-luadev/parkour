@@ -18,7 +18,6 @@ translations.tr = {
 	emergency_mode = "<r>Acil durum modu başlatılıyor, yeni oyunculara izin verilmemektedir. Lütfen başka bir #parkour odasına geçin.",
 	leaderboard_not_loaded = "<r>Lider tablosu henüz yüklenemedi. Lütfen bekleyin.",
 	npc_already_have = "<r>Buna zaten sahipsin.",
-	max_power_keys = "<v>[#] <r>Aynı tuşta sadece %s güç bulundurabilirsin",
 	room_name_length = "<ROSE><b>[HATA]</b> Oda adı, izin verilen <b>45</b karakter uzunluğunu aşıyor. Lütfen daha kısa bir oda adı seçin.",
 	bad_outfit = "<r>Spirit kürkü, herkesin oyun performansını etkilediği için #parkour'da kullanılamaz.",
 	insufficient_coins = "<v>[#] <r>Yeterli miktarda coin bulunmamakta.",

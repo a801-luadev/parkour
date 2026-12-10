@@ -4,10 +4,7 @@ OptionsInterface
 	:addTextArea({
 		text = function(self, player)
 			return translatedMessage("options", player)
-				:format((keyboard.bindings[
-					players_file[player].settings[2] == 46 and 77
-					or players_file[player].settings[2]
-				] or "?"):gsub('\n', ' '))
+				:format((keyboard.bindings[ keyOf(player, hotkeys.kill.slot) or 77 ] or "?"):gsub('\n', ' '))
 		end,
 		alpha = 0
 	})
@@ -25,17 +22,10 @@ OptionsInterface
 	:loadComponent(
 		Toggle.new(435, 55, false)
 		:onToggle(function(self, player, state) -- qwerty or azerty keyboard
-			players_file[player].settings[5] = state and 1 or 0
-
-			if victory[player] then
-				unbind(player)
-				if not no_powers[player] then
-					bindNecessary(player)
-				end
-			end
+			setLayout(player, state)
 		end)
 		:onUpdate(function(self, player)
-			local setting = players_file[player].settings[5] == 1
+			local setting = players_file[player].settings[SET.qwerty] == 1
 			if (self.state[player] and not setting) or (not self.state[player] and setting) then
 				self:toggle(player)
 			end
@@ -43,24 +33,14 @@ OptionsInterface
 	)
 	:loadComponent(
 		Toggle.new(435, 81, false)
-		:onToggle(function(self, player, state) -- Any or M or DEL for mort
-			local previous_key = players_file[player].settings[2]
-			local key = state and (previous_key ~= 46 and previous_key or 77) or 46
-			players_file[player].settings[2] = key
-
-			if state then
-				bindKeyboard(player, key, true, true)
-				bindKeyboard(player, 46, true, false)
-			else
-				bindKeyboard(player, previous_key, true, false)
-				bindKeyboard(player, 46, true, true)
-			end
+		:onToggle(function(self, player, state) -- the kill key (off: DEL only)
+			setKey(player, hotkeys.kill.slot, state and 1 or 0)
 
 			OptionsInterface:remove(player)
 			OptionsInterface:show(player)
 		end)
 		:onUpdate(function(self, player)
-			local setting = players_file[player].settings[2] ~= 46
+			local setting = keyOf(player, hotkeys.kill.slot) ~= nil
 			if (self.state[player] and not setting) or (not self.state[player] and setting) then
 				self:toggle(player)
 			end
@@ -69,10 +49,10 @@ OptionsInterface
 	:loadComponent(
 		Toggle.new(435, 107, false)
 		:onToggle(function(self, player, state) -- powers cooldown
-			players_file[player].settings[3] = state and 1 or 0
+			players_file[player].settings[SET.cooldowns] = state and 1 or 0
 		end)
 		:onUpdate(function(self, player)
-			local setting = players_file[player].settings[3] == 1
+			local setting = players_file[player].settings[SET.cooldowns] == 1
 			if (self.state[player] and not setting) or (not self.state[player] and setting) then
 				self:toggle(player)
 			end
@@ -81,7 +61,7 @@ OptionsInterface
 	:loadComponent(
 		Toggle.new(435, 133, false)
 		:onToggle(function(self, player, state) -- interface buttons
-			players_file[player].settings[4] = state and 1 or 0
+			players_file[player].settings[SET.buttons] = state and 1 or 0
 
 			if state then
 				GameInterface:show(player)
@@ -90,7 +70,7 @@ OptionsInterface
 			end
 		end)
 		:onUpdate(function(self, player)
-			local setting = players_file[player].settings[4] == 1
+			local setting = players_file[player].settings[SET.buttons] == 1
 			if (self.state[player] and not setting) or (not self.state[player] and setting) then
 				self:toggle(player)
 			end
@@ -99,10 +79,10 @@ OptionsInterface
 	:loadComponent(
 		Toggle.new(435, 159, false)
 		:onToggle(function(self, player, state) -- welcome message
-			players_file[player].settings[6] = state and 1 or 0
+			players_file[player].settings[SET.welcome] = state and 1 or 0
 		end)
 		:onUpdate(function(self, player)
-			local setting = players_file[player].settings[6] == 1
+			local setting = players_file[player].settings[SET.welcome] == 1
 			if (self.state[player] and not setting) or (not self.state[player] and setting) then
 				self:toggle(player)
 			end
@@ -111,10 +91,10 @@ OptionsInterface
 	:loadComponent(
 		Toggle.new(435, 185, false)
 		:onToggle(function(self, player, state) -- congrats messages
-			players_file[player].settings[7] = state and 1 or 0
+			players_file[player].settings[SET.announcements] = state and 1 or 0
 		end)
 		:onUpdate(function(self, player)
-			local setting = players_file[player].settings[7] == 1
+			local setting = players_file[player].settings[SET.announcements] == 1
 			if (self.state[player] and not setting) or (not self.state[player] and setting) then
 				self:toggle(player)
 			end
@@ -123,7 +103,7 @@ OptionsInterface
 	:loadComponent(
 		Toggle.new(435, 211, false)
 		:onToggle(function(self, player, state) -- no help indicator
-			players_file[player].settings[8] = state and 1 or 0
+			players_file[player].settings[SET.nohelp] = state and 1 or 0
 
 			if not state then
 				if no_help[player] then
@@ -136,7 +116,7 @@ OptionsInterface
 			end
 		end)
 		:onUpdate(function(self, player)
-			local setting = players_file[player].settings[8] == 1
+			local setting = players_file[player].settings[SET.nohelp] == 1
 			if (self.state[player] and not setting) or (not self.state[player] and setting) then
 				self:toggle(player)
 			end
@@ -144,11 +124,20 @@ OptionsInterface
 	)
 	:loadComponent(
 		Toggle.new(435, 237, false)
-		:onToggle(function(self, player, state) -- disable ui hotkeys
-			players_file[player].settings[9] = state and 1 or nil
+		:onToggle(function(self, player, state) -- the menu hotkeys off
+			for _, hotkey in next, hotkeys do
+				if hotkey.interface then
+					setKey(player, hotkey.slot, state and 0 or 1)
+				end
+			end
 		end)
 		:onUpdate(function(self, player)
-			local setting = players_file[player].settings[9] == 1
+			local file, setting = players_file[player], true
+			for _, hotkey in next, hotkeys do
+				if hotkey.interface and file:keySlot(hotkey.slot) ~= 0 then
+					setting = false
+				end
+			end
 			if (self.state[player] and not setting) or (not self.state[player] and setting) then
 				self:toggle(player)
 			end
@@ -166,9 +155,9 @@ onEvent("ParsedTextAreaCallback", function(id, player, action, args)
 			return
 		end
 
-		local qwerty = players_file[player] and players_file[player].settings[5] == 1
+		local qwerty = players_file[player] and players_file[player].settings[SET.qwerty] == 1
 
-		Keyboard:show(player, qwerty, numkey, keyname) -- numkey, keyname
+		Keyboard:show(player, qwerty, nil, keyboard.bindings[ keyOf(player, hotkeys.kill.slot) or 0 ])
 	elseif Keyboard.open[player] and action == "keyboard" then
 		if not checkCooldown(player, "changeKeys", 1000) then return end
 
@@ -176,13 +165,7 @@ onEvent("ParsedTextAreaCallback", function(id, player, action, args)
 		if not binding then return end
 		if not players_file[player] then return end
 
-		local previous_key = players_file[player].settings[2]
-		players_file[player].settings[2] = binding
-
-		bindKeyboard(player, previous_key, true, false)
-		bindKeyboard(player, binding, true, true)
-
-		savePlayerData(player)
+		setKey(player, hotkeys.kill.slot, binding)
 
 		Keyboard:remove(player)
 

@@ -8,6 +8,22 @@ local interfaces = {
 	[190] = ShopInterface,
 	[188] = QuestsInterface,
 }
+-- hotkeys: keys bound all game, each toggles its interface or calls its fn.
+-- A hotkey's slot (keys.lua) is saved data, so it never changes.
+-- A default is a key name, or {QWERTY, AZERTY}.
+hotkeys = {
+	help = {name = "help", slot = 19, default = "H", interface = HelpInterface},
+	leaderboard = {name = "leaderboard", slot = 20, default = "L", interface = LeaderboardInterface},
+	options = {name = "settings", slot = 21, default = "O", interface = OptionsInterface},
+	powers = {name = "powers", slot = 22, default = "P", interface = PowersInterface},
+	shop = {name = "hotkey_shop", slot = 23, default = ".", interface = ShopInterface},
+	quests = {name = "hotkey_quests", slot = 24, default = ",", interface = QuestsInterface},
+	noHelp = {name = "hotkey_noHelp", slot = 25, default = "F"},
+	kill = {
+		name = "hotkey_kill", slot = 26, default = "M",
+		extra = {slot = 27, default = "DEL", label = "hotkey_kill2"},
+	},
+}
 interfaces_ordered = {_count = 0}
 profile_request = {}
 update_at = 0
@@ -123,39 +139,45 @@ onEvent("GameStart", function()
 	end
 end)
 
-onEvent("Keyboard", function(player, key, down, x, y)
-	local interface = interfaces[key]
-	if interface then
-		if not players_file[player] then return end
-		if players_file[player].settings[9] == 1 then return end
-		toggleInterface(interface, player)
+-- the no help line
+hotkeys.noHelp.fn = function(player)
+	if not players_file[player] then return end
+	if not checkCooldown(player, "keyHelp", 3000) then return end
 
-	elseif key == (players_file[player] and players_file[player].settings[2]) or key == 46 then
-		if not checkCooldown(player, "keyMort", 1000) then return end
+	local file = players_file[player]
 
-		tfm.exec.killPlayer(player)
+	if file.settings[SET.nohelp] == 1 then
+		file.settings[SET.nohelp] = 0
 
-	elseif key == 70 then
-		if not players_file[player] then return end
-		if not checkCooldown(player, "keyHelp", 3000) then return end
-
-		local file = players_file[player]
-
-		if file.settings[8] == 1 then
-			file.settings[8] = 0
-
-			if no_help[player] then
-				tfm.exec.removeImage(no_help[player])
-				no_help[player] = nil
-			end
-		else
-			file.settings[8] = 1
-
-			no_help[player] = tfm.exec.addImage("1722eeef19f.png", "$" .. player, -10, -35)
-			translatedChatMessage("nohelp", player)
+		if no_help[player] then
+			tfm.exec.removeImage(no_help[player])
+			no_help[player] = nil
 		end
+	else
+		file.settings[SET.nohelp] = 1
 
-		savePlayerData(player)
+		no_help[player] = tfm.exec.addImage("1722eeef19f.png", "$" .. player, -10, -35)
+		translatedChatMessage("nohelp", player)
+	end
+
+	savePlayerData(player)
+end
+-- kill, on either of its keys
+hotkeys.kill.fn = function(player)
+	if not checkCooldown(player, "keyMort", 1000) then return end
+
+	tfm.exec.killPlayer(player)
+end
+
+onEvent("Keyboard", function(player, key, down, x, y)
+	local hotkey = hotkeyAt(player, key)
+	if not hotkey then return end
+
+	if hotkey.interface then
+		if not players_file[player] then return end
+		toggleInterface(hotkey.interface, player)
+	else
+		hotkey.fn(player)
 	end
 end)
 
@@ -189,7 +211,10 @@ do
 	local function fn(player, args)
 		local page
 		if args[0] == "powers" then
-			page = math.min(#powers, math.max(1, math.floor(tonumber(args[1]) or 1)))
+			page = math.floor(tonumber(args[1]) or 1)
+			if not powers[page] then
+				page = 1
+			end
 		end
 
 		toggleInterface(cmds[args[0]], player, page)
@@ -521,11 +546,6 @@ onEvent("ParsedTextAreaCallback", function(id, player, action, args)
 end)
 
 onEvent("NewPlayer", function(player)
-	for key in next, interfaces do
-		bindKeyboard(player, key, true, true)
-	end
-	bindKeyboard(player, 70, true, true) -- F key
-
 	for _player, img in next, no_help do
 		tfm.exec.addImage("1722eeef19f.png", "$" .. _player, -10, -35, player)
 	end
@@ -589,7 +609,7 @@ onEvent("NewGame", function(player)
 	end
 
 	for player in next, in_room do
-		if players_file[player] and players_file[player].settings[8] == 1 then
+		if players_file[player] and players_file[player].settings[SET.nohelp] == 1 then
 			no_help[player] = tfm.exec.addImage("1722eeef19f.png", "$" .. player, -10, -35)
 		end
 		setNameColor(player)
@@ -597,15 +617,13 @@ onEvent("NewGame", function(player)
 end)
 
 onEvent("PlayerDataParsed", function(player, data)
-	bindKeyboard(player, data.settings[2], true, true)
-
-	if data.settings[8] == 1 then
+	if data.settings[SET.nohelp] == 1 then
 		no_help[player] = tfm.exec.addImage("1722eeef19f.png", "$" .. player, -10, -35)
 	end
 
 	setNameColor(player)
 
-	if data.settings[4] == 1 then
+	if data.settings[SET.buttons] == 1 then
 		GameInterface:show(player)
 	end
 end)

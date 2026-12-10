@@ -17,7 +17,6 @@ translations.pl = {
 	code_error = "<r>Wystąpił błąd: <bl>%s-%s-%s %s",
 	emergency_mode = "<r>Inicjowanie wyłączenia awaryjnego, nowi gracze nie mogą dołączyć. Przejdź do innego pokoju #parkour.",
 	leaderboard_not_loaded = "<r>Tabela liderów nie została jeszcze załadowana. Poczekaj minutę.",
-	max_power_keys = "<v>[#] <r>Możesz mieć co najwyżej %s moce na tym samym klawiszu. ",
 	room_name_length = "<ROSE><b>[ERROR]</b> Nazwa pokoju musi zawierać odpowiednią liczbe <b>45</b> znaków. Proszę zmienić nazwę.",
 	bad_outfit = "<r>Twój strój zawiera przedmiot/futerko które nie może być używane na #parkour.",
 
