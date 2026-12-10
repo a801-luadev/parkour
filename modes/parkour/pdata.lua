@@ -248,17 +248,21 @@ do
 	-- "_" (and past the end) is the slot's default, "~" no key, else the
 	-- key's char: letters and digits are themselves, the rest below.
 	-- Saved data keeps chars, so one never changes or goes to another key.
-	-- New keys: punctuation is itself (- = `).
-	-- F1-F10 are the US layout's Shift + 1-0 (! @ # $ % ^ & * ( )).
-	-- The others get a free lowercase letter or symbol.
+	-- F1-F10 are the US layout's Shift + 1-0 (! @ # $ % ^ & * ( )), F11 and
+	-- F12 { and }.
+	-- A new key takes a free lowercase letter or symbol.
 	-- Never " or \ (JSON escapes them).
 	local KEY_DEFAULT, KEY_NONE = 95, 126
 	local key_char, char_key = {}, {}
 	for code, char in next, {
 		[8] = "b", [9] = "t", [16] = "s", [17] = "c", [18] = "a", [20] = "l",
-		[32] = " ", [46] = "d", [91] = "w", [92] = "r", [113] = "@",
-		[186] = ";", [188] = ",", [190] = ".", [191] = "/",
-		[219] = "[", [220] = "|", [221] = "]", [222] = "'",
+		[27] = "e", [32] = " ", [35] = "n", [36] = "h", [45] = "i", [46] = "d",
+		[91] = "w", [92] = "r", [93] = "m",
+		[112] = "!", [113] = "@", [114] = "#", [115] = "$", [116] = "%", [117] = "^",
+		[118] = "&", [119] = "*", [120] = "(", [121] = ")", [122] = "{", [123] = "}",
+		[186] = ";", [187] = "=", [188] = ",", [189] = "-", [190] = ".", [191] = "/",
+		[192] = "`", [219] = "[", [220] = "|", [221] = "]", [222] = "'", [223] = "+",
+		[226] = "<",
 	} do
 		key_char[code] = char
 	end
