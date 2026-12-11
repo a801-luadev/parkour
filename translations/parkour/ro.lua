@@ -49,9 +49,15 @@ translations.ro = {
 
 	-- Miscellaneous
 	afk_popup = "\n<p align='center'><font size='30'><bv><b>EȘTI ÎN MODUL AFK</b></bv>\nMIȘCĂ-TE PENTRU A JUCA</font>\n\n<font size='30'><u><t>Reamintire:</t></u></font>\n\n<font size='15'><r>Jucătorii cu o linie roșie deasupra lor nu doresc ajutor!\nTrolling/blocarea altor jucători în parkour NU este permisă!<d>\nAlătură-te <cep><a href='event:discord'>serverului nostru de discord</a></cep>!\nVrei să contribui cu cod? Vizitează <cep><a href='event:github'>pagina noastră github</a></cep>\nAi o hartă bună? Posteaz-o în <cep><a href='event:map_submission'>firul pentru hărți parkour</a></cep>\nVerifică <cep><a href='event:forum'>firul oficial</a></cep> pentru mai multe informații!\nAjută-ne <cep><a href='event:donate'>donând!</a></cep>",
-	options = "<p align='center'><font size='20'>Opțiuni Parkour</font></p>\n\nFolosește <b>QWERTY</b> (oprește dacă <b>AZERTY</b>)\n\nFolosește scurtătura <J><a href='event:keyboardmort:'><u><b>%s</b></u></a></J> pentru <b>/mort</b> (oprește pentru <b>DEL</b>)\n\nArată-ți cooldown-urile pentru puteri\n\nArată butonul de puteri\n\nArată butonul de ajutor\n\nArată anunțurile de completare a hărților\n\nArată simbolul de „fără ajutor”\n\nDisable all UI (leaderboard, help, shop etc.) hotkeys",
+	options = "Opțiuni Parkour",
+	option_qwerty = "Folosește <b>QWERTY</b> (oprește dacă <b>AZERTY</b>)",
+	option_cooldowns = "Arată-ți cooldown-urile pentru puteri",
+	option_buttons = "Arată butonul de puteri",
+	option_welcome = "Arată butonul de ajutor",
+	option_announcements = "Arată anunțurile de completare a hărților",
+	option_nohelp = "Arată simbolul de „fără ajutor”",
 	cooldown = "<v>[#] <r>Așteaptă câteva secunde pentru a face asta din nou.",
-	power_options = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'>tastatură <b>QWERTY</b>\n\n<b>Ascunde</b> numărul hărților completate\n\nPune <b>tasta obișnuită</b>",
+	option_private_maps = "<b>Ascunde</b> numărul hărților completate",
 	unlock_power = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><p align='center'>Completează <v>%s</v> hărți<font size='5'>\n\n</font>pentru a debloca<font size='5'>\n\n</font><v>%s</v>",
 	unlock_power_rank = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><p align='center'>Fii pe locul <v>%s</v><font size='5'>\n\n</font>pentru a debloca<font size='5'>\n\n</font><v>%s</v>",
 	maps_info = "<p align='center'><font size='13' face='Lucida Console,Liberation Mono,Courier New'><b><v>%s</v></b><font size='5'>\n\n</font>Hărți completate",

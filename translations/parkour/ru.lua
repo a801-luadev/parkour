@@ -93,9 +93,15 @@ translations.ru = {
 
 	-- Miscellaneous
 	afk_popup = "\n<p align='center'><font size='30'><bv><b>ВЫ В РЕЖИМЕ АФК</b></bv>\nНажмите клавишу передвижения, чтобы возродиться</font>\n\n<font size='30'><u><t>Напоминания:</t></u></font>\n\n<font size='15'><r>Игроки с красной линией над их именами не хотят помощи!\nТроллинг/блокировка пути другим игрокам запрещены!<d>\nПрисоединяйтесь к нашему дискорд серверу! <cep><a href='event:discord'>Дискорд сервер</a></cep>!\nХотите внести собственный вклад в код? Смотрите наш <cep><a href='event:github'>репозиторий github</a></cep>\nУ Вас есть хорошая карта, которую можно отправить? Разместите её в нашей <cep><a href='event:map_submission'>теме для публикации карт </a></cep>\nПроверьте наш <cep><a href='event:forum'>официальный пост</a></cep> для большей информации!\nПоддержите нас <cep><a href='event:donate'>здесь!</a></cep>",
-	options = "<p align='center'><font size='20'>Параметры Паркура</font></p>\n\nИспользуйте <b>раскладку QWERTY</b> на клавиатуре\n(отключить если <b>AZERTY</b>)\nИспользуйте <J><a href='event:keyboardmort:'><u><b>%s</b></u></a></J> горячую клавишу <b>/mort</b> (отключить <b>DEL</b>)\n\nПоказать Ваше время перезарядки\n\nПоказать кнопки интерфейса\n\nПриветственное сообщение\n\nПоказать объявление о завершении карты\n\nПоказать символ \"помощь не нужна\"\n\nОтключить все горячие клавиши пользовательского интерфейса\n(таблица лидеров, помощь, магазин и т.д.)",
+	options = "Параметры Паркура",
+	option_qwerty = "Используйте <b>раскладку QWERTY</b> на клавиатуре (отключить если <b>AZERTY</b>)",
+	option_cooldowns = "Показать Ваше время перезарядки",
+	option_buttons = "Показать кнопки интерфейса",
+	option_welcome = "Приветственное сообщение",
+	option_announcements = "Показать объявление о завершении карты",
+	option_nohelp = "Показать символ \"помощь не нужна\"",
 	cooldown = "<v>[#] <r>Подождите несколько минут, чтобы повторить действие.",
-	power_options = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><b>QWERTY</b> клавиатура\n\n<b>Скрыть</b> Подсчет карт\n\n<b>дефолт клавиша</b>",
+	option_private_maps = "<b>Скрыть</b> Подсчет карт",
 	unlock_power = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><p align='center'>Пройденные <v>%s</v> карты<font size='5'>\n\n</font>разблокированы<font size='5'>\n\n</font><v>%s</v>",
 	unlock_power_rank = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><p align='center'>Ранг <v>%s</v><font size='5'>\n\n</font>разблокирован<font size='5'>\n\n</font><v>%s</v>",
 	maps_info = "<p align='center'><font size='13' face='Lucida Console,Liberation Mono,Courier New'><b><v>%s</v></b><font size='5'>\n\n</font>Пройденые карты",

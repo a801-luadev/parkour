@@ -201,9 +201,15 @@ translations.jp = {
 
 	-- Miscellaneous
 	afk_popup = "\n<p align='center'><font size='30'><bv><b>AFKモードに入りました。</b></bv>\n復活するためには動いてください。</font>\n\n<font size='30'><u><t>リマインダー：</t></u></font>\n\n<font size='15'><r>名前の下に赤い線があるプレイヤーは助けを求めていません。\n他のプレイヤーの邪魔をしてはいけません。<d>\nParkourの<cep><a href='event:discord'>Discordサーバー</a></cep>に入ってみてください！\nコードで貢献したい場合、私たちの<cep><a href='event:github'>githubリポジトリ</a></cep>をご覧ください。\n提出したい良いマップはありますか。 Parkourの<cep><a href='event:map_submission'>マップ投稿トピック</a></cep>に投稿してください。 \n詳しくは私たちの<cep><a href='event:forum'>公式トピック</a></cep>をチェックしてみてください。\n<cep><a href='event:donate'>寄付</a></cep>して私たちを応援してください。",
-	options = "<p align='center'><font size='20'>設定</font></p>\n\n <b>QWERTY</b>キーボードを使用する（<b>AZERTY</b>の場合は無効にする）\n\n<b>/mort</b>のホットキーを「<J><a href='event:keyboardmort:'><u><b>%s</b></u></a></J>」にする(無効にすると「<b>DEL</b>」になる)\n\nパワーのクールダウンを表示する\n\nインターフェイスのボタンを表示する\n\n歓迎のメッセージ\n\nマップクリアの発表を表示する\n\n「ヘルプなし」の印をつける\n\nすべてのインターフェースのホットキーを無効にする（リーダーボード、ヘルプ、ショップ、など。）",
+	options = "設定",
+	option_qwerty = "<b>QWERTY</b>キーボードを使用する（<b>AZERTY</b>の場合は無効にする）",
+	option_cooldowns = "パワーのクールダウンを表示する",
+	option_buttons = "インターフェイスのボタンを表示する",
+	option_welcome = "歓迎のメッセージ",
+	option_announcements = "マップクリアの発表を表示する",
+	option_nohelp = "「ヘルプなし」の印をつける",
 	cooldown = "<v>[#] <r>もう一度実行する前に、数秒待ってください。",
-	power_options = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><b>QWERTY</b>キーボード\n\nマップの数を<b>非表示</b>\n\n<b>デフォルト・キー</b>を使用する",
+	option_private_maps = "マップの数を<b>非表示</b>",
 	unlock_power = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><p align='center'><v>%s</v>マップをクリアして<font size='5'>\n\n</font><v>%s</v><font size='5'>\n\n</font>をゲット",
 	unlock_power_rank = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><p align='center'>ランキング<v>%s</v>で<font size='5'>\n\n</font><v>%s</v><font size='5'>\n\n</font>をゲット",
 	maps_info = "<p align='center'><font size='13' face='Lucida Console,Liberation Mono,Courier New'><b><v>%s</v></b><font size='5'>\n\n</font>クリアしたマップ",

@@ -229,10 +229,16 @@ translations.tr = {
 
 	-- Miscellaneous
 	afk_popup = "\n<p align='center'><font size='30'><bv><b>AFK MODDASIN</b></bv>\nYENİDEN DOĞMAK İÇİN HAREKET ET. </font>\n\n<font size='30'><u><t>Hatırlatıcılar:</t></u></font>\n\n<font size='15'><r>Üzerinde kırmızı çizgi olan oyuncular yardım istemiyordur!\nParkurdaki diğer oyuncuları trollemek/engellemek YASAKTIR!<d>\n<cep><a href='event:discord'>Discord</a></cep>'umuza katıl!\nKodumuza katkıda bulunmak mı istiyorsun? <cep><a href='event:github'>Github depomuza</a></cep> bir bak\nSunacak iyi bir haritanız mı var? <cep><a href='event:map_submission'>Harita öneri başlığımıza</a></cep> gönderin!\nDaha fazla bilgi için<cep><a href='event:forum'>resmi başlığımıza</a></cep> bakın!\nBizi desteklemek için <cep><a href='event:donate'>bağış yap!</a></cep>",
-	options = "<p align='center'><font size='20'>Parkur ayarları</font></p>\n\n<b>QWERTY</b> klavye kullan (Kapatıldığında <b>AZERTY</b> klavye kullanılır).\n\n<b>/mort</b>'un kısayolu <J><a href='event:keyboardmort:'><u><b>%s</b></u></a></J> tuşudur (<b>DELETE</b> tuşu olması için kapat.).\n\nBeceri bekleme sürelerini göster.\n\nArayüz butonlarını göster.\n\nKarşılama mesajı\n\nHarita bitirme duyurularını göster.\n\nYardım istemiyorum simgesini göster.\n\nTüm arayüzler (liderlik tablosu, yardım, market vb.) için kısayol tuşlarını devre dışı bırak.",
+	options = "Parkur ayarları",
+	option_qwerty = "<b>QWERTY</b> klavye kullan (Kapatıldığında <b>AZERTY</b> klavye kullanılır).",
+	option_cooldowns = "Beceri bekleme sürelerini göster.",
+	option_buttons = "Arayüz butonlarını göster.",
+	option_welcome = "Karşılama mesajı",
+	option_announcements = "Harita bitirme duyurularını göster.",
+	option_nohelp = "Yardım istemiyorum simgesini göster.",
 	cooldown = "<v>[#] <r>Bunu tekrar yapmadan önce birkaç saniye bekleyin",
 	event_over = "<j>Etkinlik eşyalarınızın süresi doldu ve <v>%s coine dönüştürüldü.",
-	power_options = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><b>QWERTY</b> Klavye\n\nTamamlanan harita sayısını <b>gizle</b>\n\n<b>Varsayılan tuşu</b> kullan",
+	option_private_maps = "Tamamlanan harita sayısını <b>gizle</b>",
 	unlock_power = "<font size='5'>\n\n</font>Kilidi açmak için<font size='13' face='Lucida Console,Liberation Mono,Courier New'><p align='center'><v>%s</v> harita tamamlayınız<font size='5'>\n\n</font><v>%s</v>",
 	unlock_power_rank = "<font size='5'>\n\n</font>Kilidi açmak için<font size='13' face='Lucida Console,Liberation Mono,Courier New'><p align='center'>sıralamanız <v>%s</v> olmalıdır<font size='5'>\n\n</font><v>%s</v>",
 	maps_info = "<p align='center'><font size='13' face='Lucida Console,Liberation Mono,Courier New'><b><v>%s</v></b><font size='5'>\n\n</font>Tamamlanmış Harita",

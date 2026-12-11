@@ -93,9 +93,15 @@ translations.fr = {
 
 	-- Miscellaneous
 	afk_popup = "\n<p align='center'><font size='30'><bv><b>VOUS ÊTES DÉSORMAIS AFK</b></bv>\nBOUGEZ POUR REAPPARAÎTRE</font>\n\n<font size='30'><u><t>Rappels:</t></u></font>\n\n<font size='15'><r>Les joueurs avec une ligne rouge au-dessus d'eux ne veulent pas d'aide!\nTroller/bloquer des joueurs est interdit dans parkour!<d>\nRejoins notre <cep><a href='event:discord'>serveur Discord</a></cep>!\nEnvie de contribuer au code? Viens voir notre <cep><a href='event:github'>GitHub</a></cep>\nTu as une bonne carte à nous proposer? Viens la poster sur notre <cep><a href='event:map_submission'>sujet de proposition de cartes</a></cep>\nJettes un oeil à notre <cep><a href='event:forum'>sujet officiel</a></cep> pour plus d'informations!\nSoutiens le module en faisant un <cep><a href='event:donate'>don!</a></cep>",
-	options = "<p align='center'><font size='20'>Options de Parkour</font></p>\n\nUtiliser le clavier <b>QWERTY</b> (désactiver si votre clavier est en <b>AZERTY</b>)\n\nUtiliser <J><a href='event:keyboardmort:'><u><b>%s</b></u></a></J> comme raccourci pour <b>/mort</b> (désactiver pour <b>DEL</b>)\n\nAffiche le temps de recharge de vos compétences\n\nMontrer les boutons d'interface\n\nMessage de bienvenue\n\nAffiche les annonces des cartes achevées\n\nAffichage d'un indicateur pour ne pas être aidé.\n\nDésactiver les touches de contrôle pour tous les interfaces (classement, aide, magasin, etc.)",
+	options = "Options de Parkour",
+	option_qwerty = "Utiliser le clavier <b>QWERTY</b> (désactiver si votre clavier est en <b>AZERTY</b>)",
+	option_cooldowns = "Affiche le temps de recharge de vos compétences",
+	option_buttons = "Montrer les boutons d'interface",
+	option_welcome = "Message de bienvenue",
+	option_announcements = "Affiche les annonces des cartes achevées",
+	option_nohelp = "Affichage d'un indicateur pour ne pas être aidé.",
 	cooldown = "<v>[#] <r>Attends quelques secondes avant de pouvoir recommencer.",
-	power_options = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'>Clavier <b>QWERTY</b>\n\n<b>Cacher</b> le nombre de cartes\n\n<b>Touche original</b>",
+	option_private_maps = "<b>Cacher</b> le nombre de cartes",
 	unlock_power = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><p align='center'>Complète <v>%s</v> maps<font size='5'>\n\n</font>pour débloquer le pouvoir<font size='5'>\n\n</font><v>%s</v>",
 	unlock_power_rank = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><p align='center'>Rang <v>%s</v> requis<font size='5'>\n\n</font>pour débloquer le pouvoir<font size='5'>\n\n</font><v>%s</v>",
 	maps_info = "<p align='center'><font size='11' face='Lucida Console,Liberation Mono,Courier New'><b><v>%s</v></b><font size='5'>\n\n</font>Maps complétées",

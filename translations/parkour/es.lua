@@ -191,9 +191,15 @@ translations.es = {
 
 	-- Miscellaneous
 	afk_popup = "\n<p align='center'><font size='30'><bv><b>ESTÁS EN MODO AFK</b></bv>\nMUÉVETE PARA REAPARECER</font>\n\n<font size='30'><u><t>Recordatorios:</t></u></font>\n\n<font size='15'><r>¡Los jugadores con una línea roja sobre ellos no quieren ayuda!\n¡Trollear/bloquear a otros jugadores en parkour NO está permitido!<d>\n¡Únete a nuestro <cep><a href='event:discord'>servidor de discord</a></cep>!\n¿Quieres contribuir con código? Vé a nuestro <cep><a href='event:github'>repositorio de github</a></cep>\n¿Tienes un buen mapa para enviar? Envíalo a nuestro <cep><a href='event:map_submission'>hilo de presentaciones de mapas</a></cep>\n¡Checkea nuestro <cep><a href='event:forum'>hilo oficial</a></cep> para más información!\n¡Ayúdanos <cep><a href='event:donate'>donando!</a></cep>",
-	options = "<p align='center'><font size='20'>Opciones de Parkour</font></p>\n\nUsar teclado <b>QWERTY</b> (desactivar si usas <b>AZERTY</b>)\n\nUsar la tecla <J><a href='event:keyboardmort:'><u><b>%s</b></u></a></J> como atajo para <b>/mort</b> (desactivar si usas <b>DEL</b>)\n\nMostrar tiempos de espera de tus poderes\n\nMostrar botones de interfaz\n\nMensaje de bienvenida\n\nMostrar mensajes al completar un mapa\n\nMostrar indicador para no recibir ayuda\n\nDesactivar teclas para todas las interfaces (ranking, ayuda, tienda, etc.)",
+	options = "Opciones de Parkour",
+	option_qwerty = "Usar teclado <b>QWERTY</b> (desactivar si usas <b>AZERTY</b>)",
+	option_cooldowns = "Mostrar tiempos de espera de tus poderes",
+	option_buttons = "Mostrar botones de interfaz",
+	option_welcome = "Mensaje de bienvenida",
+	option_announcements = "Mostrar mensajes al completar un mapa",
+	option_nohelp = "Mostrar indicador para no recibir ayuda",
 	cooldown = "<v>[#] <r>Espera unos segundos antes de hacer eso de nuevo.",
-	power_options = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'>Teclado <b>QWERTY</b>\n\n<b>Esconder</b> cantidad de mapas\n\nUsar <b>tecla original</b>",
+	option_private_maps = "<b>Esconder</b> cantidad de mapas",
 	unlock_power = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><p align='center'>Completa <v>%s</v> mapas<font size='5'>\n\n</font>para desbloquear<font size='5'>\n\n</font><v>%s</v>",
 	unlock_power_rank = "<font size='13' face='Lucida Console,Liberation Mono,Courier New'><p align='center'>Posición <v>%s</v><font size='5'>\n\n</font>para desbloquear<font size='5'>\n\n</font><v>%s</v>",
 	maps_info = "<p align='center'><font size='13' face='Lucida Console,Liberation Mono,Courier New'><b><v>%s</v></b><font size='5'>\n\n</font>Mapas Completados",
