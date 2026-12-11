@@ -1,31 +1,29 @@
-name: Compile the module
+name: Release the build
 
-on: [push]
+on:
+  push:
+    branches: ['master']
+
+permissions:
+  contents: write
 
 jobs:
-  build:
-    if: "contains(github.event.head_commit.message, '[build]')"
+  release:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2.4.0
-    - name: Set up Python 3.7
-      uses: actions/setup-python@v1
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
       with:
-        python-version: 3.7
-    - name: Pull changes
+        python-version: '3.12'
+    - name: Build
       run: |
-        git pull origin master
-    - name: Build the code
+        echo "VERSION=$(python builder.py)" >> "$GITHUB_ENV"
+    - name: Release
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
-        python builder.py
-    - name: Commit changes
-      run: |
-        git config --local user.email "action@github.com"
-        git config --local user.name "Auto Builder"
-        git add -f *
-        git commit -m "Generate build"
-    - name: Push
-      uses: ad-m/github-push-action@master
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        branch: ${{ github.ref }}
+        if gh release view "$VERSION" > /dev/null 2>&1; then
+          echo "$VERSION is already released"
+        else
+          gh release create "$VERSION" builds/latest.lua --target "$GITHUB_SHA" --title "$VERSION" --notes "Build of ${GITHUB_SHA} (${GITHUB_REF_NAME})"
+        fi

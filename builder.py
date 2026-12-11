@@ -92,14 +92,8 @@ else:
 		version = "unknown"
 	script = script.replace(b"__BUILD_VERSION__", version.encode())
 
-	# Create directory if it does not exist.
-	now = datetime.datetime.utcnow()
-	month_year = now.strftime("%m-%Y")
-	if not os.path.isdir("builds"):
-		os.mkdir("builds")
-	if not os.path.isdir("builds/" + month_year):
-		os.mkdir("builds/" + month_year)
-
 	# Save built script
+	os.makedirs("builds", exist_ok=True)
 	with open("builds/latest.lua", "wb") as file:
 		file.write(script)
+	print(version)
