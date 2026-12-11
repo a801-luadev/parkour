@@ -4,24 +4,25 @@ local interfaces = {
 	[72] = HelpInterface,
 	[76] = LeaderboardInterface,
 	[79] = OptionsInterface,
-	[80] = PowersInterface,
+	[80] = KeybindsInterface,
 	[190] = ShopInterface,
 	[188] = QuestsInterface,
 }
 -- hotkeys: keys bound all game, each toggles its interface or calls its fn.
 -- A hotkey's slot (keys.lua) is saved data, so it never changes.
 -- A default is a key name, or {QWERTY, AZERTY}.
+-- icon: the keybinds window's (the interface buttons' images and others).
 hotkeys = {
-	help = {name = "help", slot = 19, default = "H", interface = HelpInterface},
-	leaderboard = {name = "leaderboard", slot = 20, default = "L", interface = LeaderboardInterface},
-	options = {name = "settings", slot = 21, default = "O", interface = OptionsInterface},
-	powers = {name = "powers", slot = 22, default = "P", interface = PowersInterface},
-	shop = {name = "hotkey_shop", slot = 23, default = ".", interface = ShopInterface},
-	quests = {name = "hotkey_quests", slot = 24, default = ",", interface = QuestsInterface},
-	noHelp = {name = "hotkey_noHelp", slot = 25, default = "F"},
+	help = {name = "help", slot = 19, default = "H", interface = HelpInterface, icon = "17136f9eefd.png"},
+	leaderboard = {name = "leaderboard", slot = 20, default = "L", interface = LeaderboardInterface, icon = "img@199eabf292b"},
+	options = {name = "settings", slot = 21, default = "O", interface = OptionsInterface, icon = "1713705576b.png"},
+	powers = {name = "powers", slot = 22, default = "P", interface = KeybindsInterface, icon = "17136ef539e.png"},
+	shop = {name = "hotkey_shop", slot = 23, default = ".", interface = ShopInterface, icon = "18b597a932a.png"},
+	quests = {name = "hotkey_quests", slot = 24, default = ",", interface = QuestsInterface, icon = "18c3b94e9a4.png"},
+	noHelp = {name = "hotkey_noHelp", slot = 25, default = "F", icon = "1722eeef19f.png"},
 	kill = {
-		name = "hotkey_kill", slot = 26, default = "M",
-		extra = {slot = 27, default = "DEL", label = "hotkey_kill2"},
+		name = "hotkey_kill", slot = 26, default = "M", icon = "181dbfe8470.png",
+		extra = {slot = 27, default = "Del", label = "hotkey_kill2"},
 	},
 }
 interfaces_ordered = {_count = 0}
@@ -204,7 +205,7 @@ do
 		op = OptionsInterface,
 		shop = ShopInterface,
 		quests = QuestsInterface,
-		powers = PowersInterface,
+		powers = KeybindsInterface,
 	}
 	cmds.leaderboard = cmds.lb
 	cmds.options = cmds.op
@@ -473,7 +474,7 @@ onEvent("RawTextAreaCallback", function(id, player, callback)
 	elseif callback == "help_button" then
 		toggleInterface(HelpInterface, player)
 	elseif callback == "powers" then
-		toggleInterface(PowersInterface, player)
+		toggleInterface(KeybindsInterface, player)
 	elseif callback == "hideprofile" then
 		Profile:remove(player)
 	elseif callback == "shop_button" then

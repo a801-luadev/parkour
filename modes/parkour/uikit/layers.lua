@@ -28,16 +28,17 @@ end
 -- center: anchored at its center.
 -- scaleY: when it differs from scale.
 -- shown: {image id, image, target, x, y, scale, rotation, scaleY}
-function layers.setImage(layer, player, slot, image, target, x, y, scale, center, rotation, scaleY)
+function layers.setImage(layer, player, slot, image, target, x, y, scale, center, rotation, scaleY, alpha)
 	local images = layer.images[player]
 	if not images then
 		images = {}
 		layer.images[player] = images
 	end
 	scaleY = scaleY or scale
+	alpha = alpha or 1
 	local old = images[slot]
 	if old then
-		if old[2] == image and old[3] == target and old[4] == x and old[5] == y and old[6] == scale and old[7] == rotation and old[8] == scaleY then
+		if old[2] == image and old[3] == target and old[4] == x and old[5] == y and old[6] == scale and old[7] == rotation and old[8] == scaleY and old[9] == alpha then
 			return
 		end
 		tfm.exec.removeImage(old[1])
@@ -46,8 +47,8 @@ function layers.setImage(layer, player, slot, image, target, x, y, scale, center
 	if image then
 		local anchor = center and 0.5 or 0
 		images[slot] = {
-			tfm.exec.addImage(image, target, x, y, player, scale, scaleY, rotation or 0, 1, anchor, anchor),
-			image, target, x, y, scale, rotation, scaleY,
+			tfm.exec.addImage(image, target, x, y, player, scale, scaleY, rotation or 0, alpha, anchor, anchor),
+			image, target, x, y, scale, rotation, scaleY, alpha,
 		}
 	end
 end

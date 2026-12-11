@@ -121,17 +121,22 @@ do
 		return list and list[slot]
 	end
 
+	-- the slot on a player's key (nil: none)
+	function slotAt(player, code)
+		local list = keyOwner[player]
+		return list and list[code]
+	end
+
 	-- the hotkey a player's key fires
 	function hotkeyAt(player, code)
-		local list = keyOwner[player]
-		local slot = list and list[code]
+		local slot = slotAt(player, code)
 		return slot and keySlots[slot].hotkey
 	end
 
 	-- sets a slot and binds its key.
-	-- A key another slot holds is taken from it: that slot gets no key, and
-	-- the player is told.
-	-- Returns false for a key that can't be saved.
+	-- A key another slot holds is taken from it, and that slot gets no key.
+	-- Returns false for a key that can't be saved, else true and the slot
+	-- the key was taken from.
 	function setKey(player, slot, value)
 		local file = players_file[player]
 		if not file or not slotKey[player] then return false end
@@ -141,23 +146,18 @@ do
 		free(player, slot)
 
 		local code = value == 1 and defaultCode(file, slot) or value > 1 and value
+		local holder = code and keyOwner[player][code]
+		if holder then
+			free(player, holder)
+			file:keySet(holder, 0)
+		end
 		if code then
-			local holder = keyOwner[player][code]
-			if holder then
-				free(player, holder)
-				file:keySet(holder, 0)
-				sendChatFmt(translatedMessage(
-					"key_taken", player,
-					keyboard.bindings[code] or code,
-					translatedMessage(keySlots[holder].label, player)
-				), player)
-			end
 			place(player, slot, code)
 		end
 
 		savePlayerData(player)
 		bindPowers(player, powers_bound)
-		return true
+		return true, holder
 	end
 
 	-- sets the keyboard layout, moving the slots on a default that differs

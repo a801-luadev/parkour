@@ -241,10 +241,9 @@ powers = {
 		id = 1, slot = 1,
 		isVisual = true,
 
-		small = "173db50edf6.png", big = "173db512e9c.png", -- icons
-		lockedSmall = "173db51091f.png", lockedBig = "173db5151fd.png",
-		smallX = 0, smallY = -10,
-		bigX = 0, bigY = -10,
+		icon = "173db50edf6.png", -- the keybinds window's icons
+		lockedIcon = "173db51091f.png",
+		iconScale = 0.95,
 
 		cooldown = nil,
 		default = "SPACE",
@@ -262,10 +261,8 @@ powers = {
 		id = 2, slot = 2,
 		isVisual = true,
 
-		small = "173db21af6a.png", big = "173db214773.png",
-		lockedSmall = "173db21d270.png", lockedBig = "173db217990.png",
-		smallX = 0, smallY = 0,
-		bigX = 0, bigY = 0,
+		icon = "173db21af6a.png",
+		lockedIcon = "173db21d270.png",
 
 		cooldown_img = "17127e682ff.png",
 
@@ -280,10 +277,8 @@ powers = {
 		name = "snowball", maps = 15,
 		id = 3, slot = 3,
 
-		small = "173db1165c1.png", big = "173db111ba4.png",
-		lockedSmall = "173db118b89.png", lockedBig = "173db114395.png",
-		smallX = 0, smallY = 0,
-		bigX = 0, bigY = 0,
+		icon = "173db1165c1.png",
+		lockedIcon = "173db118b89.png",
 
 		cooldown_img = "17127e6674c.png",
 
@@ -305,10 +300,9 @@ powers = {
 		name = "balloon", maps = 20,
 		id = 4, slot = 4,
 
-		small = "173db033fb8.png", big = "173db02a545.png",
-		lockedSmall = "173db039519.png", lockedBig = "173db035f01.png",
-		smallX = 0, smallY = -10,
-		bigX = 0, bigY = 0,
+		icon = "173db033fb8.png",
+		lockedIcon = "173db039519.png",
+		iconScale = 0.8,
 
 		cooldown_img = "17127e5b2d5.png",
 
@@ -341,10 +335,8 @@ powers = {
 		id = 5, slot = 5,
 		isVisual = true,
 
-		small = "173db226b7a.png", big = "173db21f2b7.png",
-		lockedSmall = "173db22ee81.png", lockedBig = "173db223336.png",
-		smallX = 10, smallY = 0,
-		bigX = 0, bigY = 0,
+		icon = "173db226b7a.png",
+		lockedIcon = "173db22ee81.png",
 
 		cooldown_img = "17127e73965.png",
 
@@ -357,10 +349,8 @@ powers = {
 		name = "smallbox", maps = 50,
 		id = 6, slot = 6,
 
-		small = "173db0ecb64.png", big = "173db0cd7fb.png",
-		lockedSmall = "173db0d3c0b.png", lockedBig = "173db0d172b.png",
-		smallX = 10, smallY = 0,
-		bigX = 0, bigY = 0,
+		icon = "1752b1b1cc6.png",
+		lockedIcon = "img@1a26d4130db",
 
 		cooldown_img = "17127e77dbe.jpg",
 
@@ -378,10 +368,8 @@ powers = {
 		name = "cloud", maps = 100,
 		id = 7, slot = 7,
 
-		small = "173db14a1d6.png", big = "173db145497.png",
-		lockedSmall = "173db15baf3.png", lockedBig = "173db15868b.png",
-		smallX = 0, smallY = 10,
-		bigX = 0, bigY = 20,
+		icon = "173db14a1d6.png",
+		lockedIcon = "173db15baf3.png",
 
 		cooldown_img = "17127e5f927.png",
 
@@ -399,10 +387,8 @@ powers = {
 		name = "rip", maps = 700,
 		id = 8, slot = 8,
 
-		small = "173db33e169.png", big = "173db33602c.png",
-		lockedSmall = "173db3407b0.png", lockedBig = "173db33ac9c.png",
-		smallX = 0, smallY = 0,
-		bigX = 0, bigY = 0,
+		icon = "173db33e169.png",
+		lockedIcon = "173db3407b0.png",
 
 		cooldown_img = "17127e69ea4.png",
 
@@ -420,10 +406,8 @@ powers = {
 		name = "choco", maps = 1500,
 		id = 9, slot = 9,
 
-		small = "173db2812bc.png", big = "173db27b241.png",
-		lockedSmall = "173db2853a0.png", lockedBig = "173db27dba6.png",
-		smallX = 0, smallY = 0,
-		bigX = 0, bigY = 0,
+		icon = "173db2812bc.png",
+		lockedIcon = "173db2853a0.png",
 
 		cooldown_img = "17127fc6b27.png",
 
@@ -448,10 +432,8 @@ powers = {
 		name = "bigBox", maps = 2500,
 		id = 10, slot = 10,
 
-		small = "173db0ecb64.png", big = "173db0cd7fb.png",
-		lockedSmall = "173db0d3c0b.png", lockedBig = "173db0d172b.png",
-		smallX = 0, smallY = 0,
-		bigX = 0, bigY = 0,
+		icon = "173db0ecb64.png",
+		lockedIcon = "173db0d3c0b.png",
 
 		cooldown_img = "17127e77dbe.jpg",
 
@@ -469,10 +451,8 @@ powers = {
 		name = "trampoline", maps = 4000,
 		id = 11, slot = 11,
 
-		small = "173db3307ed.png", big = "173db3288d3.png",
-		lockedSmall = "173db3335b7.png", lockedBig = "173db32e496.png",
-		smallX = 0, smallY = 0,
-		bigX = 0, bigY = 0,
+		icon = "173db3307ed.png",
+		lockedIcon = "173db3335b7.png",
 
 		cooldown_img = "171cd9f5188.png",
 
@@ -490,10 +470,8 @@ powers = {
 		name = "pig", maps = 5000,
 		id = 12, slot = 12,
 
-		small = "173deea75bd.png", big = "173deea2cc0.png",
-		lockedSmall = "173deea9a02.png", lockedBig = "173deea4edc.png",
-		smallX = 0, smallY = 20,
-		bigX = 0, bigY = 15,
+		icon = "173deea75bd.png",
+		lockedIcon = "173deea9a02.png",
 
 		cooldown_img = "1741cfb9868.png",
 
@@ -561,10 +539,8 @@ powers = {
 		id = 13, slot = 13,
 		noChairCooldown = true,
 
-		small = "18a1f4da09f.png", big = "18a1f4d198c.png",
-		lockedSmall = "18a1f563110.png", lockedBig = "18a1f4e3528.png",
-		smallX = 0, smallY = 10,
-		bigX = 0, bigY = 20,
+		icon = "18a1f4da09f.png",
+		lockedIcon = "18a1f563110.png",
 
 		cooldown_img = "18a1f569408.png",
 
@@ -599,10 +575,8 @@ powers = {
 		name = "sink", ranking = 70,
 		id = 14, slot = 14,
 
-		small = "173deeb1e05.png", big = "173deeac174.png",
-		lockedSmall = "173deeb3dac.png", lockedBig = "173deeaf781.png",
-		smallX = 0, smallY = 10,
-		bigX = 5, bigY = 10,
+		icon = "173deeb1e05.png",
+		lockedIcon = "173deeb3dac.png",
 
 		cooldown_img = "1741cfd281e.png",
 
@@ -627,10 +601,8 @@ powers = {
 		name = "toilet", ranking = 56,
 		id = 15, slot = 28,
 
-		small = "173db3f2c95.png", big = "173db3f0d81.png",
-		lockedSmall = "173deeb3dac.png", lockedBig = "173deeaf781.png",
-		smallX = 0, smallY = -10,
-		bigX = 10, bigY = 0,
+		icon = "173db3f2c95.png",
+		lockedIcon = "img@1a26d62bca6",
 
 		cooldown_img = "171cd9e02d3.png",
 
@@ -658,10 +630,8 @@ powers = {
 		name = "bathtub", ranking = 42,
 		id = 16, slot = 29,
 
-		small = "173deeb8924.png", big = "173deeb6576.png",
-		lockedSmall = "173deeb3dac.png", lockedBig = "173deeaf781.png",
-		smallX = 0, smallY = 5,
-		bigX = 5, bigY = 10,
+		icon = "173deeb8924.png",
+		lockedIcon = "img@1a26d62b51a",
 
 		cooldown_img = "1741cfd8396.png",
 
@@ -690,11 +660,9 @@ powers = {
 		name = "ladder", ranking = 28,
 		id = 17, slot = 15,
 
-		small = "img@19461bc077d", big = "img@19461bc077d",
-		lockedSmall = "img@19530ca5bbe", lockedBig = "img@19530ca5bbe",
-		smallScale = 0.75,
-		smallX = 15, smallY = 10,
-		bigX = 20, bigY = 0,
+		icon = "img@19461bc077d",
+		lockedIcon = "img@19530ca5bbe",
+		iconScale = 0.6,
 
 		cooldown_img = "img@19461bc077d",
 		cooldown_scale = 0.4,
@@ -718,10 +686,8 @@ powers = {
 		name = "chair", ranking = 14,
 		id = 18, slot = 16,
 
-		small = "1745a769e88.png", big = "1745a765105.png",
-		lockedSmall = "1745a76c506.png", lockedBig = "1745a7675e6.png",
-		smallX = 0, smallY = 10,
-		bigX = 10, bigY = 10,
+		icon = "1745a769e88.png",
+		lockedIcon = "1745a76c506.png",
 
 		cooldown_img = "17459a21979.png",
 
@@ -748,10 +714,8 @@ powers = {
 		id = 19, slot = 18,
 		isVisual = true,
 
-		small = "150ab0c288e.png", big = "150ab0c288e.png",
-		lockedSmall = "150ab0c288e.png", lockedBig = "150ab0c288e.png",
-		smallX = 0, smallY = 0,
-		bigX = 0, bigY = 0,
+		icon = "150ab0c288e.png",
+		lockedIcon = "150ab0c288e.png",
 
 		default = "F2",
 
@@ -1064,8 +1028,6 @@ function powerUnlocked(player, power)
 	return players_file[player].c >= power.maps
 end
 
--- Binds or unbinds the keys of a player's triggers, the same keys both ways
--- as long as the triggers don't change in between
 local function bindTriggers(player, triggers, active)
 	bindKeyboard(player, 0, true, active)
 	bindKeyboard(player, 2, true, active)
@@ -1257,8 +1219,8 @@ onEvent("Keyboard", function(player, key, down, x, y, vx, vy)
 	if mapIsAboutToChange then return end
 
 	local trigger = keys.triggers[player][key]
-	-- Esc closes the open windows instead
-	if trigger and not (key == 27 and Window.anyOpen(player)) then
+	-- no powers while a window is open (Esc closes it)
+	if trigger and not Window.anyOpen(player) then
 		local chairCd = victory[player] > os.time() and
 			chair_pos and ((x - chair_pos[1]) ^ 2 + (y - chair_pos[2]) ^ 2) <= 10000
 		local onlyVisual = disable_powers or submode == "smol"
@@ -1268,7 +1230,7 @@ end)
 
 onEvent("Mouse", function(player, x, y)
 	if not victory[player] or not players_file[player] then return end
-	if mapIsAboutToChange then return end
+	if mapIsAboutToChange or Window.anyOpen(player) then return end
 
 	local power = powers.teleport
 	local chairCd = victory[player] > os.time() and
@@ -1293,14 +1255,12 @@ onEvent("GameStart", function()
 	for id = 1, #powers do
 		power = powers[id]
 		powers[power.name] = power
-		-- the old powers window draws a shop power with its shop image
+		-- a shop power is drawn with its shop image
 		if power.shop then
 			item = table.findBy(shop_items[TAB.powers], "id", power.shop)
 			item.power = power
-			power.small, power.big = item.img, item.img
-			power.lockedSmall, power.lockedBig = item.img, item.img
-			power.smallScale = item.shop_scale
-			power.smallX, power.smallY, power.bigX, power.bigY = 0, 0, 0, 0
+			power.icon, power.lockedIcon = item.img, item.img
+			power.iconScale = item.shop_scale
 		end
 	end
 end)
