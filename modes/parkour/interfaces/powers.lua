@@ -54,16 +54,7 @@ do
 		:addTextArea({
 			canUpdate = true,
 			text = function(self, player, power)
-				local completed = players_file[player].c
-				local pos = leaderboard[player] or max_leaderboard_rows + 1
-				local cond
-				if powers[power].ranking then
-					cond = pos <= powers[power].ranking
-				else
-					cond = completed >= powers[power].maps
-				end
-
-				if cond then
+				if powers[power].shop or powerUnlocked(player, powers[power]) then
 					return ""
 				end
 
@@ -188,17 +179,10 @@ do
 				Keyboard:update(player, Keyboard.args[player][1], nil, keyname)
 			end
 
-			local completed = players_file[player].c
-			local pos = leaderboard[player] or max_leaderboard_rows + 1
 			local img, cond
 			if powers[power - 1] then
-				if powers[power - 1].ranking then
-					cond = pos <= powers[power - 1].ranking
-				else
-					cond = completed >= powers[power - 1].maps
-				end
-
 				img = powers[power - 1]
+				cond = powerUnlocked(player, img)
 				images[player][1] = tfm.exec.addImage(
 					img[(not cond) and "lockedSmall" or "small"],
 					":2", self.x + 240 - img.smallX, self.y + 50 + img.smallY, player,
@@ -206,26 +190,16 @@ do
 				)
 			end
 
-			if powers[power].ranking then
-				cond = pos <= powers[power].ranking
-			else
-				cond = completed >= powers[power].maps
-			end
-
 			img = powers[power]
+			cond = powerUnlocked(player, img)
 			images[player][2] = tfm.exec.addImage(
 				img[(not cond) and "lockedBig" or "big"],
 				":3", self.x + 300 + img.bigX, self.y + 30 + img.bigY, player
 			)
 
 			if powers[power + 1] then
-				if powers[power + 1].ranking then
-					cond = pos <= powers[power + 1].ranking
-				else
-					cond = completed >= powers[power + 1].maps
-				end
-
 				img = powers[power + 1]
+				cond = powerUnlocked(player, img)
 				images[player][3] = tfm.exec.addImage(
 					img[(not cond) and "lockedSmall" or "small"],
 					":4", self.x + 380 + img.smallX, self.y + 50 + img.smallY, player,

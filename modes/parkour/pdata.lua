@@ -6,7 +6,7 @@
 -- Each name starts with what it works on:
 --   ec      event coins: ec[id], 0 to ecLimit; ev, the event run they're from
 --   power   shop powers: powers (ids) and powuse (their uses, 0 for no
---           limit) side by side; cpower, the equipped one
+--           limit) side by side
 --   skin    skins: skins (bought) and cskins (equipped), bitfields
 --   tester  tester mode: every item owned, equips kept apart, never saved
 --   hour    maps completed in the last hour: hour, hour_r
@@ -132,7 +132,7 @@ do
 	---------------------------------------------------------------- tester
 
 	-- tester mode (!skins tester, set, new): every skin and power owned, and
-	-- equips kept here ([tab] = id, power = id) instead of the data
+	-- equips kept here ([tab] = id) instead of the data
 	local testskins = newSessionTable(players_file)
 
 	function pdataFunctions.testerOn(file)
@@ -159,9 +159,9 @@ do
 		end
 	end
 
-	-- the default power (1) is everyone's; owners and testers have them all
+	-- owners and testers own every power
 	function pdataFunctions.powerOwns(file, id)
-		if id == 1 or file.ownshop or testskins[file] then
+		if file.ownshop or testskins[file] then
 			return true
 		end
 		return powerIndex(file, id) ~= nil
@@ -179,7 +179,7 @@ do
 	-- with n uses (0: no limit), and one that runs out is taken. Returns true
 	-- when the data changed.
 	function pdataFunctions.powerAdd(file, id, n)
-		if id == 1 or file.ownshop or testskins[file] then return end
+		if file.ownshop or testskins[file] then return end
 
 		local index = powerIndex(file, id)
 		if not index then
@@ -201,44 +201,12 @@ do
 		return true
 	end
 
-	-- takes a bought power; the default is equipped if it was
 	function pdataFunctions.powerTake(file, id)
 		local index = powerIndex(file, id)
 		if not index or file.ownshop or testskins[file] then return end
 
 		table.remove(file.powers, index)
 		table.remove(file.powuse, index)
-		if file.cpower == id then
-			file.cpower = 1
-		end
-		return true
-	end
-
-	-- the equipped power: a tester's pick, or cpower
-	function pdataFunctions.powerEquipped(file)
-		local test = testskins[file]
-		return test and test.power or file.cpower
-	end
-
-	function pdataFunctions.powerEquip(file, id)
-		if file:powerEquipped() == id or not file:powerOwns(id) then return end
-		local test = testskins[file]
-		if test then
-			test.power = id
-		else
-			file.cpower = id
-		end
-		return true
-	end
-
-	-- back to the default power; a tester's pick of it is dropped instead
-	function pdataFunctions.powerUnequip(file, id)
-		local test = testskins[file]
-		if test and test.power == id then
-			test.power = nil
-		else
-			file.cpower = 1
-		end
 		return true
 	end
 

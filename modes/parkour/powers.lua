@@ -210,266 +210,29 @@ local function spawnSkinObj(when, player, tab, ...)
 	return spawnSkinObj2(when, nil, skin, tab, ...)
 end
 
-local shop_powers = {}
-shop_powers[1] = {
-	name = "snowball",
-	cooldown_img = "17127e6674c.png",
-	cooldown = 12500,
+-- removes a power's ground, and its image and object if it has them
+local function despawnGround(id, img, obj)
+	tfm.exec.removePhysicObject(id)
+	if img then tfm.exec.removeImage(img) end
+	if obj then tfm.exec.removeObject(obj) end
+end
 
-	cond = function(player, key, down, x, y)
-		return not isAieMap
-	end,
-
-	fnc = function(self, player, key, down, x, y)
-		local right = facing[player]
-		return spawnSkinObj(5000, player, TAB.snowball, x + (right and 20 or -20), y, right and 0 or 180, right and 10 or -10, 0, false, {
-			contactListener = true,
-		})
-	end
-}
-shop_powers[2] = {
-	name = "snowmouse",
-	cooldown_img = "1507c1da0e8.png",
-	cooldown_scale = 0.36,
-	cooldown = 15000,
-
-	fnc = function(self, player, key, down, x, y)
-		local id = allocateId("textarea", 1000, 10000)
-		local antiGrav = map_gravity <= 0
-		local img = tfm.exec.addImage("1507c1da0e8.png", "_101", x, y - 10, nil, 0.8, 0.8 * (antiGrav and -1 or 1), 0, 1, 0.5, antiGrav and -0.5 or 0.5)
-		local img2 = tfm.exec.addImage("img@194284eba8d", "!101", x, y - 10, nil, 0.5, 0.5, math.random(400) / 100, 1, 0.5, 0.5)
-
-		local g1 = allocateId("ground", 1000, 10000)
-		local g2 = allocateId("ground", 1000, 10000)
-		local g3 = allocateId("ground", 1000, 10000)
-		local j1 = allocateId("joint", 1000, 10000)
-		local j2 = allocateId("joint", 1000, 10000)
-		local j3 = allocateId("joint", 1000, 10000)
-
-		tfm.exec.addPhysicObject(g1, x, y, {
-			type = 14,
-			miceCollision = false,
-			groundCollision = false,
-		})
-		tfm.exec.addPhysicObject(g2, x, y - 20, {
-			type = 14,
-			miceCollision = false,
-			groundCollision = false,
-			dynamic = true,
-			mass = 1,
-			foreground = true,
-		})
-		tfm.exec.addPhysicObject(g3, x, y - 40, {
-			type = 14,
-			miceCollision = false,
-			groundCollision = false,
-			dynamic = true,
-			mass = 1,
-		})
-
-		tfm.exec.addImage("img@194284eba8d", "+" .. g2, 0, 0, nil, 0.5, 0.5, math.random(400) / 100, 1, 0.5, 0.5)
-
-		tfm.exec.addJoint(j1, g2, g1, {type = 1, axis = "0,1"})
-		tfm.exec.addJoint(j2, g3, g1, {
-			type = 3, forceMotor = 50, speedMotor = 1,
-			point1 = x .. "," .. (y - 30),
-		})
-		tfm.exec.addJoint(j3, g3, g2, {type = 0})
-
-		ui.addTextArea(id, "<a href='event:freeze'>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", nil, x - 32, y - 26, 64, 56, 0, 0, 0)
-		addNewTimer(self.cooldown, self.despawn, id, img, img2, g1, g2, g3)
-	end,
-
-	despawn = function(id, img, img2, g1, g2, g3)
-		ui.removeTextArea(id)
-		tfm.exec.removeImage(img)
-		tfm.exec.removeImage(img2)
-		tfm.exec.removePhysicObject(g1)
-		tfm.exec.removePhysicObject(g2)
-		tfm.exec.removePhysicObject(g3)
-	end
-}
-shop_powers[3] = {
-	name = "ghost",
-	cooldown_img = "149c068e42f.png",
-	cooldown_scale = 0.5,
-	cooldown = 2 * 60 * 1000,
-	noChairCooldown = true,
-
-	cond = function(player, key, down, x, y)
-		return not ghost[player] and not golem[player]
-	end,
-
-	fnc = function(self, player, key, down, x, y)
-		local scale = facing[player] and 1 or -1
-		ghost[player] = tfm.exec.addImage("16ddff86413.png", "%" .. player, 0, 0, nil, scale, 1, 0, 1, scale * 0.5, 0.5)
-		tfm.exec.setPlayerGravityScale(player, 0, 0)
-		updatePlayerCollision(player)
-		bindKeyboard(player, 1, true, true)
-		bindKeyboard(player, 3, true, true)
-	end
-}
-shop_powers[4] = {
-	name = "campfire",
-	cooldown_img = "173dee98c61.png",
-	cooldown_scale = 0.4,
-	cooldown = 30000,
-
-	fnc = function(self, player, key, down, x, y)
-		local id = allocateId("textarea", 1000, 10000)
-		local antiGrav = map_gravity <= 0
-		local img = tfm.exec.addImage("17426539be5.png", "_101", x, y, nil, 1, antiGrav and -1 or 1, 0, 1, 0.5, antiGrav and -0.5 or 0.5)
-		ui.addTextArea(id, "<a href='event:emote:11'>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", nil, x - 32, y - 26, 64, 56, 0, 0, 0)
-		addNewTimer(self.cooldown, self.despawn, img, id)
-	end,
-
-	despawn = function(img, id)
-		tfm.exec.removeImage(img)
-		ui.removeTextArea(id)
-	end
-}
-shop_powers[5] = {
-	name = "booster",
-	booster_image = "img@1943409e46e",
-	cooldown_img = "img@1943409e46e",
-	cooldown_scale = 0.5,
-	cooldown = 10 * 1000,
-	despawn_time = 30 * 1000,
-
-	fnc = function(self, player, key, down, x, y, vx, vy)
-		local right = facing[player]
-		local id = allocateId("bonus", 1000, 10000)
-		local angle = vx and vy and (vx ~= 0 or vy ~= 0) and math.atan2(vy, vx) or (right and 0 or math.pi)
-		x = x + (right and 20 or -20)
-		local img = {}
-		local boost = {angle,x,y,img}
-		booster[id] = boost
-		power_users.booster[id] = {}
-		for target in next, in_room do
-			img[target] = tfm.exec.addImage(self.booster_image, "!99", x, y, target, 1, 1, angle, 1, 0.5, 0.5)
-			tfm.exec.addBonus(0, boost[2], boost[3], id, 0, false, target)
-		end
-		addNewTimer(self.despawn_time, self.despawn, id)
-		return id
-	end,
-
-	despawn = function(id)
-		local boost = booster[id]
-		if not boost then return end
-		local img = boost[4]
-		for target in next, in_room do
-			tfm.exec.removeImage(img[target])
-		end
-		tfm.exec.removeBonus(id)
-		booster[id] = nil
-	end
-}
-shop_powers[6] = {
-	name = "arrow",
-	cooldown_img = "16d67f42439.png",
-	cooldown_scale = 0.7,
-	cooldown = 5000,
-
-	fnc = function(self, player, key, down, x, y)
-		despawnableObject(5000, 0, x, y + 5)
-	end
-}
-shop_powers[7] = {
-	name = "golem",
-	cooldown_img = "img@199beb124bf",
-	cooldown_scale = 0.5,
-	cooldown = 2 * 60 * 1000,
-	despawn_time = 30 * 1000,
-
-	cond = function(player, key, down, x, y)
-		local skinID = players_file[player]:skinPick(TAB.rip)
-		local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
-		return skin and not ghost[player] and not golem[player]
-	end,
-
-	fnc = function(self, player, key, down, x, y)
-		local skinID = players_file[player]:skinPick(TAB.rip)
-		local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
-		if not skin then return end
-		local imgID = tfm.exec.addImage(
-			skin.img or "img@196c5a94386",
-			"$" .. player,
-			0, 0, nil,
-			skin.scale or 1, skin.scale or 1, 0, 1,
-			skin.x or 0.5, skin.y or 0.52,
-			true
-		)
-		local since = golemStarted(player)
-		addNewTimer(self.despawn_time - 1000, self.fadeOutImage, imgID)
-		addNewTimer(self.despawn_time, self.despawn, player, since)
-
-		if golem_message_ts < os.time() then
-			golem_message_ts = os.time() + 5 * 60 * 1000
-			translatedChatMessage("golem_around", nil)
-		end
-	end,
-
-	fadeOutImage = function(imgID)
-		tfm.exec.removeImage(imgID, true)
-	end,
-
-	-- since: a golem that died, or a newer one, isn't this one
-	despawn = function(player, since)
-		if golem[player] ~= since then return end
-		golemEnded(player)
-		updatePlayerCollision(player)
-	end
-}
-shop_powers[8] = {
-	name = "golem_balloon",
-	cooldown_img = "img@199beb0acb7",
-	cooldown_scale = 0.5,
-	cooldown = 2 * 60 * 1000,
-	despawn_time = 30 * 1000,
-
-	cond = function(player, key, down, x, y)
-		local skinID = players_file[player]:skinPick(TAB.rip)
-		local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
-		return skin and not ghost[player] and not golem[player]
-	end,
-
-	fnc = function(self, player, key, down, x, y)
-		local skinID = players_file[player]:skinPick(TAB.balloon)
-		local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
-		if not skin then return end
-		local imgID = tfm.exec.addImage(
-			skin.img or skin.shop_img or "1752b1aa57c.png",
-			"$" .. player,
-			0, 0, nil,
-			skin.scale or 1, skin.scale or 1, 0, 1,
-			skin.x or 0.5, skin.y or 0.5,
-			true
-		)
-		local since = golemStarted(player)
-		addNewTimer(self.despawn_time - 1000, self.fadeOutImage, imgID)
-		addNewTimer(self.despawn_time, self.despawn, player, since)
-		tfm.exec.setPlayerGravityScale(player, 0.5, 0.5)
-
-		if golem_message_ts < os.time() then
-			golem_message_ts = os.time() + 5 * 60 * 1000
-			translatedChatMessage("golem_around", nil)
-		end
-	end,
-
-	fadeOutImage = function(imgID)
-		tfm.exec.removeImage(imgID, true)
-	end,
-
-	-- since: a newer golem isn't this one
-	despawn = function(player, since)
-		if golem[player] then
-			if golem[player] ~= since then return end
-			golemEnded(player)
-			updatePlayerCollision(player)
-		end
-		tfm.exec.setPlayerGravityScale(player, 1, 1)
-	end
-}
+-- turns a power's ground into water (its image goes), and returns whether
+-- it did
+local function groundToWater(id, img, x, y, width, height)
+	-- the map changed since
+	if not secondary_power_effects[id] then return false end
+	tfm.exec.removeImage(img)
+	tfm.exec.addPhysicObject(id, x, y, {
+		type = 9,
+		width = width,
+		height = height,
+		miceCollision = false,
+		groundCollision = false,
+		foreground = true
+	})
+	return true
+end
 
 -- in small x: positive -> towards the sides, negative -> towards the center
 powers = {
@@ -514,7 +277,7 @@ powers = {
 		end
 	},
 	[3] = {
-		name = "shop_power", maps = 15,
+		name = "snowball", maps = 15,
 		id = 3, slot = 3,
 
 		small = "173db1165c1.png", big = "173db111ba4.png",
@@ -524,25 +287,18 @@ powers = {
 
 		cooldown_img = "17127e6674c.png",
 
-		proxyFor = function(player)
-			local power_id = players_file[player]:powerEquipped()
-			local power = shop_powers[power_id]
-			return power
-		end,
+		cooldown = 12500,
 		default = "E",
 
-		fnc = function(player, key, down, x, y, vx, vy)
-			local file = players_file[player]
-			local id = file:powerEquipped()
-			local power = shop_powers[id]
-			if not power then return end
-			if not review_mode then
-				local updated = file:powerAdd(id, -1)
-				if updated then
-					savePlayerData(player)
-				end
-			end
-			return power:fnc(player, key, down, x, y, vx, vy)
+		cond = function(player, key, down, x, y)
+			return not isAieMap
+		end,
+
+		fnc = function(player, key, down, x, y)
+			local right = facing[player]
+			return spawnSkinObj(5000, player, TAB.snowball, x + (right and 20 or -20), y, right and 0 or 180, right and 10 or -10, 0, false, {
+				contactListener = true,
+			})
 		end
 	},
 	[4] = {
@@ -863,13 +619,8 @@ powers = {
 				contactListener = true,
 			})
 
-			addNewTimer(5000, powers.sink.despawn, id, img)
+			addNewTimer(5000, despawnGround, id, img)
 			return id
-		end,
-
-		despawn = function(id, img)
-			tfm.exec.removePhysicObject(id)
-			tfm.exec.removeImage(img)
 		end,
 	},
 	[15] = {
@@ -899,26 +650,8 @@ powers = {
 		end,
 
 		water = function(img, id, x, y)
-			if not secondary_power_effects[id] then return end
-
-			tfm.exec.removeImage(img)
-
-			local obj = addShamanObject(63, x, y)
-			tfm.exec.addPhysicObject(id, x, y - 20, {
-				type = 9,
-				width = 30,
-				height = 60,
-				miceCollision = false,
-				groundCollision = false,
-				foreground = true
-			})
-
-			addNewTimer(5000, powers.toilet.despawn, id, obj)
-		end,
-
-		despawn = function(id, obj)
-			tfm.exec.removePhysicObject(id)
-			tfm.exec.removeObject(obj)
+			if not groundToWater(id, img, x, y - 20, 30, 60) then return end
+			addNewTimer(5000, despawnGround, id, nil, addShamanObject(63, x, y))
 		end
 	},
 	[16] = {
@@ -949,24 +682,8 @@ powers = {
 		end,
 
 		water = function(img, id, x, y)
-			if not secondary_power_effects[id] then return end
-
-			tfm.exec.removeImage(img)
-
-			tfm.exec.addPhysicObject(id, x, y - 40, {
-				type = 9,
-				width = 90,
-				height = 80,
-				miceCollision = false,
-				groundCollision = false,
-				foreground = true
-			})
-
-			addNewTimer(5000, powers.bathtub.despawn, id)
-		end,
-
-		despawn = function(id, obj)
-			tfm.exec.removePhysicObject(id)
+			if not groundToWater(id, img, x, y - 40, 90, 80) then return end
+			addNewTimer(5000, despawnGround, id)
 		end
 	},
 	[17] = {
@@ -994,12 +711,7 @@ powers = {
 				miceCollision = false,
 			})
 			local img = tfm.exec.addImage("img@19461bc077d", "+" .. id, 0, 0, nil, 1, 1, 0, 1, 0.5, 0.5)
-			addNewTimer(5000, powers.ladder.despawn, img, id)
-		end,
-
-		despawn = function(img, id)
-			tfm.exec.removeImage(img)
-			tfm.exec.removePhysicObject(id)
+			addNewTimer(5000, despawnGround, id, img)
 		end
 	},
 	[18] = {
@@ -1027,13 +739,8 @@ powers = {
 				contactListener = true,
 			})
 
-			addNewTimer(14000, powers.chair.despawn, id, img)
+			addNewTimer(14000, despawnGround, id, img)
 			return id
-		end,
-
-		despawn = function(id, img)
-			tfm.exec.removePhysicObject(id)
-			tfm.exec.removeImage(img)
 		end
 	},
 	[19] = {
@@ -1076,6 +783,267 @@ powers = {
 			)
 		end
 	},
+
+	-- shop powers: `shop` is their id in shop_items[TAB.powers] and in
+	-- pdata's powers, and their slot is 28 + shop.
+	-- They have no default key.
+	[20] = {
+		name = "snowmouse", shop = 2,
+		id = 20, slot = 30,
+
+		cooldown_img = "1507c1da0e8.png",
+		cooldown_scale = 0.36,
+		cooldown = 15000,
+
+		fnc = function(player, key, down, x, y)
+			local id = allocateId("textarea", 1000, 10000)
+			local antiGrav = map_gravity <= 0
+			local img = tfm.exec.addImage("1507c1da0e8.png", "_101", x, y - 10, nil, 0.8, 0.8 * (antiGrav and -1 or 1), 0, 1, 0.5, antiGrav and -0.5 or 0.5)
+			local img2 = tfm.exec.addImage("img@194284eba8d", "!101", x, y - 10, nil, 0.5, 0.5, math.random(400) / 100, 1, 0.5, 0.5)
+
+			local g1 = allocateId("ground", 1000, 10000)
+			local g2 = allocateId("ground", 1000, 10000)
+			local g3 = allocateId("ground", 1000, 10000)
+			local j1 = allocateId("joint", 1000, 10000)
+			local j2 = allocateId("joint", 1000, 10000)
+			local j3 = allocateId("joint", 1000, 10000)
+
+			tfm.exec.addPhysicObject(g1, x, y, {
+				type = 14,
+				miceCollision = false,
+				groundCollision = false,
+			})
+			tfm.exec.addPhysicObject(g2, x, y - 20, {
+				type = 14,
+				miceCollision = false,
+				groundCollision = false,
+				dynamic = true,
+				mass = 1,
+				foreground = true,
+			})
+			tfm.exec.addPhysicObject(g3, x, y - 40, {
+				type = 14,
+				miceCollision = false,
+				groundCollision = false,
+				dynamic = true,
+				mass = 1,
+			})
+
+			tfm.exec.addImage("img@194284eba8d", "+" .. g2, 0, 0, nil, 0.5, 0.5, math.random(400) / 100, 1, 0.5, 0.5)
+
+			tfm.exec.addJoint(j1, g2, g1, {type = 1, axis = "0,1"})
+			tfm.exec.addJoint(j2, g3, g1, {
+				type = 3, forceMotor = 50, speedMotor = 1,
+				point1 = x .. "," .. (y - 30),
+			})
+			tfm.exec.addJoint(j3, g3, g2, {type = 0})
+
+			ui.addTextArea(id, "<a href='event:freeze'>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", nil, x - 32, y - 26, 64, 56, 0, 0, 0)
+			addNewTimer(powers.snowmouse.cooldown, powers.snowmouse.despawn, id, img, img2, g1, g2, g3)
+		end,
+
+		despawn = function(id, img, img2, g1, g2, g3)
+			ui.removeTextArea(id)
+			tfm.exec.removeImage(img)
+			tfm.exec.removeImage(img2)
+			tfm.exec.removePhysicObject(g1)
+			tfm.exec.removePhysicObject(g2)
+			tfm.exec.removePhysicObject(g3)
+		end
+	},
+	[21] = {
+		name = "ghost", shop = 3,
+		id = 21, slot = 31,
+
+		cooldown_img = "149c068e42f.png",
+		cooldown_scale = 0.5,
+		cooldown = 2 * 60 * 1000,
+		noChairCooldown = true,
+
+		cond = function(player, key, down, x, y)
+			return not ghost[player] and not golem[player]
+		end,
+
+		fnc = function(player, key, down, x, y)
+			local scale = facing[player] and 1 or -1
+			ghost[player] = tfm.exec.addImage("16ddff86413.png", "%" .. player, 0, 0, nil, scale, 1, 0, 1, scale * 0.5, 0.5)
+			tfm.exec.setPlayerGravityScale(player, 0, 0)
+			updatePlayerCollision(player)
+			bindKeyboard(player, 1, true, true)
+			bindKeyboard(player, 3, true, true)
+		end
+	},
+	[22] = {
+		name = "campfire", shop = 4,
+		id = 22, slot = 32,
+
+		cooldown_img = "173dee98c61.png",
+		cooldown_scale = 0.4,
+		cooldown = 30000,
+
+		fnc = function(player, key, down, x, y)
+			local id = allocateId("textarea", 1000, 10000)
+			local antiGrav = map_gravity <= 0
+			local img = tfm.exec.addImage("17426539be5.png", "_101", x, y, nil, 1, antiGrav and -1 or 1, 0, 1, 0.5, antiGrav and -0.5 or 0.5)
+			ui.addTextArea(id, "<a href='event:emote:11'>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", nil, x - 32, y - 26, 64, 56, 0, 0, 0)
+			addNewTimer(powers.campfire.cooldown, powers.campfire.despawn, img, id)
+		end,
+
+		despawn = function(img, id)
+			tfm.exec.removeImage(img)
+			ui.removeTextArea(id)
+		end
+	},
+	[23] = {
+		name = "booster", shop = 5,
+		id = 23, slot = 33,
+
+		booster_image = "img@1943409e46e",
+		cooldown_img = "img@1943409e46e",
+		cooldown_scale = 0.5,
+		cooldown = 10 * 1000,
+		despawn_time = 30 * 1000,
+
+		fnc = function(player, key, down, x, y, vx, vy)
+			local right = facing[player]
+			local id = allocateId("bonus", 1000, 10000)
+			local angle = vx and vy and (vx ~= 0 or vy ~= 0) and math.atan2(vy, vx) or (right and 0 or math.pi)
+			x = x + (right and 20 or -20)
+			local img = {}
+			local boost = {angle,x,y,img}
+			booster[id] = boost
+			power_users.booster[id] = {}
+			for target in next, in_room do
+				img[target] = tfm.exec.addImage(powers.booster.booster_image, "!99", x, y, target, 1, 1, angle, 1, 0.5, 0.5)
+				tfm.exec.addBonus(0, boost[2], boost[3], id, 0, false, target)
+			end
+			addNewTimer(powers.booster.despawn_time, powers.booster.despawn, id)
+			return id
+		end,
+
+		despawn = function(id)
+			local boost = booster[id]
+			if not boost then return end
+			local img = boost[4]
+			for target in next, in_room do
+				tfm.exec.removeImage(img[target])
+			end
+			tfm.exec.removeBonus(id)
+			booster[id] = nil
+		end
+	},
+	[24] = {
+		name = "arrow", shop = 6,
+		id = 24, slot = 34,
+
+		cooldown_img = "16d67f42439.png",
+		cooldown_scale = 0.7,
+		cooldown = 5000,
+
+		fnc = function(player, key, down, x, y)
+			despawnableObject(5000, 0, x, y + 5)
+		end
+	},
+	[25] = {
+		name = "golem", shop = 7,
+		id = 25, slot = 35,
+
+		cooldown_img = "img@199beb124bf",
+		cooldown_scale = 0.5,
+		cooldown = 2 * 60 * 1000,
+		despawn_time = 30 * 1000,
+
+		cond = function(player, key, down, x, y)
+			local skinID = players_file[player]:skinPick(TAB.rip)
+			local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
+			return skin and not ghost[player] and not golem[player]
+		end,
+
+		fnc = function(player, key, down, x, y)
+			local skinID = players_file[player]:skinPick(TAB.rip)
+			local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
+			if not skin then return end
+			local imgID = tfm.exec.addImage(
+				skin.img or "img@196c5a94386",
+				"$" .. player,
+				0, 0, nil,
+				skin.scale or 1, skin.scale or 1, 0, 1,
+				skin.x or 0.5, skin.y or 0.52,
+				true
+			)
+			local since = golemStarted(player)
+			addNewTimer(powers.golem.despawn_time - 1000, powers.golem.fadeOutImage, imgID)
+			addNewTimer(powers.golem.despawn_time, powers.golem.despawn, player, since)
+
+			if golem_message_ts < os.time() then
+				golem_message_ts = os.time() + 5 * 60 * 1000
+				translatedChatMessage("golem_around", nil)
+			end
+		end,
+
+		fadeOutImage = function(imgID)
+			tfm.exec.removeImage(imgID, true)
+		end,
+
+		-- since: a golem that died, or a newer one, isn't this one
+		despawn = function(player, since)
+			if golem[player] ~= since then return end
+			golemEnded(player)
+			updatePlayerCollision(player)
+		end
+	},
+	[26] = {
+		name = "golem_balloon", shop = 8,
+		id = 26, slot = 36,
+
+		cooldown_img = "img@199beb0acb7",
+		cooldown_scale = 0.5,
+		cooldown = 2 * 60 * 1000,
+		despawn_time = 30 * 1000,
+
+		cond = function(player, key, down, x, y)
+			local skinID = players_file[player]:skinPick(TAB.rip)
+			local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
+			return skin and not ghost[player] and not golem[player]
+		end,
+
+		fnc = function(player, key, down, x, y)
+			local skinID = players_file[player]:skinPick(TAB.balloon)
+			local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
+			if not skin then return end
+			local imgID = tfm.exec.addImage(
+				skin.img or skin.shop_img or "1752b1aa57c.png",
+				"$" .. player,
+				0, 0, nil,
+				skin.scale or 1, skin.scale or 1, 0, 1,
+				skin.x or 0.5, skin.y or 0.5,
+				true
+			)
+			local since = golemStarted(player)
+			addNewTimer(powers.golem_balloon.despawn_time - 1000, powers.golem_balloon.fadeOutImage, imgID)
+			addNewTimer(powers.golem_balloon.despawn_time, powers.golem_balloon.despawn, player, since)
+			tfm.exec.setPlayerGravityScale(player, 0.5, 0.5)
+
+			if golem_message_ts < os.time() then
+				golem_message_ts = os.time() + 5 * 60 * 1000
+				translatedChatMessage("golem_around", nil)
+			end
+		end,
+
+		fadeOutImage = function(imgID)
+			tfm.exec.removeImage(imgID, true)
+		end,
+
+		-- since: a newer golem isn't this one
+		despawn = function(player, since)
+			if golem[player] then
+				if golem[player] ~= since then return end
+				golemEnded(player)
+				updatePlayerCollision(player)
+			end
+			tfm.exec.setPlayerGravityScale(player, 1, 1)
+		end
+	},
 }
 
 -- triggers: each player's power keys while bound (bindNecessary)
@@ -1085,9 +1053,10 @@ keys = {
 	held = {},
 }
 
--- a player has a power from its map count or rank, and every power in
--- review and anniversary rooms
 function powerUnlocked(player, power)
+	-- a shop power while it's bought
+	if power.shop then return players_file[player]:powerOwns(power.shop) end
+	-- the others from their rank or map count, all in these rooms
 	if review_mode or is_anniversary then return true end
 	if power.ranking then
 		return (leaderboard[player] or max_leaderboard_rows + 1) <= power.ranking
@@ -1191,8 +1160,7 @@ local function addTracklist(power, player, x, y, id)
 end
 
 do
-local function usePower(player, _power, key, down, x, y, chairCd, onlyVisual, vx, vy, variant)
-	local power = _power.proxyFor and _power.proxyFor(player) or _power
+local function usePower(player, power, key, down, x, y, chairCd, onlyVisual, vx, vy, variant)
 
 	if key == -1 then -- mouse click
 		if power.click and not power.click[player] and keys.held[player] then
@@ -1219,9 +1187,22 @@ local function usePower(player, _power, key, down, x, y, chairCd, onlyVisual, vx
 	local id
 
 	if key == -1 then -- mouse click
-		id = _power.fnc(player, x, y)
+		id = power.fnc(player, x, y)
 	else
-		id = _power.fnc(player, key, down, x, y, vx, vy, variant)
+		id = power.fnc(player, key, down, x, y, vx, vy, variant)
+	end
+
+	-- a shop power's use is spent, except in review rooms
+	if power.shop and not review_mode then
+		local file = players_file[player]
+		if file:powerAdd(power.shop, -1) then
+			savePlayerData(player)
+			-- the last one took it: bound again without it
+			if not file:powerOwns(power.shop) then
+				unbind(player)
+				bindNecessary(player)
+			end
+		end
 	end
 
 	addTracklist(power, player, x, y, id)
@@ -1307,8 +1288,19 @@ onEvent("GameStart", function()
 			error("power " .. id .. ": no power " .. (id - 1))
 		end
 	end
+	local power, item
 	for id = 1, #powers do
-		powers[ powers[id].name ] = powers[id]
+		power = powers[id]
+		powers[power.name] = power
+		-- the old powers window draws a shop power with its shop image
+		if power.shop then
+			item = table.findBy(shop_items[TAB.powers], "id", power.shop)
+			item.power = power
+			power.small, power.big = item.img, item.img
+			power.lockedSmall, power.lockedBig = item.img, item.img
+			power.smallScale = item.shop_scale
+			power.smallX, power.smallY, power.bigX, power.bigY = 0, 0, 0, 0
+		end
 	end
 end)
 
@@ -1569,7 +1561,7 @@ onEvent("PlayerBonusGrabbed", function(player, bonus)
 		tfm.exec.removeImage(boost[4][player], true)
 	end
 	-- a faded one stays where it was, removed with the others on despawn
-	boost[4][player] = tfm.exec.addImage(shop_powers[5].booster_image, "!99", boost[2], boost[3], player, 1, 1, boost[1], 0.3, 0.5, 0.5)
+	boost[4][player] = tfm.exec.addImage(powers.booster.booster_image, "!99", boost[2], boost[3], player, 1, 1, boost[1], 0.3, 0.5, 0.5)
 	local vx, vy = math.cos(boost[1]), math.sin(boost[1])
 	tfm.exec.movePlayer(player, 0, 0, true, vx * 120, vy * 120, true)
 	addRunFlag(player, 16)

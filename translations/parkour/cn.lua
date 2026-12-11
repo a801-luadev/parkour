@@ -351,7 +351,6 @@ translations.cn = {
 	campfire = "營火",
 	chair = "椅子",
 	link = "伴侣",
-	shop_power = "自定義能力",
 	ladder = "梯子",
 }
 translations.ch = translations.cn

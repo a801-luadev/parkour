@@ -359,7 +359,6 @@ translations.tr = {
 	campfire = "Kamp Ateşi",
 	chair = "Sandalye",
 	link = "Ruh ikizi",
-	shop_power = "Market Becerisi",
 	ladder = "Merdiven",
 	stop = "Durdur",
 }

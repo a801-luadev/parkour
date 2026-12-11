@@ -310,6 +310,5 @@ translations.jp = {
 	campfire = "焚き火",
 	chair = "椅子",
 	link = "パートナー",
-	shop_power = "ショップ・パワー",
 	ladder = "はしご",
 }

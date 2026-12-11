@@ -196,8 +196,11 @@ do
 			return file:skinOwns(item.id)
 		end
 
+		-- a power is equipped while it has a key (powers.lua sets item.power)
 		local function isEquipped(file, item, tab)
-			if tab == TAB.powers then return file:powerEquipped() == item.id end
+			if tab == TAB.powers then
+				return file:powerOwns(item.id) and file:keySlot(item.power.slot) > 1
+			end
 			return file:skinIsEquipped(item.id)
 		end
 
@@ -331,18 +334,16 @@ do
 			savePlayerData(player)
 		end
 
-		-- equip or unequip an owned item
+		-- equip or unequip an owned skin, or open an owned power's keys
 		local function clickLabel(player, file, item, tab)
 			if tab == TAB.event or not owns(file, item, tab) then return end
+			if tab == TAB.powers then
+				eventChatCommand(player, "powers " .. item.power.id)
+				return
+			end
 			if isEquipped(file, item, tab) then
-				if tab == TAB.powers then return end
 				file:skinUnequip(item.id)
-			elseif tab == TAB.powers then
-				file:powerEquip(item.id)
 			else
-				if tab == TAB.snowball then
-					file:powerEquip(1)
-				end
 				file:skinEquip(item.id)
 			end
 			unsaved_equip[player] = true
@@ -403,7 +404,9 @@ do
 					ids, seen = {}, {}
 					equipped = tab ~= TAB.powers and file:skinEquipped(tab)
 					if tab == TAB.powers then
-						ids[1] = file.cpower
+						for index=1, shop_items[tab]._len do
+							ids[index] = shop_items[tab][index].id
+						end
 					elseif #equipped == 0 then
 						ids[1] = default_skins_by_cat[tab]
 					else
@@ -412,8 +415,8 @@ do
 						end
 						table.sort(ids)
 					end
-					if file:testerOn() then
-						ids[#ids + 1] = tab == TAB.powers and file:powerEquipped() or file:skinPick(tab)
+					if tab ~= TAB.powers and file:testerOn() then
+						ids[#ids + 1] = file:skinPick(tab)
 					end
 					for index=1, #ids do
 						item = not seen[ids[index]] and itemOf(tab, ids[index])
@@ -524,25 +527,29 @@ do
 				":12", x + 39, y + 35, scale, true, rotation
 			)
 
-			-- the label: equip / equipped (a click unequips), a power's uses
-			-- for a purchase, how many event coins; testers see the id too
+			-- the label
 			local label, action
 			if tab == TAB.event then
+				-- how many event coins
 				label = "x" .. file:ecGet(item.id)
 			elseif owned then
+				-- equip / equipped: a click equips or unequips a skin, and
+				-- opens a power's keys
 				if not isEquipped(file, item, tab) then
 					label, action = ctx.equip, true
 				else
 					label = ctx.equipped
 					-- not the tab's default when it's on as the tab has nothing else
-					action = tab ~= TAB.powers and not (#file:skinEquipped(tab) == 0 and default_skins_by_cat[tab] == item.id)
+					action = tab == TAB.powers or not (#file:skinEquipped(tab) == 0 and default_skins_by_cat[tab] == item.id)
 				end
 				if action then
 					label = "<a href='event:shop_label:" .. k .. "'>" .. label .. "</a>"
 				end
 			elseif tab == TAB.powers and item.uses then
+				-- the uses a purchase gives
 				label = "<j>x" .. item.uses .. "</j>"
 			end
+			-- testers see the id too
 			if ctx.marked then
 				local id = "<rose>" .. item.id .. "</rose>"
 				label = not label and id or owned and label .. " " .. id or id .. " " .. label

@@ -226,6 +226,5 @@ translations.pl = {
 	campfire = "Ognisko",
 	chair = "Krzesło",
 	link = "Partner/ka",
-	shop_power = "Pokaż Moce",
 	ladder = "Drabina",
 }

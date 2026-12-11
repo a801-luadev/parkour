@@ -307,6 +307,5 @@ translations.es = {
 	campfire = "Fogata",
 	chair = "Silla",
 	link = "Pareja",
-	shop_power = "Poderes de la tienda",
 	ladder = "Escalera",
 }

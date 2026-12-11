@@ -524,6 +524,16 @@ local data_migrations = {
 			end
 			pdataFunctions.keySet(data, i, code)
 		end
+		-- Slot 3 fired the equipped shop power (cpower) and is snowball's now.
+		-- That power's slot (28 + its id, no default) gets slot 3's key, and
+		-- snowball gets none.
+		local cpower = tonumber(data.cpower)
+		if cpower and cpower >= 2 and cpower <= 8 then
+			local code = pdataFunctions.keySlot(data, 3)
+			pdataFunctions.keySet(data, 28 + cpower, code == 1 and 69 or code)
+			pdataFunctions.keySet(data, 3, 0)
+		end
+		data.cpower = nil
 		if menu_off then
 			for slot=19, 24 do
 				pdataFunctions.keySet(data, slot, 0)

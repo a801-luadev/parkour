@@ -112,7 +112,7 @@ do
 	for name, currency in next, shop_currencies do EC[name] = currency.id end
 end
 -- the power whose settings a tab's gear opens
-shop_tab_to_power = { 6, 10, 11, 4, 9, 7, 8, 3, 3 }
+shop_tab_to_power = { 6, 10, 11, 4, 9, 7, 8, 3, 20 }
 shop_items = {
 	[0] = { -- Event
 	},
@@ -133,12 +133,6 @@ shop_items = {
 	{ -- snowball
 	},
 	{ -- shop power
-		{
-			price = 0,
-			img = "173db111ba4.png",
-			id = 1,
-			shop_scale = 0.6,
-		},
 		{
 			price = 0,
 			img = "1507c1da0e8.png",
@@ -850,14 +844,13 @@ do
 			"\tcskins = %s\n" ..
 			"\tpowers = %s\n" ..
 			"\tpowuse = %s\n" ..
-			"\tcpower = %s\n" ..
 			"\townshop = %s\n" ..
 			"\ttester = %s",
 			player, target,
 			tostring(pdata.coins), table.concat(pdata.ec, ' '),
 			table.concat(pdata.skinIds(pdata.skins), ' '), table.concat(pdata.skinIds(pdata.cskins), ' '),
 			table.concat(pdata.powers, ' '), table.concat(pdata.powuse, ' '),
-			tostring(pdata.cpower), tostring(pdata.ownshop), tostring(pdata:testerOn())
+			tostring(pdata.ownshop), tostring(pdata:testerOn())
 		)
 		return true
 	end
@@ -1185,21 +1178,17 @@ do
 	end
 
 	pactions.equip = true
-	-- equip / unequip / set <id> [power]: a skin (its tab is its own), or a power
+	-- equip / unequip / set <id>: a skin (its tab is its own)
 	function actions.equip(player, args)
 		local target, pdata = args.target, args.pdata
 		local id = tonumber(args[3])
-		local kind = args[4] and args[4]:lower()
-		if not id or kind and kind ~= "power" then
-			sendChatFmt("Usage: !%s %s %s [id] (power)", player, args[0], args[1], args[2])
+		if not id then
+			sendChatFmt("Usage: !%s %s %s [id]", player, args[0], args[1], args[2])
 			return true
 		end
-		local power = kind == "power"
 
 		if args.action == "unequip" then
-			if power then
-				pdata:powerUnequip(id)
-			elseif not pdata:skinUnequip(id) then
+			if not pdata:skinUnequip(id) then
 				sendChatFmt("<r>Not equipped", player)
 				return true
 			end
@@ -1208,13 +1197,7 @@ do
 				setTester(target, pdata, true)
 			end
 
-			local done
-			if power then
-				done = pdata:powerEquip(id)
-			else
-				done = pdata:skinEquip(id)
-			end
-			if not done then
+			if not pdata:skinEquip(id) then
 				sendChatFmt("<r>Can't equip it", player)
 				return -- log anyway because tester mode is enabled
 			end

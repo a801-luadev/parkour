@@ -352,7 +352,6 @@ translations.br = {
 	campfire = "Fogueira",
 	chair = "Cadeira",
 	link = "Alma gêmea",
-	shop_power = "Poder da loja",
 	ladder = "Escada",
 	stop = "Pare",
 }
