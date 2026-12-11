@@ -871,101 +871,107 @@ powers = {
 			tfm.exec.removePhysicObject(id)
 			tfm.exec.removeImage(img)
 		end,
-
-		upgrades = {
-			{
-				name = "toilet", ranking = 56,
-				id = 14,
-
-				small = "173db3f2c95.png", big = "173db3f0d81.png",
-				smallX = 0, smallY = -10,
-				bigX = 10, bigY = 0,
-
-				cooldown_img = "171cd9e02d3.png",
-
-				fnc = function(player, key, down, x, y)
-					local id = allocateId("ground", 1000, 10000)
-					local img = tfm.exec.addImage("171cd3eddf1.png", "_101", x - 20, y - 20)
-					tfm.exec.addPhysicObject(id, x, y + 13, {
-						type = 14,
-						friction = 0.3,
-						width = 30
-					})
-					secondary_power_effects[id] = true
-					addNewTimer(5000, powers.toilet.water, img, id, x, y)
-				end,
-
-				water = function(img, id, x, y)
-					if not secondary_power_effects[id] then return end
-
-					tfm.exec.removeImage(img)
-
-					local obj = addShamanObject(63, x, y)
-					tfm.exec.addPhysicObject(id, x, y - 20, {
-						type = 9,
-						width = 30,
-						height = 60,
-						miceCollision = false,
-						groundCollision = false,
-						foreground = true
-					})
-
-					addNewTimer(5000, powers.toilet.despawn, id, obj)
-				end,
-
-				despawn = function(id, obj)
-					tfm.exec.removePhysicObject(id)
-					tfm.exec.removeObject(obj)
-				end
-			},
-			{
-				name = "bathtub", ranking = 42,
-				id = 14,
-
-				small = "173deeb8924.png", big = "173deeb6576.png",
-				smallX = 0, smallY = 5,
-				bigX = 5, bigY = 10,
-
-				cooldown_img = "1741cfd8396.png",
-
-				fnc = function(player, key, down, x, y)
-					local id = allocateId("ground", 1000, 10000)
-					local img = tfm.exec.addImage("17426f98ce6.png", "!1", x - 48, y - 65)
-					tfm.exec.addPhysicObject(id, x, y + 13, {
-						type = 14,
-						friction = 0.3,
-						width = 80
-					})
-					secondary_power_effects[id] = true
-					addNewTimer(5000, powers.bathtub.water, img, id, x, y)
-				end,
-
-				water = function(img, id, x, y)
-					if not secondary_power_effects[id] then return end
-
-					tfm.exec.removeImage(img)
-
-					tfm.exec.addPhysicObject(id, x, y - 40, {
-						type = 9,
-						width = 90,
-						height = 80,
-						miceCollision = false,
-						groundCollision = false,
-						foreground = true
-					})
-
-					addNewTimer(5000, powers.bathtub.despawn, id)
-				end,
-
-				despawn = function(id, obj)
-					tfm.exec.removePhysicObject(id)
-				end
-			},
-		}
 	},
 	[15] = {
+		name = "toilet", ranking = 56,
+		id = 15, slot = 28,
+
+		small = "173db3f2c95.png", big = "173db3f0d81.png",
+		lockedSmall = "173deeb3dac.png", lockedBig = "173deeaf781.png",
+		smallX = 0, smallY = -10,
+		bigX = 10, bigY = 0,
+
+		cooldown_img = "171cd9e02d3.png",
+
+		cooldown = 30000,
+		default = ";",
+
+		fnc = function(player, key, down, x, y)
+			local id = allocateId("ground", 1000, 10000)
+			local img = tfm.exec.addImage("171cd3eddf1.png", "_101", x - 20, y - 20)
+			tfm.exec.addPhysicObject(id, x, y + 13, {
+				type = 14,
+				friction = 0.3,
+				width = 30
+			})
+			secondary_power_effects[id] = true
+			addNewTimer(5000, powers.toilet.water, img, id, x, y)
+		end,
+
+		water = function(img, id, x, y)
+			if not secondary_power_effects[id] then return end
+
+			tfm.exec.removeImage(img)
+
+			local obj = addShamanObject(63, x, y)
+			tfm.exec.addPhysicObject(id, x, y - 20, {
+				type = 9,
+				width = 30,
+				height = 60,
+				miceCollision = false,
+				groundCollision = false,
+				foreground = true
+			})
+
+			addNewTimer(5000, powers.toilet.despawn, id, obj)
+		end,
+
+		despawn = function(id, obj)
+			tfm.exec.removePhysicObject(id)
+			tfm.exec.removeObject(obj)
+		end
+	},
+	[16] = {
+		name = "bathtub", ranking = 42,
+		id = 16, slot = 29,
+
+		small = "173deeb8924.png", big = "173deeb6576.png",
+		lockedSmall = "173deeb3dac.png", lockedBig = "173deeaf781.png",
+		smallX = 0, smallY = 5,
+		bigX = 5, bigY = 10,
+
+		cooldown_img = "1741cfd8396.png",
+
+		cooldown = 30000,
+		-- AZERTY's 222 is left of 1, so its key next to Enter instead
+		default = {"'", "\\"},
+
+		fnc = function(player, key, down, x, y)
+			local id = allocateId("ground", 1000, 10000)
+			local img = tfm.exec.addImage("17426f98ce6.png", "!1", x - 48, y - 65)
+			tfm.exec.addPhysicObject(id, x, y + 13, {
+				type = 14,
+				friction = 0.3,
+				width = 80
+			})
+			secondary_power_effects[id] = true
+			addNewTimer(5000, powers.bathtub.water, img, id, x, y)
+		end,
+
+		water = function(img, id, x, y)
+			if not secondary_power_effects[id] then return end
+
+			tfm.exec.removeImage(img)
+
+			tfm.exec.addPhysicObject(id, x, y - 40, {
+				type = 9,
+				width = 90,
+				height = 80,
+				miceCollision = false,
+				groundCollision = false,
+				foreground = true
+			})
+
+			addNewTimer(5000, powers.bathtub.despawn, id)
+		end,
+
+		despawn = function(id, obj)
+			tfm.exec.removePhysicObject(id)
+		end
+	},
+	[17] = {
 		name = "ladder", ranking = 28,
-		id = 15, slot = 15,
+		id = 17, slot = 15,
 
 		small = "img@19461bc077d", big = "img@19461bc077d",
 		lockedSmall = "img@19530ca5bbe", lockedBig = "img@19530ca5bbe",
@@ -996,9 +1002,9 @@ powers = {
 			tfm.exec.removePhysicObject(id)
 		end
 	},
-	[16] = {
+	[18] = {
 		name = "chair", ranking = 14,
-		id = 16, slot = 16,
+		id = 18, slot = 16,
 
 		small = "1745a769e88.png", big = "1745a765105.png",
 		lockedSmall = "1745a76c506.png", lockedBig = "1745a7675e6.png",
@@ -1072,16 +1078,6 @@ powers = {
 	},
 }
 
--- the power ids in order, since the list has gaps.
--- A power's slot (keys.lua) is saved data, so it never changes.
-powers.ids = {}
-for id in next, powers do
-	if type(id) == "number" then
-		powers.ids[#powers.ids + 1] = id
-	end
-end
-table.sort(powers.ids)
-
 -- triggers: each player's power keys while bound (bindNecessary)
 -- held: players whose click power has a key, so a click needs it held
 keys = {
@@ -1089,32 +1085,14 @@ keys = {
 	held = {},
 }
 
-function getPowerUpgrade(completed, pos, power, strict, with_review)
-	if with_review then
-		if not power.upgrades then return power end
-		return power.upgrades[#power.upgrades]
+-- a player has a power from its map count or rank, and every power in
+-- review and anniversary rooms
+function powerUnlocked(player, power)
+	if review_mode or is_anniversary then return true end
+	if power.ranking then
+		return (leaderboard[player] or max_leaderboard_rows + 1) <= power.ranking
 	end
-
-	if strict then
-		if power.ranking and power.ranking < pos then return end
-		if not power.ranking and completed < power.maps then return end
-	end
-
-	if not power.upgrades then return power end
-
-	local upgrade
-	for index = #power.upgrades, 1, -1 do
-		upgrade = power.upgrades[index]
-		if upgrade.ranking then
-			if upgrade.ranking >= pos then
-				return upgrade
-			end
-		elseif (completed or 0) >= upgrade.maps then
-			return upgrade
-		end
-	end
-
-	return power
+	return players_file[player].c >= power.maps
 end
 
 -- Binds or unbinds the keys of a player's triggers, the same keys both ways
@@ -1132,21 +1110,20 @@ local function bindTriggers(player, triggers, active)
 	end
 end
 
--- triggers: key code -> {power (its upgrade), variant} for the powers the
--- player has, on their slots' keys (keys.lua)
+-- triggers: key code -> {power, variant} for the powers the player has,
+-- on their slots' keys (keys.lua)
 function bindNecessary(player)
 	local file = players_file[player]
 	if not file or keys.triggers[player] then return end
 
 	local triggers = {}
-	local completed = file.c
-	local pos = leaderboard[player] or max_leaderboard_rows + 1
-
 	local slot, power, code
 	for id = 1, #keySlots do
 		slot = keySlots[id]
-		power = slot.power and getPowerUpgrade(completed, pos, slot.power, true, review_mode or is_anniversary)
-
+		power = slot.power
+		if power and not powerUnlocked(player, power) then
+			power = nil
+		end
 		if power and (power.isVisual or submode ~= "smol") then
 			code = keyOf(player, id)
 			if power.click then
@@ -1315,28 +1292,23 @@ onEvent("Mouse", function(player, x, y)
 	local chairCd = victory[player] > os.time() and
 		chair_pos and ((x - chair_pos[1]) ^ 2 + (y - chair_pos[2]) ^ 2) <= 10000
 	local onlyVisual = disable_powers or submode == "smol"
-	if players_file[player].c >= power.maps or review_mode then
+	if powerUnlocked(player, power) then
 		usePower(player, power, -1, true, x, y, chairCd, onlyVisual)
 	end
 end)
 end
 
 onEvent("GameStart", function()
-	local upgrade, power
-	for index = 1, #powers.ids do
-		power = powers[ powers.ids[index] ]
-		powers[power.name] = power
-
-		if power.upgrades then
-			for _index = 1, #power.upgrades do
-				upgrade = power.upgrades[_index]
-				powers[ upgrade.name ] = upgrade
-
-				upgrade.cooldown_x = power.cooldown_x
-				upgrade.cooldown_y = power.cooldown_y
-				upgrade.cooldown = power.cooldown
-			end
+	-- loops go over 1, #powers, so the ids have no gaps.
+	-- A power's id is only its place in the list.
+	-- Its slot (keys.lua) is saved data, so that never changes.
+	for id in next, powers do
+		if type(id) == "number" and id > 1 and not powers[id - 1] then
+			error("power " .. id .. ": no power " .. (id - 1))
 		end
+	end
+	for id = 1, #powers do
+		powers[ powers[id].name ] = powers[id]
 	end
 end)
 

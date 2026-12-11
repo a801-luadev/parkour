@@ -7,24 +7,6 @@ do
 
 	local images = {}
 
-	local function getPlayerPower(player, power)
-		local upgrades = power.upgrades
-		if upgrades then
-			local completed = players_file[player].c
-			local pos = leaderboard[player] or max_leaderboard_rows + 1
-			for index = #upgrades, 1, -1 do
-				if upgrades[index].ranking then
-					if pos <= upgrades[index].ranking then
-						return upgrades[index]
-					end
-				elseif upgrades[index].maps <= completed then
-					return upgrades[index]
-				end
-			end
-		end
-		return power
-	end
-
 	local defaultKeyToggle
 	PowersInterface = Interface.new(55, 28, 685, 366, true)
 		:setDefaultArgs(1)
@@ -72,7 +54,7 @@ do
 		:addTextArea({
 			canUpdate = true,
 			text = function(self, player, power)
-				local upgrades, completed = powers[power].upgrades, players_file[player].c
+				local completed = players_file[player].c
 				local pos = leaderboard[player] or max_leaderboard_rows + 1
 				local cond
 				if powers[power].ranking then
@@ -82,23 +64,6 @@ do
 				end
 
 				if cond then
-					if upgrades then
-						for index = 1, #upgrades do
-							if upgrades[index].ranking then
-								if pos > upgrades[index].ranking then
-									return translatedMessage(
-										"upgrade_power_rank", player,
-										"#" .. upgrades[index].ranking, translatedMessage(upgrades[index].name, player)
-									)
-								end
-							elseif completed < upgrades[index].maps then
-								return translatedMessage(
-									"upgrade_power", player,
-									upgrades[index].maps, translatedMessage(upgrades[index].name, player)
-								)
-							end
-						end
-					end
 					return ""
 				end
 
@@ -121,7 +86,7 @@ do
 		:addTextArea({
 			canUpdate = true,
 			text = function(self, player, power)
-				local name = powers[power].label or getPlayerPower(player, powers[power]).name
+				local name = powers[power].label or powers[power].name
 				return "<p align='center'><font size='20'><vp><b>" .. translatedMessage(name, player)
 			end,
 			alpha = 0,
@@ -233,11 +198,7 @@ do
 					cond = completed >= powers[power - 1].maps
 				end
 
-				if cond then
-					img = getPlayerPower(player, powers[power - 1])
-				else
-					img = powers[power - 1]
-				end
+				img = powers[power - 1]
 				images[player][1] = tfm.exec.addImage(
 					img[(not cond) and "lockedSmall" or "small"],
 					":2", self.x + 240 - img.smallX, self.y + 50 + img.smallY, player,
@@ -251,11 +212,7 @@ do
 				cond = completed >= powers[power].maps
 			end
 
-			if cond then
-				img = getPlayerPower(player, powers[power])
-			else
-				img = powers[power]
-			end
+			img = powers[power]
 			images[player][2] = tfm.exec.addImage(
 				img[(not cond) and "lockedBig" or "big"],
 				":3", self.x + 300 + img.bigX, self.y + 30 + img.bigY, player
@@ -268,11 +225,7 @@ do
 					cond = completed >= powers[power + 1].maps
 				end
 
-				if cond then
-					img = getPlayerPower(player, powers[power + 1])
-				else
-					img = powers[power + 1]
-				end
+				img = powers[power + 1]
 				images[player][3] = tfm.exec.addImage(
 					img[(not cond) and "lockedSmall" or "small"],
 					":4", self.x + 380 + img.smallX, self.y + 50 + img.smallY, player,

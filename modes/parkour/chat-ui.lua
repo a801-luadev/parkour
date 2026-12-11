@@ -165,9 +165,8 @@ onEvent("PlayerCompleted", function(player, info, file)
 
 	elseif stats_enabled then
 		local power
-		local ids = powers.ids
-		for index = 1, #ids do
-			power = powers[ids[index]]
+		for id = 1, #powers do
+			power = powers[id]
 
 			if file.c == power.maps then
 				for _player in next, in_room do

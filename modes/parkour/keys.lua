@@ -205,8 +205,8 @@ do
 			end
 		end
 
-		for index=1, #powers.ids do
-			add(powers[ powers.ids[index] ], "power " .. powers.ids[index], "power")
+		for id=1, #powers do
+			add(powers[id], "power " .. id, "power")
 		end
 		for name, hotkey in next, hotkeys do
 			add(hotkey, "hotkey " .. name, "hotkey")
