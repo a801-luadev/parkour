@@ -3,6 +3,7 @@ import datetime
 import json
 import os
 import re
+import subprocess
 import sys
 
 # Evaluating tags (building the code)
@@ -82,6 +83,14 @@ else:
 			script = file.read() + script
 
 	script = build(script)
+
+	# Version: YYYY-MM-DD+<12-character SHA> of HEAD, with the commit date in UTC
+	try:
+		sha, timestamp = subprocess.check_output(["git", "log", "-1", "--format=%H %ct"], text=True).split()
+		version = datetime.datetime.fromtimestamp(int(timestamp), datetime.timezone.utc).strftime("%Y-%m-%d") + "+" + sha[:12]
+	except (OSError, subprocess.CalledProcessError, ValueError):
+		version = "unknown"
+	script = script.replace(b"__BUILD_VERSION__", version.encode())
 
 	# Create directory if it does not exist.
 	now = datetime.datetime.utcnow()

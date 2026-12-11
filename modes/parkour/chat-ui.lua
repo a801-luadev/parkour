@@ -220,6 +220,12 @@ newCmd({ name = "verify",
 	end
 })
 
+newCmd({ name = {"version", "v"},
+	fn = function(player, args)
+		-- builder.py replaces the placeholder with the build's version
+		tfm.exec.chatMessage("<v>[#] <d>__BUILD_VERSION__", player)
+	end })
+
 newCmd({ name = "pause",
 	rank = "admin",
 	log = true,
