@@ -1,1 +1,0 @@
-parkour: python bots/parkour_bot.py
