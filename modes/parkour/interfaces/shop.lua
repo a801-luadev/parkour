@@ -79,68 +79,9 @@ do
 		end
 		static.menu = table.concat(lines, "\n")
 
-		-- What's shown is kept per player, so an update only makes the game calls
-		-- for what changed. Textareas have no background (the images are the
-		-- background), so adding one again can't cover an image.
-		local shop_layer = {texts = newSessionTable(), images = newSessionTable()}
-		local bar_layer = {texts = newSessionTable(), images = newSessionTable()}
-
-		-- adds, replaces or (text nil) removes a textarea
-		local function setText(layer, player, id, text, x, y, width, height)
-			local texts = layer.texts[player]
-			if not texts then
-				texts = {}
-				layer.texts[player] = texts
-			end
-			if texts[id] == text then return end
-			texts[id] = text
-			if text then
-				ui.addTextArea(id, text, player, x, y, width, height, 0, 0, 0, true)
-			else
-				ui.removeTextArea(id, player)
-			end
-		end
-
-		-- adds, replaces or (image nil) removes the image of a slot; center: anchored at its center
-		-- shown: {image id, image, target, x, y, scale}
-		local function setImage(layer, player, slot, image, target, x, y, scale, center, rotation)
-			local images = layer.images[player]
-			if not images then
-				images = {}
-				layer.images[player] = images
-			end
-			local old = images[slot]
-			if old then
-				if old[2] == image and old[3] == target and old[4] == x and old[5] == y and old[6] == scale and old[7] == rotation then
-					return
-				end
-				tfm.exec.removeImage(old[1])
-				images[slot] = nil
-			end
-			if image then
-				local anchor = center and 0.5 or 0
-				images[slot] = {
-					tfm.exec.addImage(image, target, x, y, player, scale, scale, rotation or 0, 1, anchor, anchor),
-					image, target, x, y, scale, rotation,
-				}
-			end
-		end
-
-		local function clearLayer(layer, player)
-			local texts, images = layer.texts[player], layer.images[player]
-			if texts then
-				for id in next, texts do
-					ui.removeTextArea(id, player)
-				end
-				layer.texts[player] = nil
-			end
-			if images then
-				for _, image in next, images do
-					tfm.exec.removeImage(image[1])
-				end
-				layer.images[player] = nil
-			end
-		end
+		-- what's shown, per player (uikit/layers.lua)
+		local shop_layer, bar_layer = layers.new(), layers.new()
+		local setText, setImage, clearLayer = layers.setText, layers.setImage, layers.clear
 
 		local lists = newSessionTable() -- the shown view's items, list.tabs[i] the tab of each
 		local carts = newSessionTable() -- [i] = {item, tab, kind}, keys[tab * 1000000 + id] = entry
