@@ -172,6 +172,8 @@ end
 onEvent("Keyboard", function(player, key, down, x, y)
 	local hotkey = hotkeyAt(player, key)
 	if not hotkey then return end
+	-- Esc closes the open windows instead
+	if key == 27 and Window.anyOpen(player) then return end
 
 	if hotkey.interface then
 		if not players_file[player] then return end
