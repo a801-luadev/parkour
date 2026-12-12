@@ -133,8 +133,12 @@ do
 		local row, name
 		for index = 1, ROWS do
 			row = first + index <= total and board[first + index]
-			if row then
-				positions[index] = "#" .. (first + index)
+			positions[index] = "#" .. (first + index)
+			if not row then
+				-- filler rows keep every page 14 rows long
+				names[index] = translatedMessage("unknown", player)
+				values[index] = 0
+			else
 				if hide_names then
 					name = translatedMessage("hidden_player", player)
 				else
@@ -149,14 +153,11 @@ do
 				end
 				names[index] = name
 				values[index] = row[3]
-				layers.setImage(
-					layer, player, "flag" .. index, community_images[row[4]] or community_images.xx, ":2",
-					X + 339, Y + 72 + math.floor(18.85 * (index - 1) + 0.5), 1, true
-				)
-			else
-				positions[index], names[index], values[index] = "", "", ""
-				layers.setImage(layer, player, "flag" .. index)
 			end
+			layers.setImage(
+				layer, player, "flag" .. index, row and community_images[row[4]] or community_images.xx, ":2",
+				X + 339, Y + 72 + math.floor(18.85 * (index - 1) + 0.5), 1, true
+			)
 		end
 		-- ~19px lines, 14 fit.
 		-- They stop at the page circles so they can't cover their links.
