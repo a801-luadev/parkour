@@ -185,7 +185,7 @@ onEvent("Keyboard", function(player, key, down, x, y)
 end)
 
 onEvent("TextAreaCallback", function(id, player, callback)
-	if not checkCooldown(player, "tacallback", 1000) then return end
+	if not checkCooldown(player, "tacallback", 500) then return end
 
 	if not players_file[player] then return end
 
@@ -502,7 +502,7 @@ onEvent("ParsedTextAreaCallback", function(id, player, action, args)
 		eventChatCommand(player, "profile " .. args)
 	elseif action == "showpow" then
 		if perms[player] and perms[player].use_tracker then
-			if not checkCooldown(player, "showpow", 1000) then return end
+			if not checkCooldown(player, "showpow", 500) then return end
 			local x, y, id, pcid, power = args:match("(%d+):(%d+):(%d+):(%d+):([%w_]+)")
 			id = tonumber(id)
 			pcid = tonumber(pcid)

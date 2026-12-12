@@ -301,7 +301,7 @@ do
 	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
 		if action == "big_badge" then
 			if not Profile.open[player] then return end
-			if not checkCooldown(player, "big_badge", 1000) then return end
+			if not checkCooldown(player, "big_badge", 500) then return end
 			local group = tonumber(args)
 			local shown = Profile.args[player]
 			local file = shown[2] or players_file[ shown[1] ]
