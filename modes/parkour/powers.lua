@@ -1219,11 +1219,12 @@ onEvent("Keyboard", function(player, key, down, x, y, vx, vy)
 	if mapIsAboutToChange then return end
 
 	local trigger = keys.triggers[player][key]
-	-- no powers while a window is open (Esc closes it)
-	if trigger and not Window.anyOpen(player) then
+	-- only visual powers while a window is open, none on Esc (it closes the windows)
+	local window = Window.anyOpen(player)
+	if trigger and not (window and key == 27) then
 		local chairCd = victory[player] > os.time() and
 			chair_pos and ((x - chair_pos[1]) ^ 2 + (y - chair_pos[2]) ^ 2) <= 10000
-		local onlyVisual = disable_powers or submode == "smol"
+		local onlyVisual = disable_powers or submode == "smol" or window
 		usePower(player, trigger[1], key, down, x, y, chairCd, onlyVisual, vx, vy, trigger[2])
 	end
 end)
