@@ -475,6 +475,8 @@ onEvent("RawTextAreaCallback", function(id, player, callback)
 		toggleInterface(HelpInterface, player)
 	elseif callback == "powers" then
 		toggleInterface(KeybindsInterface, player)
+	elseif callback == "hotkeys" then
+		toggleInterface(KeybindsInterface, player, "hotkeys")
 	elseif callback == "hideprofile" then
 		Profile:remove(player)
 	elseif callback == "shop_button" then

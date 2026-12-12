@@ -1,7 +1,8 @@
 do
 	local X, Y = 210, 25
 	local BACKGROUND = "img@1a26c49e880"
-	local ids = {header = allocateId("textarea"), labels = allocateId("textarea"), knobs = allocateId("textarea")}
+	local KNOB_ON, KNOB_OFF = "img@1a270b73ca0", "img@1a270b745ce" -- 12x12
+	local ids = {header = allocateId("textarea"), labels = allocateId("textarea")}
 
 	-- row n: settings[n] for 1-6, private_maps for 7, 8 is empty
 	local labels = {
@@ -20,30 +21,21 @@ do
 		return "<textformat tabstops='[273,303,333]'><font size='18'><b>"
 			.. translatedMessage("options", player) .. "</b></font><font size='16'>"
 			.. "\t<a href='event:profile:" .. player .. "'>    </a>"
-			.. "\t<a href='event:powers'>    </a>"
+			.. "\t<a href='event:hotkeys'>    </a>"
 			.. "\t<a href='event:option:close'>    </a></font></textformat>"
 	end
 
-	-- the labels, from x 68.
-	-- 12px lines with leading 24 match the 38.6px rows.
+	-- The rows' links, the switch then the label from x 66.
+	-- 12px lines with leading 24 match the 38.6px rows (bigger fonts are drawn bigger in some clients).
 	local function labelsText(player)
 		local lines = {}
 		for row = 1, #labels do
-			lines[row] = translatedMessage(labels[row], player)
+			lines[row] = "<a href='event:option:" .. row .. "'>\t" .. translatedMessage(labels[row], player)
+				.. string.rep(" ", 20) .. "</a>"
 		end
-		return "<textformat leading='24'><font size='12'>" .. table.concat(lines, "\n") .. "</font></textformat>"
-	end
-
-	-- 32px lines match the 38.6px rows
-	local function knobsText(file)
-		local lines = {}
-		for row = 1, #labels do
-			lines[row] = "<a href='event:option:" .. row .. "'>"
-				.. (isOn(file, row) and "\t\t<font color='#3bd16f'>●</font>" or "\t<font color='#e0505e'>●</font>\t")
-				.. string.rep(" ", 32) .. "</a>"
-		end
-		return "<textformat tabstops='[1,18]'><font size='32'>"
-			.. table.concat(lines, "\n") .. "</font></textformat>"
+		-- a click below the last line goes to it, so the empty row gets a line with no link
+		lines[#labels + 1] = " "
+		return "<textformat tabstops='[43]' leading='24'><font size='12'>" .. table.concat(lines, "\n") .. "</font></textformat>"
 	end
 
 	OptionsInterface = Window.new(function(self, player)
@@ -52,8 +44,14 @@ do
 		local layer = self.layer
 		layers.setImage(layer, player, 1, BACKGROUND, ":1", X, Y, 1)
 		layers.setText(layer, player, ids.header, header(player), X + 10, Y + 7, 360, 30)
-		layers.setText(layer, player, ids.labels, labelsText(player), X + 66, Y + 57, 300, 310)
-		layers.setText(layer, player, ids.knobs, knobsText(file), X + 21, Y + 40, 350, 310)
+		layers.setText(layer, player, ids.labels, labelsText(player), X + 21, Y + 57, 345, 310)
+		-- knobs 2px inside the switches, 38.6px apart
+		for row = 1, #labels do
+			layers.setImage(
+				layer, player, 1 + row, isOn(file, row) and KNOB_ON or KNOB_OFF, ":1",
+				X + (isOn(file, row) and 48 or 34), Y + math.floor(66.5 + 38.6 * (row - 1) + 0.5), 1, true
+			)
+		end
 	end, function(self, player)
 		savePlayerData(player)
 	end)

@@ -201,8 +201,11 @@ do
 		local layer = self.layer
 		local setImage, setText = layers.setImage, layers.setText
 
+		-- opened on the hotkeys (the options window)
+		if power == "hotkeys" then
+			mode[player], selected[player], scroll[player] = 2, 1, 0
 		-- opened on a power (!powers <id>, the shop)
-		if power and powers[power] then
+		elseif power and powers[power] then
 			mode[player] = 1
 			for index, slot in ipairs(lists[1]) do
 				if slot == powers[power].slot then choose(player, lists[1], index) break end
