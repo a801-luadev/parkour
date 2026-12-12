@@ -39,6 +39,7 @@ local links = {
 	mod_apps = "https://tinyurl.com/pkmodapps",
 	mapper_apps = "https://discord.gg/eMmFyptwbs",
 	mapper_event = "https://atelier801.com/topic?f=6&t=898915&p=1#m2",
+	news = "https://parkour-news.web.app/",
 }
 local app_times = {
 	mapper_apps = 1756267200000,

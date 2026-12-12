@@ -1,150 +1,112 @@
 do
-	local background = "img@1a23ac129a1" -- 800x375, menu slots and the X drawn in
-	local highlighter = "img@1a23ac130ea" -- 111x36, over the active menu slot
-	local slot_y = {9, 49, 89, 129, 169, 209, 249, 289, 329} -- menu slots, x = 9
-	-- a menu line at menu_size and an empty line at gap_size fill a slot (40px)
-	local menu_size, gap_size = 12, 21
-
-	local menus = { -- {page, label translation}
-		main = {
-			{"help", "help"},
-			{"staff", "staff"},
-			{"contribute", "contribute"},
-			{"changelog", "changelog"},
-			{"rules", "rules"},
-		},
-		rules = {
-			{"help", nil}, -- back
-			{"rules", "rules"},
-			{"rules2", "report_troll"},
-			{"rules3", "tab_misc"},
-			{"rules4", "report_hack"},
-			{"rules5", "tab_ban"},
-		},
-	}
-	local page_menu = {
-		help = "main", staff = "main", contribute = "main", changelog = "main",
-		rules = "rules", rules2 = "rules", rules3 = "rules", rules4 = "rules", rules5 = "rules",
-	}
-	local page_slot = {
-		help = 1, staff = 2, contribute = 3, changelog = 4,
-		rules = 2, rules2 = 3, rules3 = 4, rules4 = 5, rules5 = 6,
+	local X, Y = 0, 25 -- under the 25px top bar
+	local BACKGROUND = "img@1a270a1bf3f" -- 800x375, the menu icons and the X drawn in
+	local HIGHLIGHTER = "img@1a270a18129" -- 114x28, over the active menu row
+	local ids = {
+		menu = allocateId("textarea"), sub = allocateId("textarea"),
+		version = allocateId("textarea"), page = allocateId("textarea"), close = allocateId("textarea"),
 	}
 
-	local menu_texts = {} -- [lang][menu name] = text
-	local highlights = {} -- [player] = image id
-
-	local function menuText(player, name)
-		local lang = player_langs[player]
-		local cache = menu_texts[lang]
-		if not cache then
-			cache = {}
-			menu_texts[lang] = cache
-		end
-		if cache[name] then return cache[name] end
-
-		local menu = menus[name]
-		local lines = {}
-		for index = 1, #menu do
-			lines[index] = string.format(
-				"<a href='event:help_page:%s'>%s</a>",
-				menu[index][1],
-				menu[index][2] and translatedMessage(menu[index][2], player) or "«"
-			)
-		end
-		cache[name] = string.format(
-			"<p align='center'><font size='%d'>%s</font></p>",
-			menu_size,
-			table.concat(lines, string.format("\n<font size='%d'>\n</font>", gap_size))
-		)
-		return cache[name]
+	-- {page, label translation}: the menu rows, then the rules subpages under Rules
+	local menu = {
+		{"help", "help"},
+		{"staff", "staff"},
+		{"contribute", "contribute"},
+		{"rules", "rules"},
+	}
+	local sub = {
+		{"rules2", "report_troll"},
+		{"rules3", "tab_misc"},
+		{"rules4", "report_hack"},
+		{"rules5", "tab_ban"},
+	}
+	local rows = {} -- [page] = {menu or sub, index}
+	for index = 1, #menu do
+		rows[menu[index][1]] = {menu, index}
+	end
+	for index = 1, #sub do
+		rows[sub[index][1]] = {sub, index}
 	end
 
-	HelpInterface = Interface.new(0, 25, 800, 375, true) -- under the 25px top bar
-		:setDefaultArgs("help")
-		:avoidDoubleUpdates()
+	-- builder.py replaces the placeholder with the build's version
+	local version_text = string.format(
+		"<font size='9' color='#8C82AA'><a href='event:news'>%s</a></font>",
+		(string.gsub("__BUILD_VERSION__", "%+", "\n", 1)) -- date and sha on their own lines
+	)
 
-		:addImage({
-			image = background,
-			target = ":1",
-			x = 0, y = 0
-		})
-
-		:onUpdate(function(self, player, page)
-			if self.open[player] then -- a page change, not the show
-				-- added again, not updated: updateTextArea keeps the old text's format
-				local data
-				for _, name in next, {"page", "close"} do -- close stays above the page
-					data = self.elements[name]
-					ui.addTextArea(
-						data.id,
-						data.text_str or data:text_fnc(player, page),
-						player,
-						data.x, data.y, data.width, data.height,
-						data.background, data.border, data.alpha,
-						self.fixed
-					)
-				end
+	local function rowsText(list, page, player, size, leading, chars)
+		local lines = {}
+		local label, count
+		for index = 1, #list do
+			label = translatedMessage(list[index][2], player)
+			count = #string.gsub(label, "[\128-\191]", "")
+			-- a long label drops bold and a size, a longer one two (hu Hozzájárulás, pl Przeszkadzanie)
+			if count > chars then
+				label = string.format("<font size='%d'>%s</font>", count > chars + 2 and size - 2 or size - 1, label)
+			else
+				label = "<b>" .. label .. "</b>"
 			end
-
-			if highlights[player] then
-				tfm.exec.removeImage(highlights[player])
-			end
-			highlights[player] = tfm.exec.addImage(
-				highlighter, ":2", self.x + 9, self.y + slot_y[page_slot[page]], player
+			-- the tab before the label makes the icon part of the link, the spaces after it the rest of the row
+			lines[index] = string.format(
+				"<a href='event:help_page:%s'>\t<font color='%s'>%s</font>%s</a>",
+				list[index][1],
+				list[index][1] == page and "#FFFFFF" or "#BDB3D6",
+				label,
+				string.rep(" ", 12)
 			)
-		end)
-		:onRemove(function(self, player)
-			if highlights[player] then
-				tfm.exec.removeImage(highlights[player])
-				highlights[player] = nil
-			end
-		end)
+		end
+		return string.format(
+			"<textformat tabstops='[23]' leading='%d'><font size='%d'>%s</font></textformat>",
+			leading, size, table.concat(lines, "\n")
+		)
+	end
 
-		-- Menu
-		:addTextArea({
-			x = 9, y = 17,
-			width = 111, height = 348,
-			canUpdate = true,
-			text = function(self, player, page)
-				return menuText(player, page_menu[page])
-			end,
-			alpha = 0
-		})
+	local function pageText(page, player)
+		local text = translatedMessage("help_" .. page, player)
+		-- the rules pages are the longest: at 10 they fit in every language
+		if rows[page][1] == sub or page == "rules" then
+			text = "<font size='10'>" .. text .. "</font>"
+		end
+		-- Lines are drawn a bit wider than the game wraps them, and it varies by player.
+		-- The margin leaves room before the textarea clips them.
+		return "<textformat rightmargin='14'>" .. text .. "</textformat>"
+	end
 
-		-- Page (added again on a page change, in onUpdate)
-		:addTextArea({
-			name = "page",
-			x = 142, y = 12,
-			width = 644, height = 351,
-			text = function(self, player, page)
-				return translatedMessage("help_" .. page, player)
-			end,
-			alpha = 0
-		})
-
-		-- Close button: the X box is 763-795, 5-37
-		:addTextArea({
-			name = "close",
-			text = "<a href='event:close_help'><font size='60'>    </font></a>",
-			x = 758, y = 0,
-			width = 42, height = 42,
-			alpha = 0
-		})
-
-	onEvent("PlayerLeft", function(player)
-		highlights[player] = nil
+	HelpInterface = Window.new(function(self, player, page)
+		if not rows[page] then
+			page = "help"
+		end
+		local layer = self.layer
+		local list, index = rows[page][1], rows[page][2]
+		layers.setImage(layer, player, 1, BACKGROUND, ":1", X, Y, 1)
+		if list == menu then
+			-- rows 30px apart from y 16
+			layers.setImage(layer, player, 2, HIGHLIGHTER, ":1", X + 16, Y + 16 + 30 * (index - 1), 1)
+		else
+			-- rows 26px apart from y 137, the highlighter at 85%
+			layers.setImage(layer, player, 2, HIGHLIGHTER, ":1", X + 34, Y + 137 + 26 * (index - 1), 0.85)
+		end
+		-- 11px lines with leading 17 match the 30px rows, 10px with 14 the 26px ones.
+		-- The textareas reach the panel's edge: a label that breaks onto a second line moves the rows below.
+		layers.setText(layer, player, ids.menu, rowsText(menu, page, player, 11, 17, 12), X + 18, Y + 21, 118, 120)
+		layers.setText(layer, player, ids.sub, rowsText(sub, page, player, 10, 14, 10), X + 34, Y + 140, 102, 110)
+		layers.setText(layer, player, ids.version, version_text, X + 37, Y + 332, 95, 28)
+		-- The page stops at the close link, so it can't take its clicks.
+		-- Its margin keeps the lines left of the X's notch.
+		layers.setText(layer, player, ids.page, pageText(page, player), X + 150, Y + 12, 612, 352)
+		-- the X box is 767-790, 9-33
+		layers.setText(layer, player, ids.close, "<a href='event:close_help'><font size='18'>     </font></a>", X + 765, Y + 8, 28, 26)
 	end)
 
 	onEvent("RawTextAreaCallback", function(id, player, cb)
 		if cb == "close_help" then
-			if not checkCooldown(player, "close_help", 1000) then return end
+			if not checkCooldown(player, "close_help", 500) then return end
 			HelpInterface:remove(player)
 		end
 	end)
 
 	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-		if action ~= "help_page" or not page_menu[args] then return end
+		if action ~= "help_page" or not rows[args] then return end
 		HelpInterface:update(player, args)
 	end)
 end
