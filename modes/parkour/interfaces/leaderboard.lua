@@ -1,6 +1,19 @@
 do
-	local community_images = {}
-	local communities = {
+	local X, Y = 150, 25 -- under the 25px top bar
+	local BACKGROUND = "img@1a2714ca61a" -- 500x375
+	local TAB_HIGHLIGHT = {"img@1a2714c5330", "img@1a2714c0fa7", "img@1a2714c0fa7", "img@1a2714c5826"} -- 28x24, per tab
+	local PAGE_HIGHLIGHT = "img@1a2714b9d86" -- 24x24
+	local ROWS = 14 -- badges are given per page
+	local MAX_PAGES = 9
+	local ids = {
+		title = allocateId("textarea"), tabs = allocateId("textarea"), buttons = allocateId("textarea"),
+		position_header = allocateId("textarea"), name_header = allocateId("textarea"),
+		community_header = allocateId("textarea"), value_header = allocateId("textarea"),
+		positions = allocateId("textarea"), names = allocateId("textarea"), values = allocateId("textarea"),
+		pages = allocateId("textarea"),
+	}
+
+	local community_images = {
 		xx = "1651b327097.png",
 		ar = "1651b32290a.png",
 		bg = "1651b300203.png",
@@ -32,352 +45,151 @@ do
 		tr = "1651b3240e8.png",
 		vk = "1651b3258b3.png"
 	}
-	local separator = string.rep("¯", 50)
 
-	LeaderboardInterface = Interface.new(168, 46, 465, 330, true)
-		:avoidDoubleUpdates()
-		:loadTemplate(WindowBackground)
-		:setShowCheck(function(self, player, data, page, weekly)
-			if not loaded_leaderboard and data ~= roomleaderboard then
-				self:show(player, roomleaderboard, 0, 3)
-				return false
-			end
-			if not data then
-				self:show(player, leaderboard, 0, 2)
-				return false
-			end
-			return true
-		end)
+	-- the boards are read when drawn: the globals get replaced.
+	-- shown: the rows the old window showed
+	local ROOM = 4
+	local tabs = {
+		{board = function() return leaderboard end, header = "completed", shown = 70},
+		{board = function() return weekleaderboard end, header = "completed", shown = 28},
+		{board = function() return coinleaderboard end, header = "coins", shown = 70},
+		{board = function() return roomleaderboard end, header = "time", shown = 98},
+	}
 
-		-- Titles
-		:addTextArea({
-			text = function(self, player)
-				return string.format(
-					"<p align='center'><font size='28'><B><D>%s</D></B></font>\n<font color='#32585E'>%s</font></p>",
-					translatedMessage("leaderboard", player),
-					separator
-				)
-			end,
-			alpha = 0
-		}):addTextArea({
-			x = 12, y = 54,
-			width = 64, height = 20,
-			translation = "position",
-			alpha = 0
-		}):addTextArea({
-			x = 78, y = 54,
-			width = 176, height = 20,
-			translation = "username",
-			alpha = 0
-		}):addTextArea({
-			x = 267, y = 54,
-			width = 70, height = 20,
-			translation = "community",
-			alpha = 0
-		}):addTextArea({
-			x = 350, y = 54,
-			width = 105, height = 20,
-			canUpdate = true,
-			text = function(self, player, data, page, weekly)
-				local header
+	-- [player] = {tab, page}
+	local shown = newSessionTable()
 
-				if weekly == 3 then
-					header = translatedMessage("time", player)
-				elseif weekly == 4 then
-					header = translatedMessage("coins", player)
-				else
-					header = translatedMessage("completed", player)
-				end
+	local function pageCount(total)
+		return math.max(1, math.min(MAX_PAGES, math.ceil(total / ROWS)))
+	end
 
-				return "<V><p align='center'>" .. header
-			end,
-			alpha = 0
-		})
+	-- the old window's header strings come with their own color and align
+	local function header(text, player)
+		return "<p align='center'><font size='12' color='#93C9CF'><b>" .. string.gsub(translatedMessage(text, player), "<[^>]+>", "")
+	end
 
-		-- Position
-		:addTextArea({
-			x = 15, y = 84,
-			width = 50, height = 200,
+	-- 27px apart from x 12; 3 spaces at 22 are ~23px
+	local tab_links = "<textformat tabstops='[27,54,81]'><font size='22'>"
+		.. "<a href='event:lb:tab:1'>   </a>\t"
+		.. "<a href='event:lb:tab:2'>   </a>\t"
+		.. "<a href='event:lb:tab:3'>   </a>\t"
+		.. "<a href='event:lb:tab:4'>   </a>"
 
-			canUpdate = true,
-			text = function(self, player, data, page, weekly)
-				local positions = {}
-				for index = 1, 14 do
-					positions[index] = 14 * page + index
-				end
-				return "<font size='12'><p align='center'><v>#" .. table.concat(positions, "\n#")
-			end,
-			color = {0x203F43, 0x193E46, 1}
-		})
+	-- prev, the circles and next, 30px apart from x 88.
+	-- A link wider than 30px skips the next stop, and some players draw spaces wider.
+	local page_stops = {}
+	for index = 1, MAX_PAGES + 1 do
+		page_stops[index] = 30 * index
+	end
+	page_stops = "<textformat tabstops='[" .. table.concat(page_stops, ",") .. "]'><font size='13'>"
 
-		-- Player names
-		:addTextArea({
-			x = 78, y = 84,
-			width = 176, height = 200,
-
-			canUpdate = true,
-			text = function(self, player, data, page, weekly)
-				local hide_names = weekly == 4 and not ranks.admin[player]
-				local names = {}
-				local row, name, unknown, anonymous
-				for index = 1, 14 do
-					row = data[14 * page + index]
-
-					if not row then
-						if not unknown then
-							unknown = translatedMessage("unknown", player)
-						end
-						names[index] = unknown
-					elseif hide_names then
-						if not anonymous then
-							anonymous = translatedMessage("hidden_player", player)
-						end
-						names[index] = anonymous
-					else
-						names[index] = '<a href="event:profile:' .. row[2] .. '">' .. row[2] .. '</a>'
-					end
-				end
-
-				if page == 0 then
-					names[1] = "<cs>" .. names[1] .. "</cs>"
-					names[2] = "<n>" .. names[2] .. "</n>"
-					names[3] = "<ce>" .. names[3] .. "</ce>"
-				end
-
-				return "<font size='12'><p align='center'><t>" .. table.concat(names, "\n")
-			end,
-			color = {0x203F43, 0x193E46, 1}
-		})
-
-		-- Community
-		:addTextArea({
-			x = 267, y = 84,
-			width = 70, height = 200,
-			color = {0x203F43, 0x193E46, 1}
-		}):onUpdate(function(self, player, data, page, weekly)
-			if not community_images[player] then
-				community_images[player] = {}
+	local function pagesText(page, count)
+		local parts = {
+			page > 1 and "<a href='event:lb:page:" .. (page - 1) .. "'>    </a>" or "",
+		}
+		for index = 1, MAX_PAGES do
+			if index > count then
+				parts[index + 1] = ""
+			elseif index == page then
+				parts[index + 1] = "  <font color='#F5C451'><b>" .. index .. "</b></font>"
 			else
-				for index = 1, 14 do
-					tfm.exec.removeImage(community_images[player][index])
-				end
+				parts[index + 1] = "<a href='event:lb:page:" .. index .. "'>  <font color='#C8D8DA'>" .. index .. "</font> </a>"
 			end
+		end
+		parts[MAX_PAGES + 2] = page < count and "<a href='event:lb:page:" .. (page + 1) .. "'>    </a>" or ""
+		return page_stops .. table.concat(parts, "\t")
+	end
 
-			local x = self.x + 292
-			local nextY = self.y + 88
-			local row, image
-			for index = 1, 14 do
-				row = data[14 * page + index]
+	LeaderboardInterface = Window.new(function(self, player, tab, page)
+		tab = tabs[tab] and tab or 1
+		if not loaded_leaderboard then
+			tab = ROOM
+		end
+		local board = tabs[tab].board()
+		local total = math.min(#board, tabs[tab].shown)
+		local count = pageCount(total)
+		page = math.max(1, math.min(count, tonumber(page) or 1))
+		shown[player] = {tab, page}
 
-				if not row then
-					image = communities.xx
+		local layer = self.layer
+		layers.setImage(layer, player, "bg", BACKGROUND, ":1", X, Y, 1)
+		layers.setImage(layer, player, "tab", TAB_HIGHLIGHT[tab], ":2", X + 11 + 27 * (tab - 1), Y + 11, 1)
+		layers.setImage(layer, player, "page", PAGE_HIGHLIGHT, ":2", X + 118 + 30 * (page - 1), Y + 340, 1)
+
+		layers.setText(layer, player, ids.title, "<p align='center'><font size='17' color='#F5C451'><b>" .. translatedMessage("leaderboard", player), X + 130, Y + 10, 240, 26)
+		layers.setText(layer, player, ids.tabs, tab_links, X + 10, Y + 8, 112, 30)
+		-- profile 438-460, close 466-488 (y 12-34)
+		layers.setText(layer, player, ids.buttons, "<textformat tabstops='[28]'><font size='22'>"
+			.. "<a href='event:profile:" .. player .. "'>   </a>\t<a href='event:lb:close'>   </a>", X + 436, Y + 8, 60, 30)
+
+		layers.setText(layer, player, ids.position_header, header("position", player), X + 6, Y + 38, 68, 20)
+		layers.setText(layer, player, ids.name_header, header("username", player), X + 75, Y + 38, 222, 20)
+		layers.setText(layer, player, ids.community_header, header("community", player), X + 298, Y + 38, 82, 20)
+		layers.setText(layer, player, ids.value_header, header(tabs[tab].header, player), X + 381, Y + 38, 108, 20)
+
+		local hide_names = tab == 3 and not ranks.admin[player]
+		local positions, names, values = {}, {}, {}
+		local first = ROWS * (page - 1)
+		local row, name
+		for index = 1, ROWS do
+			row = first + index <= total and board[first + index]
+			if row then
+				positions[index] = "#" .. (first + index)
+				if hide_names then
+					name = translatedMessage("hidden_player", player)
 				else
-					image = communities[row[4]] or communities.xx
+					name = "<a href='event:profile:" .. row[2] .. "'>" .. row[2] .. "</a>"
 				end
-
-				community_images[player][index] = tfm.exec.addImage(image, "~10", x, nextY, player)
-				nextY = nextY + 14
+				if first + index == 1 then
+					name = "<cs>" .. name .. "</cs>"
+				elseif first + index == 2 then
+					name = "<n>" .. name .. "</n>"
+				elseif first + index == 3 then
+					name = "<ce>" .. name .. "</ce>"
+				end
+				names[index] = name
+				values[index] = row[3]
+				layers.setImage(
+					layer, player, "flag" .. index, community_images[row[4]] or community_images.xx, ":2",
+					X + 339, Y + 72 + math.floor(18.85 * (index - 1) + 0.5), 1, true
+				)
+			else
+				positions[index], names[index], values[index] = "", "", ""
+				layers.setImage(layer, player, "flag" .. index)
 			end
-		end):onRemove(function(self, player)
-			for index = 1, 14 do
-				tfm.exec.removeImage(community_images[player][index])
+		end
+		-- ~19px lines, 14 fit.
+		-- They stop at the page circles so they can't cover their links.
+		local rows_font = "<p align='center'><textformat leading='4'><font size='12'>"
+		layers.setText(layer, player, ids.positions, rows_font .. "<font color='#8CC4C9'>" .. table.concat(positions, "\n"), X + 12, Y + 62, 57, 278)
+		layers.setText(layer, player, ids.names, rows_font .. "<n>" .. table.concat(names, "\n"), X + 76, Y + 62, 221, 278)
+		layers.setText(layer, player, ids.values, rows_font .. "<vp>" .. table.concat(values, "\n"), X + 382, Y + 62, 107, 278)
+
+		layers.setText(layer, player, ids.pages, pagesText(page, count), X + 85, Y + 341, 330, 24)
+	end, function(self, player)
+		shown[player] = nil
+	end)
+
+	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
+		if action ~= "lb" or not LeaderboardInterface.open[player] then return end
+		local state = shown[player]
+		if args == "close" then
+			LeaderboardInterface:remove(player)
+			return
+		end
+
+		local kind, value = string.match(args, "^(%a+):(%d+)$")
+		value = tonumber(value)
+		if kind == "tab" and tabs[value] then
+			if value == state[1] then return end
+			if value ~= ROOM and not loaded_leaderboard then
+				translatedChatMessage("leaderboard_not_loaded", player)
+				return
 			end
-		end)
-		
-		-- Map count
-		:addTextArea({
-			x = 350, y = 84,
-			width = 100, height = 200,
-
-			canUpdate = true,
-			text = function(self, player, data, page, weekly)
-				local maps = {}
-				for index = 1, 14 do
-					row = data[14 * page + index]
-
-					if not row then
-						maps[index] = 0
-					else
-						maps[index] = row[3]
-					end
-				end
-				return "<font size='12'><p align='center'><vp>" .. table.concat(maps, "\n")
-			end,
-			color = {0x203F43, 0x193E46, 1}
-		})
-
-		:addTextArea({
-			text = "<a href='event:leaderboard_button'><font color='#b84c36' size='15'><b>X</b></font></a>",
-			alpha = 0,
-			x = 440, y = 5,
-			width = 20, height = 20
-		})
-
-		-- Pagination buttons
-		:loadComponent( -- Left arrow
-			Button.new():setText("&lt;")
-
-			:onClick(function(self, player)
-				local args = self.parent.args[player]
-				self.parent:update(player, args[1], math.max(args[2] - 1, 0), args[3])
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, data, page)
-				if page == 0 then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(17, 300):setSize(40, 20)
-		):loadComponent( -- Right arrow
-			Button.new():setText("&gt;")
-
-			:onClick(function(self, player)
-				local args = self.parent.args[player]
-				local data = args[1]
-				local page = args[2]
-				local weekly = args[3]
-				page = math.min(page + 1, weekly == 1 and 1 or (weekly == 2 or weekly == 4) and 4 or weekly == 3 and 6)
-				self.parent:update(player, data, page, weekly)
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, data, page, weekly)
-				if (page == 1 and weekly == 1) or (page == 4 and (weekly == 2 or weekly == 4)) or (page == 6 and weekly == 3) then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(412, 300):setSize(40, 20)
-		)
-
-		-- Leaderboard type
-		:loadComponent( -- Overall button
-			Button.new()
-
-			:onClick(function(self, player)
-				local args = self.parent.args[player]
-				local lbtype = args[3]
-				if lbtype == 2 then return end
-				if not loaded_leaderboard then
-					translatedChatMessage("leaderboard_not_loaded", player)
-					return
-				end
-				self.parent:update(player, leaderboard, 0, 2)
-			end):canUpdate(true)
-			:onUpdate(function(self, player, data, page, weekly)
-				if weekly == 2 then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end):setPosition(140, 290)
-			:setImage({
-				image = function(self, player)
-					if self.button.enabled[player] then
-						return "img@199eabf6f71"
-					else
-						return "img@199eabf292b"
-					end
-				end,
-				canUpdate = true,
-			}, 30, 30)
-		):loadComponent( -- Weekly button
-			Button.new()
-
-			:onClick(function(self, player)
-				local args = self.parent.args[player]
-				local lbtype = args[3]
-				if lbtype == 1 then return end
-				if not loaded_leaderboard then
-					translatedChatMessage("leaderboard_not_loaded", player)
-					return
-				end
-				self.parent:update(player, weekleaderboard, 0, 1)
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, data, page, weekly)
-				if weekly == 1 then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(190, 290)
-			:setImage({
-				image = function(self, player)
-					if self.button.enabled[player] then
-						return "img@199eabf55f0"
-					else
-						return "img@199eabf32ef"
-					end
-				end,
-				canUpdate = true,
-			}, 30, 30)
-		):loadComponent( -- Coin button
-			Button.new()
-
-			:onClick(function(self, player)
-				local args = self.parent.args[player]
-				local lbtype = args[3]
-				if lbtype == 4 then return end
-				if not loaded_leaderboard then
-					translatedChatMessage("leaderboard_not_loaded", player)
-					return
-				end
-				self.parent:update(player, coinleaderboard, 0, 4)
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, data, page, weekly)
-				if weekly == 4 then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-			:setPosition(240, 290)
-			:setImage({
-				image = function(self, player)
-					if self.button.enabled[player] then
-						return "img@199eac6e20c"
-					else
-						return "img@199eac6d471"
-					end
-				end,
-				canUpdate = true,
-			}, 30, 30)
-		):loadComponent( -- Room button
-			Button.new()
-
-			:onClick(function(self, player)
-				local args = self.parent.args[player]
-				local lbtype = args[3]
-				if lbtype == 3 then return end
-				self.parent:update(player, roomleaderboard, 0, 3)
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player, data, page, weekly)
-				if weekly == 3 then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(290, 290)
-			:setImage({
-				image = function(self, player)
-					if self.button.enabled[player] then
-						return "img@199eabf7749"
-					else
-						return "img@199eabf3fc7"
-					end
-				end,
-				canUpdate = true,
-			}, 30, 30)
-		)
+			LeaderboardInterface:update(player, value, 1)
+		elseif kind == "page" and value then
+			if value == state[2] then return end
+			LeaderboardInterface:update(player, state[1], value)
+		end
+	end)
 end

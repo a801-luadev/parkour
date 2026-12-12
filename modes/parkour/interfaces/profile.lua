@@ -1,6 +1,6 @@
 do
 	local X, Y = 150, 25 -- under the 25px top bar
-	local background = "img@1a25136bdbc" -- 500x375, the badge panel and the X drawn in
+	local background = "img@1a2714d0168" -- 500x375, the badge panel and the X drawn in
 	local highlighter = "img@1a25136b247" -- 40x40, under the badge used with F2
 	-- badge panel: 3 columns of 40px cells, from 29, 69 (inside 14-164, 55-361)
 	local cell_x, cell_y, columns = 29, 69, 3
