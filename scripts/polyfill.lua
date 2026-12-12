@@ -119,6 +119,9 @@ do
 
     -- supress warnings
     tfm.exec.getPlayerSync = function() return loader end
+    tfm.exec.setPlayerSync = function(name)
+      print("tfm.exec.setPlayerSync(" .. tostring(name) .. ")")
+    end
   end
 
 

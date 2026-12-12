@@ -1103,24 +1103,115 @@ newCmd({ name = "skip",
 	chatlogCmd(cmd, playerName, args)
 end })
 
-newCmd({ name = "sync",
-	rank = "mod",
-	fn = function(playerName, args, cmd)
-	if args._len == 0 then
-		return sendChatFmt("<j>Current sync: <v>%s", playerName, tfm.exec.getPlayerSync())
-	end
+-- automatic sync: the player whose latency was lowest at its worst over the
+-- last minute, so a steady connection beats a spiky one
+do
+	local SAMPLE_TICKS = 20 -- loops between samples (10 s)
+	local SAMPLES = 6 -- samples kept per player (a minute)
+	local MIN_SAMPLES = 3 -- 20-30 s in the room before they can be picked
+	local MARGIN = 50 -- ms the best must beat the current sync by
+	local COOLDOWN = 60000 -- ms between automatic switches
 
-	local target = args[1]
-	if not in_room[target] then
-		return sendChatFmt("<r>Player isn't in the room.", playerName)
-	end
+	local latencies = newSessionTable() -- name -> ring of samples {n = count, i = last index}
+	local scores = newSessionTable() -- name -> worst sample in latencies
+	local tick = 0
+	local next_switch = 0
+	local manual -- the sync a mod picked, until !sync auto or they leave
 
-	tfm.exec.setPlayerSync(target)
-	sendChatFmt("<j>New sync: <v>%s", playerName, target)
+	onEvent("Loop", function()
+		tick = tick + 1
+		if tick < SAMPLE_TICKS then return end
+		tick = 0
 
-	chatlogCmd(cmd, playerName, args)
-	logCmd(cmd, playerName, args)
-end })
+		local current = tfm.exec.getPlayerSync()
+		local pl = room.playerList
+		local best, best_score, current_score = nil, math.huge, math.huge
+		local info, latency, list, score
+
+		for name in next, in_room do
+			info = pl[name]
+			latency = info and info.averageLatency
+			-- 42 is "*": guests are never picked
+			if type(latency) == "number" and latency > 0 and string.byte(name) ~= 42 then
+				list = latencies[name]
+				if not list then
+					list = {n = 0, i = 0}
+					latencies[name] = list
+				end
+				list.i = list.i % SAMPLES + 1
+				list[list.i] = latency
+				if list.n < SAMPLES then
+					list.n = list.n + 1
+				end
+
+				score = list[1]
+				for index = 2, list.n do
+					if list[index] > score then
+						score = list[index]
+					end
+				end
+				scores[name] = score
+
+				if list.n >= MIN_SAMPLES then
+					if name == current then
+						current_score = score
+					end
+					if score < best_score then
+						best, best_score = name, score
+					end
+				end
+			end
+		end
+
+		-- the mod's pick left: automatic again
+		if manual and not in_room[manual] then
+			manual = nil
+		end
+
+		if manual then
+			if current ~= manual then
+				tfm.exec.setPlayerSync(manual)
+			end
+			return
+		end
+
+		local now = os.time()
+		if best and best ~= current and now >= next_switch and best_score + MARGIN < current_score then
+			tfm.exec.setPlayerSync(best)
+			next_switch = now + COOLDOWN
+		end
+	end)
+
+	newCmd({ name = "sync",
+		rank = "mod",
+		fn = function(playerName, args, cmd)
+		if args._len == 0 then
+			local current = tfm.exec.getPlayerSync()
+			return sendChatFmt(
+				"<j>Current sync: <v>%s <bl>(%s, worst ~%s ms)", playerName,
+				current, manual and "manual" or "auto", current and scores[current] or "?"
+			)
+		end
+
+		local target = args[1]
+		if target == "auto" then
+			manual = nil
+			next_switch = 0
+			sendChatFmt("<j>Sync is automatic again.", playerName)
+		else
+			if not in_room[target] then
+				return sendChatFmt("<r>Player isn't in the room.", playerName)
+			end
+
+			manual = target
+			tfm.exec.setPlayerSync(target)
+			sendChatFmt("<j>New sync: <v>%s <bl>(until !sync auto or they leave)", playerName, target)
+		end
+
+		chatlogCmd(cmd, playerName, args)
+		logCmd(cmd, playerName, args)
+	end })
+end
 
 newCmd({ name = "ping",
 	perm = "ping",
