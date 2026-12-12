@@ -307,15 +307,23 @@ do
 		local function prizeLists()
 			if prize_lists then return prize_lists end
 			prize_lists = {public = {_len = 0, tabs = {}}, hidden = {_len = 0, tabs = {}}}
-			local prizes, items, item = eventCurrencies().prizes
+			local prizes, items, all = eventCurrencies().prizes, nil, {}
 			for tab=1, SKIN_TABS do
 				items = shop_items[tab].prizes
 				for index=1, items and #items or 0 do
-					item = items[index]
-					if prizes[item.currency] then
-						add(hidden(item) and prize_lists.hidden or prize_lists.public, item, tab)
+					if prizes[items[index].currency] then
+						all[#all + 1] = items[index]
 					end
 				end
+			end
+			-- across the tabs: the newest event (date, yyyymm) first, then by price, then the newest id
+			table.sort(all, function(a, b)
+				if a.date ~= b.date then return a.date > b.date end
+				if a.price ~= b.price then return a.price < b.price end
+				return a.id > b.id
+			end)
+			for index=1, #all do
+				add(hidden(all[index]) and prize_lists.hidden or prize_lists.public, all[index], all[index].tab)
 			end
 			return prize_lists
 		end
@@ -490,11 +498,8 @@ do
 				-- the uses a purchase gives
 				label = "<j>x" .. item.uses .. "</j>"
 			end
-			-- testers see the id too
-			if ctx.marked then
-				local id = "<rose>" .. item.id .. "</rose>"
-				label = not label and id or owned and label .. " " .. id or id .. " " .. label
-			end
+			-- testers see the id too, on the gap line
+			local id = ctx.marked and "<rose>" .. item.id .. "</rose>" or " "
 
 			-- the price: what the cart would take or give
 			local currency = shop_currencies[item.currency] or shop_currencies.coins
@@ -533,12 +538,12 @@ do
 			end
 
 			-- one textarea: the label line (11: 13.4px) centered on its bar
-			-- (y+70, 20 tall), a gap line (9: 10.9px), the price line (12)
-			-- centered on its bar (y+95)
+			-- (y+70, 20 tall), a gap line (9: 10.9px) with a tester's id, the
+			-- price line (12) centered on its bar (y+95)
 			setText(
 				layer, player, TA.card[k],
 				"<p align='center'><font size='11' color='#ffffff'><b>" .. (label or " ") .. "</b></font></p>" ..
-				"<p><font size='9'> </font></p>" ..
+				"<p align='center'><font size='9'><b>" .. id .. "</b></font></p>" ..
 				"<p align='" .. align .. "'><font size='12' color='#ffffff'><b>" .. price .. "</b></font></p>",
 				x + 5, y + 71, 67, 50
 			)

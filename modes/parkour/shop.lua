@@ -392,6 +392,7 @@ shop_skins = {
 -- Christmas
 [3] = {
 	currency = 'gifts',
+	date = 202412,
 	img = 'img@193c20b2a55',
 	price = 30,
 	shop_img = 'img@193c1e22110',
@@ -400,6 +401,7 @@ shop_skins = {
 },
 [4] = {
 	currency = 'gifts',
+	date = 202412,
 	img = 'img@193b7a44117',
 	price = 30,
 	shop_scale = 0.7,
@@ -408,12 +410,14 @@ shop_skins = {
 },
 [5] = {
 	currency = 'gifts',
+	date = 202412,
 	img = 'img@193c1beb7b2',
 	price = 30,
 	tab = TAB.bigBox
 },
 [2007] = {
 	currency = 'gifts',
+	date = 202512,
 	img = 'img@19b2f3f55d0',
 	price = 60,
 	tab = TAB.cloud,
@@ -422,6 +426,7 @@ shop_skins = {
 },
 [2008] = {
 	currency = 'gifts',
+	date = 202512,
 	img = 'img@19b2f3f71a3',
 	price = 60,
 	tab = TAB.cloud,
@@ -429,6 +434,7 @@ shop_skins = {
 },
 [2009] = {
 	currency = 'gifts',
+	date = 202512,
 	img = 'img@198299bd98f',
 	price = 60,
 	tab = TAB.bigBox,
@@ -438,12 +444,14 @@ shop_skins = {
 -- Lemonade
 [213] = {
 	currency = 'lemonade',
+	date = 202507,
 	img = 'img@197ed06bf10',
 	price = 10,
 	tab = TAB.balloon
 },
 [214] = {
 	currency = 'lemonade',
+	date = 202507,
 	img = 'img@197ed06d073',
 	price = 20,
 	shop_scale = 0.7,
@@ -451,6 +459,7 @@ shop_skins = {
 },
 [215] = {
 	currency = 'lemonade',
+	date = 202507,
 	img = 'img@197ecff508b',
 	price = 30,
 	shop_scale = 0.7,
@@ -461,6 +470,7 @@ shop_skins = {
 -- Halloween
 [2001] = {
 	currency = 'halloween_potion',
+	date = 202510,
 	img = 'img@19a03dc061c',
 	price = 20,
 	shop_scale = 0.7,
@@ -468,30 +478,35 @@ shop_skins = {
 },
 [2002] = {
 	currency = 'halloween_potion',
+	date = 202510,
 	img = 'img@19a03e34014',
 	price = 10,
 	tab = TAB.rip,
 },
 [2003] = {
 	currency = 'halloween_potion',
+	date = 202510,
 	img = 'img@19a03db56c4',
 	price = 10,
 	tab = TAB.bigBox,
 },
 [2004] = {
 	currency = 'halloween_potion',
+	date = 202510,
 	img = 'img@19a03db742d',
 	price = 5,
 	tab = TAB.bigBox,
 },
 [2005] = {
 	currency = 'halloween_potion',
+	date = 202510,
 	img = 'img@19a03db81d5',
 	price = 5,
 	tab = TAB.balloon,
 },
 [2006] = {
 	currency = 'halloween_potion',
+	date = 202510,
 	img = 'img@19a03f68aa1',
 	shop_img = 'img@19a04a02e1e',
 	price = 20,
@@ -502,6 +517,7 @@ shop_skins = {
 -- Lemonade 2026
 [2010] = {
 	currency = 'lemonade',
+	date = 202607,
 	img = 'img@19f7dc847db',
 	shop_img = 'img@19f7dd06c32',
 	price = 60,
@@ -509,6 +525,7 @@ shop_skins = {
 },
 [2011] = {
 	currency = 'lemonade',
+	date = 202607,
 	img = 'img@19f7dc8559a',
 	shop_img = 'img@19f7dd29ee3',
 	price = 60,
@@ -517,6 +534,7 @@ shop_skins = {
 },
 [2012] = {
 	currency = 'lemonade',
+	date = 202607,
 	img = 'img@19f7dc88896',
 	shop_img = 'img@19f7dc88896',
 	price = 60,
@@ -524,6 +542,7 @@ shop_skins = {
 },
 [2013] = {
 	currency = 'lemonade',
+	date = 202607,
 	img = 'img@19f7dc8750c',
 	shop_img = 'img@19f7dc8750c',
 	price = 60,
@@ -534,6 +553,7 @@ shop_skins = {
 -- Halloween 2026
 [2014] = {
 	currency = 'halloween_potion',
+	date = 202610,
 	img = '1a12b1849e9.png',
 	shop_img = 'img@1a14ce2ecec',
 	price = 15,
@@ -542,6 +562,7 @@ shop_skins = {
 },
 [2015] = {
 	currency = 'halloween_potion',
+	date = 202610,
 	img = '1a12b186158.png',
 	price = 15,
 	tab = TAB.balloon,
@@ -549,6 +570,7 @@ shop_skins = {
 },
 [2016] = {
 	currency = 'halloween_potion',
+	date = 202610,
 	img = '1a12b1878ca.png',
 	price = 15,
 	tab = TAB.bigBox,
@@ -556,6 +578,7 @@ shop_skins = {
 },
 [2017] = {
 	currency = 'halloween_potion',
+	date = 202610,
 	img = '1a12b1918e3.png',
 	price = 15,
 	tab = TAB.smallbox,
@@ -580,6 +603,51 @@ shop_skins = {
 	hidden = true,
 	shop_img = '173db175547.png',
 	tab = TAB.balloon,
+},
+
+-- Christmas 2026
+[2020] = {
+	currency = 'gifts',
+	date = 202612,
+	img = 'img@1a26299f33a',
+	price = 60,
+	tab = TAB.rip,
+},
+[2021] = {
+	currency = 'gifts',
+	date = 202612,
+	img = 'img@1a262c76e21',
+	price = 60,
+	tab = TAB.bigBox,
+},
+[2022] = {
+	currency = 'gifts',
+	date = 202612,
+	img = 'img@1a262c7733f',
+	price = 60,
+	tab = TAB.smallbox,
+},
+[2023] = {
+	currency = 'gifts',
+	date = 202612,
+	img = 'img@1a262976f3a',
+	shop_scale = 0.8,
+	price = 30,
+	tab = TAB.cloud,
+},
+[2024] = {
+	currency = 'gifts',
+	date = 202612,
+	img = 'img@1a25e1293ec',
+	price = 30,
+	tab = TAB.trampoline,
+},
+[2025] = {
+	currency = 'gifts',
+	date = 202612,
+	img = 'img@1a25ea813f9',
+	price = 30,
+	tab = TAB.choco,
 },
 }
 
@@ -731,7 +799,8 @@ do
 				list = shop_items[tab]
 				for index=1, list._len do
 					skin = list[index]
-					if not skin.currency and skin.id > after then
+					-- not the event prizes or the skins a map count unlocks
+					if not skin.currency and not skin.maps and skin.id > after then
 						new[#new + 1] = skin
 					end
 				end
