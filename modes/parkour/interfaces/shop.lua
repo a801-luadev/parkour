@@ -437,9 +437,9 @@ do
 			return (value < 0 and "-" or "") .. text .. suffix
 		end
 
-		-- prices and amounts on a card: K from 20K
+		-- prices and amounts on a card: K from 10K, 5 digits don't fit
 		local function priceText(value)
-			return fold(value, 20000, 1000000, 1)
+			return fold(value, 10000, 1000000, 1)
 		end
 
 		-- what's the same for every card of a render

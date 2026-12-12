@@ -601,7 +601,7 @@ shop_skins = {
 	so = 59,
 	price = 0,
 	hidden = true,
-	shop_img = '173db175547.png',
+	shop_img = 'img@1a270cb7f25',
 	tab = TAB.balloon,
 },
 
