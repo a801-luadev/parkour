@@ -3,6 +3,8 @@
 -- draw(self, player, ...) draws all of it every time, and the layer sends
 -- only what changed.
 -- Esc closes a player's windows: it's bound while one is open.
+-- A passive window (passive = true) stays out of that: Esc leaves it, and
+-- powers fire while it's open.
 Window = {}
 Window.__index = Window
 
@@ -23,13 +25,15 @@ end
 function Window:show(player, ...)
 	if self.open[player] then return end
 	self.open[player] = true
-	local list = opened[player]
-	if not list then
-		list = {}
-		opened[player] = list
-		bindKeyboard(player, ESC, true, true)
+	if not self.passive then
+		local list = opened[player]
+		if not list then
+			list = {}
+			opened[player] = list
+			bindKeyboard(player, ESC, true, true)
+		end
+		list[self] = true
 	end
-	list[self] = true
 	self:draw(player, ...)
 end
 Window.showDefault = Window.show
@@ -43,11 +47,13 @@ end
 function Window:remove(player)
 	if not self.open[player] then return end
 	self.open[player] = nil
-	local list = opened[player]
-	list[self] = nil
-	if not next(list) then
-		opened[player] = nil
-		bindKeyboard(player, ESC, true, false)
+	if not self.passive then
+		local list = opened[player]
+		list[self] = nil
+		if not next(list) then
+			opened[player] = nil
+			bindKeyboard(player, ESC, true, false)
+		end
 	end
 	layers.clear(self.layer, player)
 	if self.close then

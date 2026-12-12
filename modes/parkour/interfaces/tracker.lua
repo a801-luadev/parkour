@@ -1,7 +1,8 @@
--- One window drawn at the player's position, not an Interface (its
--- coordinates are fixed when it's made). The position is pdata's trackx and
--- tracky, nil for the default (center_x, top)
-PowerTracker = {open = {}}
+-- A passive Window drawn at the player's position: Esc leaves it and powers
+-- fire while it's open. The position is pdata's trackx and tracky, nil for
+-- the default (center_x, top)
+PowerTracker = Window.new()
+PowerTracker.passive = true
 do
 	local background = "img@1a25190da1c" -- 450x375, the title, boxes and buttons drawn in
 	local rows = 13 -- the list box 14-437, 55-325: a 23px row, then 12 of ~20px
@@ -26,10 +27,10 @@ do
 		footer = allocateId("textarea"),
 		touched = allocateId("textarea"),
 	}
-	local images = {} -- [player] = the background's image id
-	local pageIndex = {} -- [player] = index of the top entry, nil for the newest
-	local touched = {} -- [player] = the players of the object they clicked last
-	local unsaved = {} -- [player] = true: moved, saved on close
+	local layer = PowerTracker.layer
+	local pageIndex = newSessionTable() -- [player] = index of the top entry, nil for the newest
+	local touched = newSessionTable() -- [player] = the players of the object they clicked last
+	local unsaved = newSessionTable() -- [player] = true: moved, saved on close
 	local list -- the powers list shown
 	local tracked, tracked_count -- the list and count refresh saw last
 
@@ -105,12 +106,6 @@ do
 		return pageTexts(list, start)
 	end
 
-	local function sendPage(player)
-		local names, items = playerPage(player)
-		ui.updateTextArea(ids.names, names, player)
-		ui.updateTextArea(ids.items, items, player)
-	end
-
 	local function clamp(value, low, high)
 		return math.max(low, math.min(high, tonumber(value) or low))
 	end
@@ -121,24 +116,28 @@ do
 		return clamp(file.trackx or center_x, min_x, max_x), clamp(file.tracky or top, min_y, max_y)
 	end
 
-	-- adds the window, or moves it: a textarea added again with its id moves
+	-- draws all of it, the layer sends only what changed
 	local function draw(player)
 		local x, y = position(player)
-		if images[player] then
-			tfm.exec.removeImage(images[player])
-		end
-		images[player] = tfm.exec.addImage(background, ":1", x, y, player, 1, 1, 0, 1)
+		layers.setImage(layer, player, 1, background, ":1", x, y, 1)
 
 		-- Player names on the left, their powers on the right; the text's
 		-- second line centered on the second row (79-98)
 		local names, items = playerPage(player)
-		ui.addTextArea(ids.names, names, player, x + 18, y + 59, 220, 266, 0, 0, 0, true)
-		ui.addTextArea(ids.items, items, player, x + 238, y + 59, 195, 266, 0, 0, 0, true)
-		ui.addTextArea(ids.header, header, player, x + 228, y + 14, 210, 27, 0, 0, 0, true)
-		ui.addTextArea(ids.footer, footer, player, x + 332, y + 335, 106, 27, 0, 0, 0, true)
+		layers.setText(layer, player, ids.names, names, x + 18, y + 59, 220, 266)
+		layers.setText(layer, player, ids.items, items, x + 238, y + 59, 195, 266)
+		layers.setText(layer, player, ids.header, header, x + 228, y + 14, 210, 27)
+		layers.setText(layer, player, ids.footer, footer, x + 332, y + 335, 106, 27)
 		-- the clicked object's players: the strip left of the buttons (14-328,
 		-- 330-370), two lines
-		ui.addTextArea(ids.touched, touched[player] or "", player, x + 14, y + 330, 314, 40, 0, 0, 0, true)
+		layers.setText(layer, player, ids.touched, touched[player] or "", x + 14, y + 330, 314, 40)
+	end
+
+	-- The layer compares only the texts: forgotten, they're all added again,
+	-- which moves them (the image moves with its x and y).
+	local function redraw(player)
+		layer.texts[player] = nil
+		draw(player)
 	end
 
 	-- moves the window, saved on close; nil at the default
@@ -147,13 +146,14 @@ do
 		file.trackx = x ~= center_x and x or nil
 		file.tracky = y ~= top and y or nil
 		unsaved[player] = true
-		draw(player)
+		redraw(player)
 	end
 
-	function PowerTracker:show(player, powers)
-		if self.open[player] then return end
-		self.open[player] = true
-		list = powers
+	-- powers: the list shown, when it's opened
+	function PowerTracker:draw(player, powers)
+		if powers then
+			list = powers
+		end
 		draw(player)
 	end
 
@@ -168,18 +168,10 @@ do
 			names[count] = nohelp == true and formatName(name) or ("<R>" .. formatName(name) .. "</R>")
 		end
 		touched[player] = "<font size='11'><v>" .. table.concat(names, " ")
-		ui.updateTextArea(ids.touched, touched[player], player)
+		draw(player)
 	end
 
-	function PowerTracker:remove(player)
-		if not self.open[player] then return end
-		self.open[player] = nil
-
-		for _, id in next, ids do
-			ui.removeTextArea(id, player)
-		end
-		tfm.exec.removeImage(images[player])
-		images[player] = nil
+	function PowerTracker:close(player)
 		pageIndex[player] = nil
 		touched[player] = nil
 		if unsaved[player] then
@@ -199,7 +191,7 @@ do
 		unsaved[player] = nil
 		savePlayerData(player)
 		if self.open[player] then
-			draw(player)
+			redraw(player)
 		end
 	end
 
@@ -214,20 +206,12 @@ do
 		for player in next, PowerTracker.open do
 			if newList then
 				pageIndex[player] = nil
-				sendPage(player)
+				draw(player)
 			elseif not pageIndex[player] then
-				sendPage(player)
+				draw(player)
 			end
 		end
 	end
-
-	onEvent("PlayerLeft", function(player)
-		PowerTracker.open[player] = nil
-		images[player] = nil
-		pageIndex[player] = nil
-		touched[player] = nil
-		unsaved[player] = nil
-	end)
 
 	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
 		if action ~= "track" then return end
@@ -237,7 +221,7 @@ do
 		elseif args == "first" then
 			if not pageIndex[player] then return end
 			pageIndex[player] = nil
-			sendPage(player)
+			draw(player)
 		elseif args == "newer" or args == "older" then
 			local start = pageIndex[player] or list._count
 			if args == "newer" then
@@ -247,7 +231,7 @@ do
 			end
 			if start == (pageIndex[player] or list._count) then return end
 			pageIndex[player] = start
-			sendPage(player)
+			draw(player)
 		elseif moves[args] then
 			local x, y = position(player)
 			local new_x = clamp(x + moves[args][1], min_x, max_x)
