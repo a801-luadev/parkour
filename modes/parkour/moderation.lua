@@ -1037,6 +1037,8 @@ newCmd({ name = "report",
 		reportedPlayer.id .. "\000" ..
 		reportedName .. "\000" ..
 		room.shortName .. "\000" ..
+		(victory[reportedName] and 1 or 0) .. "\000" ..
+		room.currentMap .. "\000" ..
 		reason
 	)
 	translatedChatMessage("report_done", playerName)
