@@ -1,43 +1,42 @@
+-- A window like the others: it closes the open ones, Esc or a click anywhere
+-- on it closes it
+NewBadgeInterface = Window.new()
 do
-	NewBadgeInterface = Interface.new(320, 100, 200, 200, true)
-		:loadTemplate(WindowBackground)
+	local X, Y = 280, 80 -- centered on the 800x400 screen
+	local BACKGROUND = "img@1a2720d20e7" -- 240x240
+	local ids = {text = allocateId("textarea"), close = allocateId("textarea")}
+	local layer = NewBadgeInterface.layer
 
-		:setShowCheck(function(self, player, group, badge)
-			if self.open[player] then
-				self:update(player, group, badge)
-				return false
-			end
-			return true
-		end)
+	-- spaces in a big font, over the whole window: the link is the click area
+	local line = string.rep(" ", 16) .. "\n"
+	local close_text = "<a href='event:close_badge'><font size='40'>" .. string.rep(line, 5) .. "</font></a>"
 
-		:addImage({
-			image = function(self, player, group, badge)
-				return badges[group][badge][3]
-			end,
-			target = "~10",
-			x = 100, y = 55,
-			anchorX = 0.5, anchorY = 0.5,
-			canUpdate = true,
-		})
-
-		:addTextArea({
-			alpha = 0,
-			x = 5, y = 110,
-			width = 190,
-			height = 60,
-			canUpdate = true,
-			text = function(self, player, group, badge)
-				return "<v>" .. translatedMessage("help_badge_" .. badges[group][badge][1], player)
-			end
-		})
-
-		:loadComponent(
-			Button.new():setTranslation("close")
-
-			:onClick(function(self, player)
-				self.parent:remove(player)
-			end)
-
-			:setSize(180, 15):setPosition(10, 175)
+	function NewBadgeInterface:draw(player, group, badge)
+		layers.setImage(layer, player, 1, BACKGROUND, ":1", X, Y, 1)
+		layers.setImage(layer, player, 2, badges[group][badge][3], ":2", X + 120, Y + 85, 1, true)
+		layers.setText(
+			layer, player, ids.text,
+			"<p align='center'><v>" .. translatedMessage("help_badge_" .. badges[group][badge][1], player),
+			X + 15, Y + 155, 210, 70
 		)
+		-- added last, so it's over the text too
+		layers.setText(layer, player, ids.close, close_text, X, Y, 240, 240)
+	end
+
+	-- a badge while it's open replaces the one shown
+	function NewBadgeInterface:show(player, group, badge)
+		if self.open[player] then
+			self:draw(player, group, badge)
+		else
+			-- another window's text areas would show through it
+			closeAllInterfaces(player)
+			Window.show(self, player, group, badge)
+		end
+	end
+
+	onEvent("RawTextAreaCallback", function(id, player, cb)
+		if cb == "close_badge" then
+			NewBadgeInterface:remove(player)
+		end
+	end)
 end

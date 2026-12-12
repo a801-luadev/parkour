@@ -47,6 +47,7 @@ function closeAllInterfaces(player)
 		Profile:remove(player)
 	end
 	PowerTracker:remove(player)
+	NewBadgeInterface:remove(player)
 	if Staff.open[player] then
 		Staff:remove(player)
 	end
