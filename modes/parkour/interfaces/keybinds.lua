@@ -2,7 +2,7 @@
 -- selected one's info, and the keyboard to put it on a key.
 do
 	local X, Y = 0, 23
-	local BACKGROUND = "img@1a26d672255"
+	local BACKGROUND = "img@1a27126421f"
 	local CELL_HIGHLIGHT = "img@1a26d6851f6"
 	local MODE_HIGHLIGHT = {"img@1a26d67ed42", "img@1a26d67beb3"}
 	local PROGRESS = "img@1a26d68a0a5"
