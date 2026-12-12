@@ -503,35 +503,39 @@ do
 
 			-- the price: what the cart would take or give
 			local currency = shop_currencies[item.currency] or shop_currencies.coins
-			local value, active, align, price
+			local value, active, align, price, refund
 			local uses = tab == TAB.powers and item.uses and file:powerUses(item.id)
 			if uses then
 				-- how many the player has, in place of the price
 				align, price = "center", priceText(uses)
 			elseif entry then
 				value, active = math.abs(entryValue(file, entry)), true
+				refund = entry.kind == "refund"
 			elseif tab == TAB.event then
 				value = file:ecGet(item.id) * (item.price or 0)
 				active = value > 0
 			elseif item.currency then
 				value = item.price
 			elseif canRefund(file, item, tab) then
-				value, active = math.floor(item.price * G.REFUND), true
+				value, active, refund = math.floor(item.price * G.REFUND), true, true
 			elseif item.price > 0 then
 				value, active = item.price, not owned
 			end
 			if value and value < 0 then value = nil end
+			-- the price of an item not bought yet goes on the label's bar, empty then
+			local up = not label and value
 			setImage(
 				layer, player, SLOT.coin[k],
 				value and (currency.coin_img or currency.img),
-				":12", x + 16, y + 105, currency.coin_scale, true
+				":12", x + 16, up and y + 80 or y + 105, currency.coin_scale, true
 			)
 			if not price then
 				if not value then
 					align, price = "center", "-"
 				elseif active then
-					-- spaces over the coin icon
-					align, price = "left", "<a href='event:shop_price:" .. k .. "'>     " .. priceText(value) .. "   </a>"
+					-- spaces over the coin icon, a refund in orange
+					align, price = "left", "<a href='event:shop_price:" .. k .. "'>     "
+						.. (refund and "<font color='#F5A65B'>" .. priceText(value) .. "</font>" or priceText(value)) .. "   </a>"
 				else
 					align, price = "left", "     " .. priceText(value)
 				end
@@ -540,9 +544,14 @@ do
 			-- one textarea: the label line (11: 13.4px) centered on its bar
 			-- (y+70, 20 tall), a gap line (9: 10.9px) with a tester's id, the
 			-- price line (12) centered on its bar (y+95)
+			local top = "<p align='center'><font size='11' color='#ffffff'><b>" .. (label or " ") .. "</b></font></p>"
+			if up then
+				top = "<p align='left'><font size='12' color='#ffffff'><b>" .. price .. "</b></font></p>"
+				align, price = "center", " "
+			end
 			setText(
 				layer, player, TA.card[k],
-				"<p align='center'><font size='11' color='#ffffff'><b>" .. (label or " ") .. "</b></font></p>" ..
+				top ..
 				"<p align='center'><font size='9'><b>" .. id .. "</b></font></p>" ..
 				"<p align='" .. align .. "'><font size='12' color='#ffffff'><b>" .. price .. "</b></font></p>",
 				x + 5, y + 71, 67, 50
