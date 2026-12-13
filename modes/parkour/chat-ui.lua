@@ -313,6 +313,20 @@ newCmd({ name = "npcwin",
 		NPCInterface:show(player, pages[1])
 	end })
 
+newCmd({ name = "completequest",
+	rank = "admin",
+	fn = function(player, args)
+		-- the completed quest window for 5s, like a real completion's: !completequest [weekly] [prize]
+		local isWeekly = args[1] == "weekly"
+		local prize = tonumber(args[isWeekly and 2 or 1]) or (isWeekly and 100 or 20)
+		CompletedQuestsInterface:show(player, isWeekly, prize)
+		addNewTimer(5000, function()
+			if CompletedQuestsInterface.open[player] then
+				CompletedQuestsInterface:remove(player)
+			end
+		end)
+	end })
+
 newCmd({ name = "give",
 	perm = "give_command",
 	min_args = 2,

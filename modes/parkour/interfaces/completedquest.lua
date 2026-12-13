@@ -14,7 +14,7 @@ do
 		-- the icon box is 12-53 x 12-52: the coin at 0.8 (24px) on top, the prize under it
 		local layer = self.layer
 		layers.setImage(layer, player, "bg", BACKGROUND, ":1", X, Y, 1)
-		layers.setImage(layer, player, "coin", COIN, ":2", X + 21, Y + 13, 0.8)
+		layers.setImage(layer, player, "coin", COIN, ":2", X + 21, Y + 15, 0.7)
 		layers.setText(layer, player, ids.prize, "<p align='center'><font size='11'><b>" .. prize, X + 12, Y + 35, 42, 18)
 		-- two lines of 12 (~30px), centered on the box
 		layers.setText(
