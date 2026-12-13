@@ -14,6 +14,8 @@ do
 	}
 	local COLOR = {free = "#c8d3e0", power = "#4ad98a", hotkey = "#6fa8ff", none = "#4a5568"}
 	local KEYS_X = 279 -- the keyboard's left edge
+	-- keys drawn as a symbol, in a font that has it (the key keeps its name elsewhere)
+	local SYMBOLS = {Home = "<font face='Segoe UI Symbol'>⌂</font>"}
 	local CELLS = 9 -- a grid row
 
 	local ids = {}
@@ -77,7 +79,8 @@ do
 			color = not code and COLOR.none
 				or slot and (keySlots[slot].power and COLOR.power or COLOR.hotkey)
 				or COLOR.free
-			width, size = labelWidth(label), 9
+			-- a symbol is about as wide as a capital
+			width, size = SYMBOLS[label] and 6.5 or labelWidth(label), 9
 			-- too wide for its key: down to 7px
 			while size > 7 and width * size / 9 > key[2] - 5 do
 				size = size - 1
@@ -86,7 +89,7 @@ do
 			left = math.floor((key[2] - 2 - width) / 2 / SPACE + 0.5)
 			right = math.floor((key[2] - 2 - width) / SPACE) - left
 			label = "<font size='" .. size .. "' color='" .. color .. "'>"
-				.. string.rep(" ", left) .. label:gsub("<", "&lt;") .. string.rep(" ", right) .. "</font>"
+				.. string.rep(" ", left) .. (SYMBOLS[label] or label:gsub("<", "&lt;")) .. string.rep(" ", right) .. "</font>"
 			stops[index] = key[1] - KEYS_X + 1
 			parts[index] = "\t" .. (code and "<a href='event:kb:key:" .. row .. ":" .. index .. "'>" .. label .. "</a>" or label)
 		end
