@@ -759,46 +759,44 @@ do
 			end
 		end
 
-		ShopInterface = Interface.new(0, G.shop_y, 800, 339, true)
-			:setShowCheck(function(self, player, view, page)
-				if view then return true end
+		ShopInterface = Window.new(function(self, player, view, page)
+			if not view then
 				-- reopens where it was, the new items the first time
 				local saved = last[player]
-				self:show(player, saved and math.floor(saved / 1000) or G.NEW, saved and saved % 1000 or 1)
-				return false
-			end)
+				view, page = saved and math.floor(saved / 1000) or G.NEW, saved and saved % 1000 or 1
+			end
+			local args = self.args[player]
+			if not args then
+				args = {}
+				self.args[player] = args
+			end
+			args[1], args[2] = view, page
 
-			:addImage({
-				image = IMG.bg,
-				target = ":10",
-				x = 0, y = 0
-			})
+			setImage(shop_layer, player, "bg", IMG.bg, ":10", 0, G.shop_y, 1)
+			if not bar_open[player] then
+				showBar(player)
+			end
+			render(player, view, page)
+		end, function(self, player)
+			if unsaved_equip[player] then
+				savePlayerData(player)
+				unsaved_equip[player] = nil
+			end
 
-			:onUpdate(function(self, player, view, page)
-				if not bar_open[player] then
-					showBar(player)
-				end
-				render(player, view, page)
-			end)
+			local args = self.args[player]
+			if args[1] then
+				last[player] = args[1] * 1000 + args[2]
+			end
+			confirming[player] = nil
+			lists[player] = nil
 
-			:onRemove(function(self, player)
-				if unsaved_equip[player] then
-					savePlayerData(player)
-					unsaved_equip[player] = nil
-				end
-
-				local args = self.args[player]
-				if args[1] then
-					last[player] = args[1] * 1000 + args[2]
-				end
-				confirming[player] = nil
-				lists[player] = nil
-				clearLayer(shop_layer, player)
-
-				if not bar_always then
-					hideBar(player)
-				end
-			end)
+			if not bar_always then
+				hideBar(player)
+			end
+		end)
+		ShopInterface.layer = shop_layer
+		-- [player] = {view, page}
+		ShopInterface.args = newSessionTable()
 
 		-- the built-in lists, while the module loads (its init time, not a
 		-- player's click): GameStart comes after every file is loaded, so
