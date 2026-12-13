@@ -2,7 +2,7 @@
 
 ## 2026
 
-### Upcoming
+### `2026-12-13+66fbc40f286d`
 
 - Added the Christmas badge and Christmas skins.
 - Redesigned the shop with a cart, a currency bar, new items, and prizes and equipped views. It opens on the new items.
