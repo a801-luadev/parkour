@@ -63,6 +63,7 @@ function closeAllInterfaces(player)
 	if ReportInterface.open[player] then
 		ReportInterface:remove(player)
 	end
+	PollInterface:remove(player)
 	-- they're still in AFK: game.lua's Loop shows it again
 	AfkInterface:remove(player)
 end
