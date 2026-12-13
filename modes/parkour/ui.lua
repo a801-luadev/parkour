@@ -92,6 +92,8 @@ function toggleInterface(interface, player, arg1, arg2, arg3, arg4)
 	if not checkCooldown(player, "interfaceTrigger", 500) then return end
 
 	if not interface.open[player] then
+		-- opening redraws a whole window: spamming a key opens one at most every 1.5s
+		if not checkCooldown(player, "interfaceOpen", 1500) then return end
 		closeAllInterfaces(player)
 
 		interface:showDefault(player, arg1, arg2, arg3, arg4)
