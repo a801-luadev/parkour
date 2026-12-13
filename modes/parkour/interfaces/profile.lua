@@ -53,7 +53,7 @@ do
 		return group
 	end
 
-	-- the badge group described: the clicked one, else the last one they have
+	-- the badge group described: the given one, else the last one they have
 	local function shownGroup(file, group)
 		if group and hasBadge(file, group) then
 			return group
@@ -153,8 +153,12 @@ do
 	end
 
 	-- data: the profile's data when it isn't in the room.
-	-- group: the badge described, nil for the last one they have
+	-- group: the badge described, nil for their F2 one on their own profile,
+	-- else the last one they have
 	Profile = Window.new(function(self, player, profile, data, group)
+		if not group and profile == player then
+			group = emoteBadge(player)
+		end
 		shown[player] = {profile, data, group}
 		local file = data or players_file[profile]
 		local layer = self.layer
