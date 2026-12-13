@@ -13,6 +13,7 @@
 - Space is now a toggle that's only active while a golem is nearby, and golem riders are marked.
 - Redesigned the leaderboard window.
 - Redesigned the new badge popup.
+- Power cooldown icons no longer show in villages.
 - Redesigned the report and staff windows.
 - Redesigned the AFK window, and it hides while another window is open.
 - Redesigned the village NPCs' trade window, and NPCs say their name when they talk in chat.

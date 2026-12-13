@@ -1149,7 +1149,7 @@ local function usePower(player, power, key, down, x, y, chairCd, onlyVisual, vx,
 	if power.cooldown and not checkCooldown(
 		player, power.name, power.cooldown * cooldownMultiplier,
 		power.cooldown_img, power.cooldown_scale,
-		players_file[player].settings[SET.cooldowns] == 1
+		tfm_mode ~= "village" and players_file[player].settings[SET.cooldowns] == 1
 	) then return end
 
 	local id

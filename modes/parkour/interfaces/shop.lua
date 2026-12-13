@@ -17,7 +17,7 @@ do
 
 		-- where things are in the images (shop coordinates are from the shop's top left)
 		local G = {
-			bar_y = 368, -- at the bottom
+			bar_y = 373, -- at the bottom
 			shop_y = 26, -- under the game's top bar, over the currency bar
 			menu_y = {5, 36, 66, 97, 127, 158, 188, 218, 249, 279, 310}, -- menu slots, x 5, 39x24
 			card_x = 57, card_dx = 82, card_y = {50, 174}, -- cards 78x120, 9 a row
