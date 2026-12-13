@@ -18,7 +18,7 @@ do
 		-- where things are in the images (shop coordinates are from the shop's top left)
 		local G = {
 			bar_y = 373, -- at the bottom
-			shop_y = 26, -- under the game's top bar, over the currency bar
+			shop_y = 32, -- under the game's top bar, over the currency bar
 			menu_y = {5, 36, 66, 97, 127, 158, 188, 218, 249, 279, 310}, -- menu slots, x 5, 39x24
 			card_x = 57, card_dx = 82, card_y = {50, 174}, -- cards 78x120, 9 a row
 			page_x = {}, page_y = 302, -- page boxes 40x27, prev at 57 and next at 759 (32x27)
@@ -620,7 +620,8 @@ do
 				seen[index] = file:ecGet(shop_currencies[names[index]].id)
 			end
 
-			setImage(layer, player, "bar", IMG.bar, ":0", 0, y)
+			-- see-through where it stays on screen
+			setImage(layer, player, "bar", IMG.bar, ":0", 0, y, nil, nil, nil, nil, bar_always and 0.3 or 1)
 			setImage(layer, player, "coins", shop_currencies.coins.img, ":0", 16, y + 16, nil, true)
 			-- one textarea from the coin icon (x 4), all of it one link to the
 			-- event coins view: the coins (in rose for owners and testers, who
