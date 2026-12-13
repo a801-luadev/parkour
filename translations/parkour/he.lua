@@ -48,7 +48,7 @@ translations.he = {
 	afk_title = "אתה במצב AFK",
 	afk_popup = "זוז כדי לחזור\nתזכורות:\nשחקנים עם קו אדום מעליהם אינם מעוניינים בעזרה!\nהטרלת/חסימת שחקנים אחרים בפארקור אסורה!",
 	options = "אפשרויות פארקור",
-	option_qwerty = "השתמש במקלדת <b>QWERTY</b> (כבה אם <b>AZERTY</b> בשימוש)",
+	option_qwerty = "מקלדת <b>QWERTY</b> (כבוי = AZERTY)",
 	option_cooldowns = "הראה את זמן טעינת הכוחות",
 	option_buttons = "הראה כפתור כוחות",
 	option_welcome = "הראה כפתור עזרה",

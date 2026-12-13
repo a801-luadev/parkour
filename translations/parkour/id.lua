@@ -93,7 +93,7 @@ translations.id = {
 	afk_title = "ANDA DALAM MODE AFK",
 	afk_popup = "PINDAH UNTUK RESPAWN\nPengingat:\nPemain dengan simbol merah tidak menginginkan bantuan!\nTrolling/pemblokiran pemain lain di parkur TIDAK dizinkan!",
 	options = "Opsi Parkour",
-	option_qwerty = "Gunakan keyboard <b>QWERTY</b> (nonaktifkan jika <b>AZERTY</b>)",
+	option_qwerty = "Keyboard <b>QWERTY</b> (nonaktif = AZERTY)",
 	option_cooldowns = "Perlihatkan cooldown kemampuan anda",
 	option_buttons = "Tampilkan tombol antarmuka",
 	option_welcome = "Pesan sambutan",

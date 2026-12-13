@@ -226,7 +226,7 @@ translations.tr = {
 	afk_title = "AFK MODUNDASIN",
 	afk_popup = "YENİDEN DOĞMAK İÇİN HAREKET ET.\nHatırlatıcılar:\nÜzerinde kırmızı çizgi olan oyuncular yardım istemiyordur!\nParkurdaki diğer oyuncuları trollemek/engellemek YASAKTIR!",
 	options = "Parkur Ayarları",
-	option_qwerty = "<b>QWERTY</b> klavye kullan (Kapatıldığında <b>AZERTY</b> klavye kullanılır)",
+	option_qwerty = "<b>QWERTY</b> klavye kullan (Kapalı = AZERTY)",
 	option_cooldowns = "Beceri bekleme sürelerini göster.",
 	option_buttons = "Arayüz butonlarını göster.",
 	option_welcome = "Karşılama mesajı",

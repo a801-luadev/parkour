@@ -188,7 +188,7 @@ translations.es = {
 	afk_title = "ESTÁS EN MODO AFK",
 	afk_popup = "MUÉVETE PARA REAPARECER\nRecordatorios:\n¡Los jugadores con una línea roja sobre ellos no quieren ayuda!\n¡Trollear/bloquear a otros jugadores en parkour NO está permitido!",
 	options = "Opciones de Parkour",
-	option_qwerty = "Usar teclado <b>QWERTY</b> (desactivar si usas <b>AZERTY</b>)",
+	option_qwerty = "Teclado <b>QWERTY</b> (desactivado = AZERTY)",
 	option_cooldowns = "Mostrar tiempos de espera de tus poderes",
 	option_buttons = "Mostrar botones de interfaz",
 	option_welcome = "Mensaje de bienvenida",

@@ -93,7 +93,7 @@ translations.hu = {
 	afk_title = "AFK MÓDBAN VAGY",
 	afk_popup = "MOZOGJ HOGY ÚJRAÉLEDJ\nEmlékeztetők:\nA játékosok piros vonallal a fejük felett nem kérnek segítséget!\nTrollkodás/blokkolás más játékosokkal szemben a parkourban NEM megengedett!",
 	options = "Parkour Beállítások",
-	option_qwerty = "Használd a <b>QWERTY</b> billentyűzetet (tiltsd le, ha <b>AZERTY</b>-d van)",
+	option_qwerty = "<b>QWERTY</b> billentyűzet (ki = AZERTY)",
 	option_cooldowns = "Mutassa a képességek újratöltési idejét",
 	option_buttons = "Mutasd a felület gombokat",
 	option_welcome = "Üdvözlő üzenet",
