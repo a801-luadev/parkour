@@ -292,6 +292,25 @@ newCmd({ name = "afk",
 		enterAfk(player)
 	end })
 
+newCmd({ name = "npcwin",
+	rank = "admin",
+	fn = function(player, args)
+		-- three pages going round, like a village shop's: trading does nothing outside villages
+		local coins, gifts = shop_currencies.coins, shop_currencies.gifts
+		local pages = {
+			{message = "npc_sell_badge", left_image = coins.npc_img, left_amount = 450, right_image = badges[2][1][2], right_amount = 1},
+			{message = "npc_sell_skin", left_image = gifts.img, left_amount = 30, right_image = shop_skins[1].shop_img, right_amount = 1},
+			{message = "npc_sell_power", left_image = coins.npc_img, left_amount = 100, right_image = shop_currencies.lemonade.img, right_amount = 5, right_disabled = true},
+		}
+		for index = 1, 3 do
+			local page = pages[index]
+			page.name = args[1] or "Parkour"
+			page.right_button = "buy"
+			page.index, page.count = index, 3
+			page.prev = pages[index == 1 and 3 or index - 1]
+			page.next = pages[index == 3 and 1 or index + 1]
+		end
+		NPCInterface:show(player, pages[1])
 	end })
 
 newCmd({ name = "give",

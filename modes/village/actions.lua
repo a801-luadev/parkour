@@ -115,7 +115,7 @@ function npc_builders.shop(npc)
     end
   end
 
-  -- pages go round, a badge group's steps all link to its neighbours
+  -- pages go round, a badge group's steps all link to its neighbours and share its number
   if count > 1 then
     local prev, nxt
     for i = 1, count do
@@ -125,6 +125,8 @@ function npc_builders.shop(npc)
       for j = 1, #steps do
         steps[j].prev = prev
         steps[j].next = nxt
+        steps[j].index = i
+        steps[j].count = count
       end
     end
   end
