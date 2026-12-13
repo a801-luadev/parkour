@@ -557,10 +557,6 @@ onEvent("PlayerWon", function(player)
 	end
 end)
 
-onEvent("PlayerLeft", function(player)
-	GameInterface.open[player] = nil
-end)
-
 onEvent("PlayerRespawn", function(player)
 	if no_help[player] then
 		no_help[player] = tfm.exec.addImage("1722eeef19f.png", "$" .. player, -10, -35)

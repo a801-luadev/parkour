@@ -19,6 +19,7 @@
 - Redesigned the AFK window, and it hides while another window is open.
 - Redesigned the quests window.
 - Redesigned the map poll window.
+- Redesigned the quest completed popup.
 - Redesigned the village NPCs' trade window, and NPCs say their name when they talk in chat.
 - Quest completed and reset messages read correctly in every language.
 - The newest map record badges now show their description in your language.

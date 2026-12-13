@@ -1,83 +1,28 @@
+-- The buttons top right (the buttons setting), each a link over its icon.
+-- Passive, so Esc leaves it and powers fire while it's shown.
 do
-	local settings_img = "1713705576b.png"
-	local powers_img = "17136ef539e.png"
-	local help_img = "17136f9eefd.png"
-	local shop_img = "18b597a932a.png"
-	local quests_img = "18c3b94e9a4.png"
-	local report_img = "img@1996c1e72c9"
+	-- right to left: icon, its x and y, the link's x and callback
+	local buttons = {
+		{"1713705576b.png", 772, 32, 767, "settings"},
+		{"18b597a932a.png", 744, 32, 739, "shop_button"},
+		{"18c3b94e9a4.png", 714, 32, 709, "quests_button"},
+		{"17136ef539e.png", 684, 32, 679, "powers"},
+		{"17136f9eefd.png", 654, 32, 649, "help_button"},
+		{"img@1996c1e72c9", 629, 35, 624, "report_button"},
+	}
+	for index = 1, #buttons do
+		local button = buttons[index]
+		button.id = allocateId("textarea")
+		button.text = "<a href='event:" .. button[5] .. "'><font size='50'>  </font></a>"
+	end
 
-	GameInterface = Interface.new(0, 0, 800, 400, true)
-		:addImage({
-			image = settings_img,
-			target = ":1",
-			x = 772, y = 32
-		})
-		:addTextArea({
-			text = "<a href='event:settings'><font size='50'>  </font></a>",
-			x = 767, y = 32,
-			height = 30, width = 32,
-			alpha = 0
-		})
-
-		:addImage({
-			image = shop_img,
-			target = ":1",
-			x = 744, y = 32
-		})
-
-		:addTextArea({
-			text = "<a href='event:shop_button'><font size='50'>  </font></a>",
-			x = 739, y = 32,
-			height = 30, width = 32,
-			alpha = 0
-		})
-
-		:addImage({
-			image = quests_img,
-			target = ":1",
-			x = 714, y = 32
-		})
-
-		:addTextArea({
-			text = "<a href='event:quests_button'><font size='50'>  </font></a>",
-			x = 709, y = 32,
-			height = 30, width = 32,
-			alpha = 0
-		})
-
-		:addImage({
-			image = powers_img,
-			target = ":1",
-			x = 684, y = 32
-		})
-		:addTextArea({
-			text = "<a href='event:powers'><font size='50'>  </font></a>",
-			x = 679, y = 32,
-			height = 30, width = 32,
-			alpha = 0
-		})
-
-		:addImage({
-			image = help_img,
-			target = ":1",
-			x = 654, y = 32
-		})
-		:addTextArea({
-			text = "<a href='event:help_button'><font size='50'>  </font></a>",
-			x = 649, y = 32,
-			height = 30, width = 32,
-			alpha = 0
-		})
-
-		:addImage({
-			image = report_img,
-			target = ":1",
-			x = 629, y = 35
-		})
-		:addTextArea({
-			text = "<a href='event:report_button'><font size='50'>  </font></a>",
-			x = 624, y = 32,
-			height = 30, width = 32,
-			alpha = 0
-		})
+	GameInterface = Window.new(function(self, player)
+		local layer = self.layer
+		for index = 1, #buttons do
+			local button = buttons[index]
+			layers.setImage(layer, player, index, button[1], ":1", button[2], button[3], 1)
+			layers.setText(layer, player, button.id, button.text, button[4], 32, 32, 30)
+		end
+	end)
+	GameInterface.passive = true
 end
