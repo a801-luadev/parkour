@@ -1520,7 +1520,8 @@ onEvent("PlayerBonusGrabbed", function(player, bonus)
 	local boost = booster[bonus]
 	if not boost then return end
 	tfm.exec.removeBonus(bonus, player)
-	local spawnTime = times.generated[player] and (os.time() - times.generated[player]) or 0
+	-- no run timer without levels (villages): never just spawned
+	local spawnTime = times.generated[player] and (os.time() - times.generated[player]) or (levels and 0 or 5000)
 	if no_help[player] or spawnTime < 5000 then
 		addNewTimer(spawnTime < 5000 and 5000 or 1000, tfm.exec.addBonus, 0, boost[2], boost[3], bonus, 0, false, player)
 		return

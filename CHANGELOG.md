@@ -14,6 +14,7 @@
 - Redesigned the leaderboard window.
 - Redesigned the new badge popup.
 - Power cooldown icons no longer show in villages.
+- Fixed boosters not working in villages.
 - Redesigned the report and staff windows.
 - Redesigned the AFK window, and it hides while another window is open.
 - Redesigned the village NPCs' trade window, and NPCs say their name when they talk in chat.
