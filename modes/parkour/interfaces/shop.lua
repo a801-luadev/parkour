@@ -762,9 +762,9 @@ do
 		ShopInterface = Interface.new(0, G.shop_y, 800, 339, true)
 			:setShowCheck(function(self, player, view, page)
 				if view then return true end
-				-- reopens where it was
+				-- reopens where it was, the new items the first time
 				local saved = last[player]
-				self:show(player, saved and math.floor(saved / 1000) or 1, saved and saved % 1000 or 1)
+				self:show(player, saved and math.floor(saved / 1000) or G.NEW, saved and saved % 1000 or 1)
 				return false
 			end)
 

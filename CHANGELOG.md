@@ -5,7 +5,7 @@
 ### Upcoming
 
 - Added the Christmas badge and Christmas skins.
-- Redesigned the shop with a cart, a currency bar, new items, and prizes and equipped views.
+- Redesigned the shop with a cart, a currency bar, new items, and prizes and equipped views. It opens on the new items.
 - Redesigned the options and profile windows, and you can now pick a badge to show with F2.
 - The new keybinds window replaces the powers window, and you can bind powers and hotkeys to more keys.
 - Shop powers and the sink tiers now each have their own key, and the snowball is a separate power.
