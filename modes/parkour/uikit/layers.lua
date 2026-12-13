@@ -8,7 +8,9 @@ function layers.new()
 	return {texts = newSessionTable(), images = newSessionTable()}
 end
 
--- adds, replaces or (text nil) removes a textarea
+-- adds, replaces or (text nil) removes a textarea.
+-- Returns true when it sent it: a textarea sent again goes on top, over the
+-- links of any added before it (see layers.raise).
 function layers.setText(layer, player, id, text, x, y, width, height)
 	local texts = layer.texts[player]
 	if not texts then
@@ -21,6 +23,16 @@ function layers.setText(layer, player, id, text, x, y, width, height)
 		ui.addTextArea(id, text, player, x, y, width, height, 0, 0, 0, true)
 	else
 		ui.removeTextArea(id, player)
+	end
+	return true
+end
+
+-- sends a shown textarea again, so it's on top of those sent after it
+function layers.raise(layer, player, id, x, y, width, height)
+	local texts = layer.texts[player]
+	local text = texts and texts[id]
+	if text then
+		ui.addTextArea(id, text, player, x, y, width, height, 0, 0, 0, true)
 	end
 end
 

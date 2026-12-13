@@ -1,126 +1,198 @@
 ReportValidReasons = { "troll", "force", "hack", "bug" }
-ReportInterface = Interface.new(168, 46, 500, 330, true)
-	:loadTemplate(WindowBackground)
-	:setShowCheck(function(player)
-		return true
-	end)
-	:addTextArea({
-		translation = 'report_window',
-		x = 10,
-		width = 480,
-		alpha = 0,
-	})
-	:addTextArea({
-		text = function(self, player, reason, selected)
-			local list, count = {}, 0
+do
+	local X, Y = 120, 37 -- centered under the 25px top bar
+	local BACKGROUND = "img@1a273c50f38" -- 560x350
+	local TAB_HIGHLIGHT = {"img@1a273c5a755", "img@1a273c591fe", "img@1a273c591fe", "img@1a273c597fc"} -- 135/136x28, per tab
+	local TAB_X = {11, 145, 279, 414}
+	local PLAYER_HIGHLIGHT = "img@1a273c55978" -- 252x28
+	local ROWS = 4 -- 25px rows over the 28px player highlighter
+	local reasons = ReportValidReasons
+	local ids = {
+		header = allocateId("textarea"), intro = allocateId("textarea"),
+		tab_links = allocateId("textarea"), players = allocateId("textarea"), pages = allocateId("textarea"),
+		reason = allocateId("textarea"), room = allocateId("textarea"),
+		send = allocateId("textarea"), send_link = allocateId("textarea"),
+	}
+	local tab_ids = {}
+	for index = 1, #reasons do
+		tab_ids[index] = allocateId("textarea")
+	end
 
-			for name in next, in_room do
-				if name ~= player then
-					count = count + 1
-					list[count] = '<a href="event:report:' .. name .. '">' .. name .. '</a>'
+	ReportValidReasons = {}
+	for index = 1, #reasons do
+		ReportValidReasons[reasons[index]] = index
+	end
 
-					if selected == name then
-						list[count] = '<r>' .. list[count] .. '</r>'
-					end
+	-- [player] = {reason, selected, page}
+	local state = newSessionTable()
+
+	-- report_window is the title and the instructions: split once per text
+	local split = {}
+	local function windowText(player)
+		local text = translatedMessage("report_window", player)
+		local parts = split[text]
+		if not parts then
+			parts = {
+				string.match(text, "<b>(.-)</b>") or "",
+				string.match(text, "</p>\n?(.*)$") or text,
+			}
+			split[text] = parts
+		end
+		return parts
+	end
+
+	-- the boxes are 134px apart from x 12, and 14 spaces at 22 are ~108px
+	local tab_links = {}
+	for index = 1, #reasons do
+		tab_links[index] = "<a href='event:report:reason:" .. reasons[index] .. "'>              </a>"
+	end
+	tab_links = "<textformat tabstops='[134,268,402]'><font size='22'>" .. table.concat(tab_links, "\t")
+
+	-- the players !report accepts: in the room, not you, not souris, not banned
+	local function reportable(player, name)
+		local info = in_room[name] and room.playerList[name]
+		return info and name ~= player and info.id ~= 0 and string.byte(name) ~= 42 and not bans[info.id]
+	end
+
+	-- sorted so the pages stay put
+	local function playerList(player)
+		local list, count = {}, 0
+		for name in next, in_room do
+			if reportable(player, name) then
+				count = count + 1
+				list[count] = name
+			end
+		end
+		table.sort(list)
+		return list, count
+	end
+
+	ReportInterface = Window.new(function(self, player, reason, selected, page)
+		local list, count = playerList(player)
+		local pages = math.max(1, math.ceil(count / ROWS))
+		if selected then
+			local found
+			for index = 1, count do
+				if list[index] == selected then
+					found = index
+					break
 				end
 			end
+			if not found then
+				-- they left the room
+				selected = nil
+			elseif not page then
+				page = math.ceil(found / ROWS)
+			end
+		end
+		page = math.max(1, math.min(pages, page or 1))
+		state[player] = {reason, selected, page}
 
-			list = table.concat(list, '\n')
+		local layer = self.layer
+		layers.setImage(layer, player, "bg", BACKGROUND, ":1", X, Y, 1)
+		local tab = ReportValidReasons[reason]
+		layers.setImage(layer, player, "tab", tab and TAB_HIGHLIGHT[tab], ":2", X + TAB_X[tab or 1], Y + 126, 1)
 
-			return '<v><p align="center">' .. list ..'</p></v>'
-		end,
-		y = 150,
-		width = 240,
-		height = 130,
-		canUpdate = true,
-		alpha = 0,
-	})
-	:addTextArea({
-		text = function(self, player, reason)
-			return translatedMessage("report_room", player) .. room.name
-		end,
-		x = 10,
-		y = 275,
-		width = 480,
-		height = 20,
-		alpha = 0,
-		canUpdate = true,
-	})
-	:addTextArea({
-		text = function(self, player, reason)
-			if not reason then return translatedMessage("report_reason", player) end
-			return translatedMessage("report_reason", player) .. translatedMessage("report_" .. reason .. "_desc", player)
-		end,
-		x = 250,
-		y = 150,
-		width = 240,
-		height = 130,
-		alpha = 0,
-		canUpdate = true,
-	})
-	:loadComponent(
-		Button.new()
-			:setTranslation("close")
-			:onClick(function(self, player)
-				self.parent:remove(player)
-			end)
-			:setPosition(10, 305)
-			:setSize(230, 15)
-	)
-	:loadComponent(
-		Button.new()
-			:setTranslation("report_send")
-			:onClick(function(self, player)
-				local reason = self.parent.args[player][1]
-				local selected = self.parent.args[player][2]
-				if not reason or not selected then return end
-				eventChatCommand(player, "report " .. selected .. " " .. reason)
-				self.parent:remove(player)
-			end)
-			:setPosition(260, 305)
-			:setSize(230, 15)
-			:canUpdate(true)
-			:onUpdate(function(self, player, reason, selected)
-				if reason and selected then
-					self:enable(player)
-				else
-					self:disable(player)
-				end
-			end)
-	)
+		local text = windowText(player)
+		-- the title, then links over the shield (staff, x 496-518) and close (526-548) buttons.
+		-- The longest title is ~310px, short of the first stop.
+		layers.setText(layer, player, ids.header, "<textformat tabstops='[482,512]'><font size='17' color='#F5C451'><b>" .. text[1]
+			.. "</b></font><font size='22'>\t<a href='event:report:staff'>   </a>\t<a href='event:report:close'>   </a>", X + 12, Y + 6, 544, 32)
+		layers.setText(layer, player, ids.intro, "<font size='11' color='#D8C8B8'>" .. text[2], X + 16, Y + 50, 528, 67)
 
-do
-local reason_list = ReportValidReasons
-ReportValidReasons = {}
+		local label, sent = nil, false
+		for index = 1, #reasons do
+			label = translatedMessage("report_" .. reasons[index], player)
+			-- not bold: Polish labels are too wide for the box in bold
+			if index == tab then
+				label = "<font color='#F5C451'>" .. label .. "</font>"
+			end
+			sent = layers.setText(layer, player, tab_ids[index], "<p align='center'><font size='11' color='#D8C8B8'>" .. label,
+				X + 12 + 134 * (index - 1), Y + 131, 134, 20) or sent
+		end
+		-- a label sent again would cover the links
+		if not layers.setText(layer, player, ids.tab_links, tab_links, X + 10, Y + 123, 540, 32) and sent then
+			layers.raise(layer, player, ids.tab_links, X + 10, Y + 123, 540, 32)
+		end
 
-local count = #reason_list
-local offset = 120
+		-- 25px lines (13px text, leading 9), one per highlighter row
+		local names, name, row = {}, nil, nil
+		local first = ROWS * (page - 1)
+		for index = 1, math.min(ROWS, count - first) do
+			name = list[first + index]
+			if name == selected then
+				row = index
+				names[index] = "<font color='#4EC990'><b>" .. name .. "</b></font>"
+			else
+				names[index] = "<a href='event:report:player:" .. name .. "'>" .. name .. "</a>"
+			end
+		end
+		layers.setImage(layer, player, "player", row and PLAYER_HIGHLIGHT, ":2", X + 18, Y + 165 + 25 * ((row or 1) - 1), 1)
+		layers.setText(layer, player, ids.players, "<p align='center'><textformat leading='9'><font size='13' color='#D8C8B8'>"
+			.. table.concat(names, "\n"), X + 18, Y + 168, 252, 100)
+		-- links over the drawn arrows (x 14-32 and 255-273), the page between them.
+		-- 3 spaces at 18 are ~19px.
+		-- The page is left-aligned at its stop, so it starts half its width early (a bold digit at 12 is ~7px).
+		local page_text = page .. "/" .. pages
+		local middle = math.floor(129.5 - 3.5 * #page_text + 0.5)
+		layers.setText(layer, player, ids.pages, "<textformat tabstops='[" .. middle .. ",241]'><font size='18'>"
+			.. (page > 1 and "<a href='event:report:page:" .. (page - 1) .. "'>   </a>" or "")
+			.. "\t<font size='12' color='#D8C8B8'><b>" .. page_text .. "</b></font>\t"
+			.. (page < pages and "<a href='event:report:page:" .. (page + 1) .. "'>   </a>" or ""),
+			X + 12, Y + 271, 268, 26)
 
-for i=1, count do
-	ReportValidReasons[reason_list[i]] = true
-	ReportInterface:loadComponent(
-		Button.new()
-			:setText(function(self, player)
-				local reason = self.parent.args[player][1]
-				local text = translatedMessage("report_" .. reason_list[i], player)
-				if reason == reason_list[i] then
-					return '<r><b>' .. text .. '</b></r>'
-				end
-				return text
-			end)
-			:onClick(function(self, player)
-				self.parent:updatePartial(player, 1, reason_list[i])
-			end)
-			:setPosition(20 + (offset * (i - 1)), 120)
-			:setSize(100, 15)
-			:canUpdate(true)
-	)
+		text = translatedMessage("report_reason", player)
+		if reason then
+			text = text .. translatedMessage("report_" .. reason .. "_desc", player)
+		end
+		-- at 12 the force help text is too long in some languages
+		layers.setText(layer, player, ids.reason, "<font size='11'>" .. text, X + 292, Y + 170, 250, 120)
+		layers.setText(layer, player, ids.room, "<font size='12'>" .. translatedMessage("report_room", player) .. room.name,
+			X + 14, Y + 311, 350, 22)
+
+		-- send 370-548 x 304-338, a link only once it can be sent
+		local ready = reason and selected
+		-- the string's own red is lost on the red button
+		label = string.gsub(translatedMessage("report_send", player), "<[^>]+>", "")
+		if ready then
+			label = "<font color='#FFF0E0'><b>" .. label .. "</b></font>"
+		else
+			label = "<font color='#B89890'>" .. label .. "</font>"
+		end
+		sent = layers.setText(layer, player, ids.send, "<p align='center'><font size='14'>" .. label, X + 370, Y + 311, 178, 24)
+		if not layers.setText(layer, player, ids.send_link, ready and "<font size='24'><a href='event:report:send'>                         </a>" or nil,
+			X + 368, Y + 303, 182, 36) and sent then
+			layers.raise(layer, player, ids.send_link, X + 368, Y + 303, 182, 36)
+		end
+	end, function(self, player)
+		state[player] = nil
+	end)
+
+	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
+		if action ~= "report" or not ReportInterface.open[player] then return end
+		local current = state[player]
+		local kind, value = string.match(args, "^(%a+):(.+)$")
+		kind = kind or args
+
+		if kind == "close" then
+			ReportInterface:remove(player)
+		elseif kind == "staff" then
+			eventChatCommand(player, "staff")
+		elseif kind == "send" then
+			if not current[1] or not current[2] then return end
+			eventChatCommand(player, "report " .. current[2] .. " " .. current[1])
+			ReportInterface:remove(player)
+		elseif kind == "reason" then
+			if not ReportValidReasons[value] or value == current[1] then return end
+			ReportInterface:update(player, value, current[2], current[3])
+		elseif kind == "player" then
+			if not reportable(player, value) or value == current[2] then return end
+			ReportInterface:update(player, current[1], value, current[3])
+		elseif kind == "page" then
+			value = tonumber(value)
+			if not value or value == current[3] then return end
+			-- a page change drops the picked player, who'd be off the page
+			ReportInterface:update(player, current[1], nil, value)
+		end
+	end)
 end
-end
-
-onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-	if action == "report" then
-		if not room.playerList[args] then return end
-		ReportInterface:updatePartial(player, 2, args)
-	end
-end)
