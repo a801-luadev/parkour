@@ -12,10 +12,13 @@
 - Balloon tiers are now skins unlocked by map count, and the balloon lasts 4 seconds for everyone.
 - Space is now a toggle that's only active while a golem is nearby, and golem riders are marked.
 - Redesigned the leaderboard window.
+- Redesigned the new badge popup.
+- Redesigned the report and staff windows.
 - A booster you grabbed leaves a faded image behind.
 - Redesigned the help window: the rules sections are listed in the menu, and it shows the version and links to this changelog.
 - Esc now closes open windows, and only visual powers work while a window is open.
 - Clicks in windows respond faster.
+- The room's sync is now picked automatically from the player with the steadiest connection.
 - Added `!version` and `!news`.
 - Event coins now share a single 2000 cap.
 - Review rooms now only play the poll maps.
