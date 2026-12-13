@@ -51,7 +51,7 @@ local parkour_npc = {
     items = "skin 2020;skin 2021;skin 2022;skin 2023;skin 2024;skin 2025",
   },
   ["Santa"] = {
-    body = "977;233;130;0;1;21,0,0,0,3,0,0,0,0,0,0,0",
+    body = "2193;758;130;0;1;21,0,0,0,3,0,0,0,0,0,0,0",
     when = "event christmas",
     action = "shop",
     message = "christmas_badge",
