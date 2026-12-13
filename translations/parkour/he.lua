@@ -45,7 +45,8 @@ translations.he = {
 	report = "רוצים לדווח על שחקן? <t><b>!report Username#0000 [reason]</b></t>",
 
 	-- Miscellaneous
-	afk_popup = "\n<p align='center'><font size='30'><bv><b>אתה במצב AFK</b></bv>\nזוז כדי לחזור</font>\n\n<font size='30'><u><t>תזכורות:</t></u></font>\n\n<font size='15'><r>שחקנים עם קו אדום מעליהם אינם מעוניינים בעזרה!\nהטרלת/חסימת שחקנים אחרים בפארקור אסורה!<d>\nהצטרפו ל<cep><a href='event:discord'>שרת הדיסקורד</a></cep> שלנו!\nרוצה לתרום קוד? ראה את <cep><a href='event:github'>מאגר ה-GitHub</a></cep> שלנו.\nיש לך מפה טובה להגיש?  שלח את זה ב<cep><a href='event:map_submission'>נושא הגשת המפות</a></cep> שלנו\nבידקו את <cep><a href='event:forum'>הנושא הרשמי</a></cep> שלנו למידע נוסף!\nתמוך בנו על ידי <cep><a href='event:donate'>תרומה!</a></cep>",
+	afk_title = "אתה במצב AFK",
+	afk_popup = "זוז כדי לחזור\nתזכורות:\nשחקנים עם קו אדום מעליהם אינם מעוניינים בעזרה!\nהטרלת/חסימת שחקנים אחרים בפארקור אסורה!",
 	options = "אפשרויות פארקור",
 	option_qwerty = "השתמש במקלדת <b>QWERTY</b> (כבה אם <b>AZERTY</b> בשימוש)",
 	option_cooldowns = "הראה את זמן טעינת הכוחות",

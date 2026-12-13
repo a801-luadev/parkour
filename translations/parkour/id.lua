@@ -90,7 +90,8 @@ translations.id = {
 	found_gift5 = "Hadiah dari Santa telah memberkahi <J>%s</J> dengan <J>%s</J> koin yang memukau!",
 
 	-- Miscellaneous
-	afk_popup = "\n<p align='center'><font size='30'><bv><b>ANDA DALAM MODE AFK</b></bv>\nPINDAH UNTUK RESPAWN</font>\n\n<font size='30'><u><t>Pengingat:</t></u></font>\n\n<font size='15'><r>Pemain dengan simbol merah tidak menginginkan bantuan!\nTrolling/pemblokiran pemain lain di parkur TIDAK dizinkan!<d>\nBergabung dengan <cep><a href='event:discord'>discord server</a> kami</cep>!\nIngin berkontribusi dengan kode? Lihat <cep><a href='event:github'>repository github</a> kami</cep>\nKamu memiliki peta bagus untuk diajukan? Posting di <cep><a href='event:map_submission'>topik pengajuan peta</a> kami</cep>\nCek <cep><a href='event:forum'>topik resmi</a></cep> kami untuk informasi lebih lanjut!\nDukung kami dengan <cep><a href='event:donate'>donasi!</a></cep>",
+	afk_title = "ANDA DALAM MODE AFK",
+	afk_popup = "PINDAH UNTUK RESPAWN\nPengingat:\nPemain dengan simbol merah tidak menginginkan bantuan!\nTrolling/pemblokiran pemain lain di parkur TIDAK dizinkan!",
 	options = "Opsi Parkour",
 	option_qwerty = "Gunakan keyboard <b>QWERTY</b> (nonaktifkan jika <b>AZERTY</b>)",
 	option_cooldowns = "Perlihatkan cooldown kemampuan anda",

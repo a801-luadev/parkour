@@ -233,7 +233,8 @@ translations.en = {
 	lemonade_reward_hint = "You can go to <b><u>/room #parkour0village</u></b> to trade your lemonades for exclusive rewards!",
 
 	-- Miscellaneous
-	afk_popup = "\n<p align='center'><font size='30'><bv><b>YOU'RE ON AFK MODE</b></bv>\nMOVE TO RESPAWN</font>\n\n<font size='30'><u><t>Reminders:</t></u></font>\n\n<font size='15'><r>Players with a red line over them don't want help!\nTrolling/blocking other players in parkour is NOT allowed!<d>\nJoin our <cep><a href='event:discord'>discord server</a></cep>!\nWant to contribute with code? See our <cep><a href='event:github'>github repository</a></cep>\nDo you have a good map to submit? Post it in our <cep><a href='event:map_submission'>map submission topic</a></cep>\nCheck our <cep><a href='event:forum'>official topic</a></cep> for more information!\nSupport us by <cep><a href='event:donate'>donating!</a></cep>",
+	afk_title = "YOU'RE ON AFK MODE",
+	afk_popup = "MOVE TO RESPAWN\nReminders:\nPlayers with a red line over them don't want help!\nTrolling/blocking other players in parkour is NOT allowed!",
 	options = "Parkour Options",
 	option_qwerty = "Use <b>QWERTY</b> keyboard (disable if <b>AZERTY</b>)",
 	option_cooldowns = "Show your power cooldowns",

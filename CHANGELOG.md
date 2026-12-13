@@ -14,6 +14,7 @@
 - Redesigned the leaderboard window.
 - Redesigned the new badge popup.
 - Redesigned the report and staff windows.
+- Redesigned the AFK window, and it hides while another window is open.
 - Quest completed and reset messages read correctly in every language.
 - The newest map record badges now show their description in your language.
 - A booster you grabbed leaves a faded image behind.

@@ -286,6 +286,13 @@ newCmd({ name = "crash",
 		error(msg .. " (by " .. player .. ")", 0)
 	end })
 
+newCmd({ name = "afk",
+	rank = "admin",
+	fn = function(player, args)
+		enableSpecMode(player, true)
+		AfkInterface:show(player)
+	end })
+
 newCmd({ name = "give",
 	perm = "give_command",
 	min_args = 2,

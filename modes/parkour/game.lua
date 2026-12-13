@@ -347,9 +347,10 @@ function checkTitleAndNextFieldValue(player, title, sumValue, _playerData, _play
 	end
 end
 
--- Keys 0-2 are bound only while a press is awaited: the first one on level 1
--- starts the run timer, and one closes the AFK window. The first press unbinds
--- them. Movement for the AFK check is read from playerList in the Loop.
+-- Keys 0-2 are bound only while the first press on level 1 is awaited, or the AFK window is open.
+-- The first press starts the run timer and unbinds them.
+-- A press in the AFK window takes the player out.
+-- Movement for the AFK check is read from playerList in the Loop.
 local moveKeys = {}
 do
 	local bound = {}
@@ -773,6 +774,12 @@ onEvent("Loop", function()
 						and now >= times.movement[player] + 120000) then -- 2 mins afk
 					enableSpecMode(player, true)
 					AfkInterface:show(player)
+				end
+
+				-- hidden by closeAllInterfaces: back once nothing is open
+				-- the layer sends only what changed
+				if AfkInterface.open[player] and not anyInterfaceOpen(player) then
+					AfkInterface:update(player)
 				end
 			end
 		end

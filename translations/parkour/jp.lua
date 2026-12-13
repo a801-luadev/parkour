@@ -195,7 +195,8 @@ translations.jp = {
 	lemonade_found = "やった！最高のレモネードを作るのにまた一歩近づきました。",
 
 	-- Miscellaneous
-	afk_popup = "\n<p align='center'><font size='30'><bv><b>AFKモードに入りました。</b></bv>\n復活するためには動いてください。</font>\n\n<font size='30'><u><t>リマインダー：</t></u></font>\n\n<font size='15'><r>名前の下に赤い線があるプレイヤーは助けを求めていません。\n他のプレイヤーの邪魔をしてはいけません。<d>\nParkourの<cep><a href='event:discord'>Discordサーバー</a></cep>に入ってみてください！\nコードで貢献したい場合、私たちの<cep><a href='event:github'>githubリポジトリ</a></cep>をご覧ください。\n提出したい良いマップはありますか。 Parkourの<cep><a href='event:map_submission'>マップ投稿トピック</a></cep>に投稿してください。 \n詳しくは私たちの<cep><a href='event:forum'>公式トピック</a></cep>をチェックしてみてください。\n<cep><a href='event:donate'>寄付</a></cep>して私たちを応援してください。",
+	afk_title = "AFKモードに入りました。",
+	afk_popup = "復活するためには動いてください。\nリマインダー：\n名前の下に赤い線があるプレイヤーは助けを求めていません。\n他のプレイヤーの邪魔をしてはいけません。",
 	options = "設定",
 	option_qwerty = "<b>QWERTY</b>キーボードを使用する（<b>AZERTY</b>の場合は無効にする）",
 	option_cooldowns = "パワーのクールダウンを表示する",

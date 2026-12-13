@@ -223,7 +223,8 @@ translations.cn = {
 	lemonade_reward_hint = "你可以到 <b><u>/room #parkour0village</u></b> 用檸檬氣泡水交換成獨特的獎品!",
 
 	-- Miscellaneous
-	afk_popup = "\n<p align='center'><font size='30'><bv><b>你正在掛機模式</b></bv>\n隨意移動來復活</font>\n\n<font size='30'><u><t>提示:</t></u></font>\n\n<font size='15'><r>玩家頭上的紅線表示他們不想被協助!\n在parkour惡作劇/阻礙其他玩家通關是不被允許的!<d>\n加入我們的 <cep><a href='event:discord'>discord 伺服器</a></cep>!\n想在編程上貢獻? 查看 <cep><a href='event:github'>github 編程庫</a></cep> 吧。\n你有好的地圖想提交嗎? 在我們的 <cep><ahref='event:map_submission'>地圖提交帖子</a></cep> 上留言吧。\n查看我們的 <cep><a href='event:forum'>官方帖子</a></cep> 來得到更多資訊!\n透過 <cep><a href='event:donate'>捐款</a></cep> 支持我們吧!",
+	afk_title = "你正在掛機模式",
+	afk_popup = "隨意移動來復活\n提示:\n玩家頭上的紅線表示他們不想被協助!\n在parkour惡作劇/阻礙其他玩家通關是不被允許的!",
 	options = "Parkour 選項",
 	option_qwerty = "使用 <b>QWERTY</b> 鍵盤 (使用<b>AZERTY</b>請關閉此項)",
 	option_cooldowns = "顯示你的能力緩衝時間",

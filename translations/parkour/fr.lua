@@ -90,7 +90,8 @@ translations.fr = {
 	found_gift5 = "Le cadeau de Noël a englouti <J>%s</J> de <J>%s</J> scintillantes pièces !",
 
 	-- Miscellaneous
-	afk_popup = "\n<p align='center'><font size='30'><bv><b>VOUS ÊTES DÉSORMAIS AFK</b></bv>\nBOUGEZ POUR REAPPARAÎTRE</font>\n\n<font size='30'><u><t>Rappels:</t></u></font>\n\n<font size='15'><r>Les joueurs avec une ligne rouge au-dessus d'eux ne veulent pas d'aide!\nTroller/bloquer des joueurs est interdit dans parkour!<d>\nRejoins notre <cep><a href='event:discord'>serveur Discord</a></cep>!\nEnvie de contribuer au code? Viens voir notre <cep><a href='event:github'>GitHub</a></cep>\nTu as une bonne carte à nous proposer? Viens la poster sur notre <cep><a href='event:map_submission'>sujet de proposition de cartes</a></cep>\nJettes un oeil à notre <cep><a href='event:forum'>sujet officiel</a></cep> pour plus d'informations!\nSoutiens le module en faisant un <cep><a href='event:donate'>don!</a></cep>",
+	afk_title = "VOUS ÊTES DÉSORMAIS AFK",
+	afk_popup = "BOUGEZ POUR REAPPARAÎTRE\nRappels:\nLes joueurs avec une ligne rouge au-dessus d'eux ne veulent pas d'aide!\nTroller/bloquer des joueurs est interdit dans parkour!",
 	options = "Options de Parkour",
 	option_qwerty = "Utiliser le clavier <b>QWERTY</b> (désactiver si votre clavier est en <b>AZERTY</b>)",
 	option_cooldowns = "Affiche le temps de recharge de vos compétences",

@@ -63,6 +63,16 @@ function closeAllInterfaces(player)
 	if ReportInterface.open[player] then
 		ReportInterface:remove(player)
 	end
+	-- hidden, not closed: they're still in AFK, and game.lua's Loop draws it again
+	if AfkInterface.open[player] then
+		layers.clear(AfkInterface.layer, player)
+	end
+end
+
+-- whether a window closeAllInterfaces closes is open
+function anyInterfaceOpen(player)
+	return Window.anyOpen(player) or ShopInterface.open[player] or QuestsInterface.open[player]
+		or NPCInterface.open[player]
 end
 
 function checkProfileRequest(player, data)

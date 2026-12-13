@@ -45,7 +45,8 @@ translations.ro = {
 	report = "Vrei să raportezi un jucător? <t><b>!report Username#0000 [reason]</b></t>",
 
 	-- Miscellaneous
-	afk_popup = "\n<p align='center'><font size='30'><bv><b>EȘTI ÎN MODUL AFK</b></bv>\nMIȘCĂ-TE PENTRU A JUCA</font>\n\n<font size='30'><u><t>Reamintire:</t></u></font>\n\n<font size='15'><r>Jucătorii cu o linie roșie deasupra lor nu doresc ajutor!\nTrolling/blocarea altor jucători în parkour NU este permisă!<d>\nAlătură-te <cep><a href='event:discord'>serverului nostru de discord</a></cep>!\nVrei să contribui cu cod? Vizitează <cep><a href='event:github'>pagina noastră github</a></cep>\nAi o hartă bună? Posteaz-o în <cep><a href='event:map_submission'>firul pentru hărți parkour</a></cep>\nVerifică <cep><a href='event:forum'>firul oficial</a></cep> pentru mai multe informații!\nAjută-ne <cep><a href='event:donate'>donând!</a></cep>",
+	afk_title = "EȘTI ÎN MODUL AFK",
+	afk_popup = "MIȘCĂ-TE PENTRU A JUCA\nReamintire:\nJucătorii cu o linie roșie deasupra lor nu doresc ajutor!\nTrolling/blocarea altor jucători în parkour NU este permisă!",
 	options = "Opțiuni Parkour",
 	option_qwerty = "Folosește <b>QWERTY</b> (oprește dacă <b>AZERTY</b>)",
 	option_cooldowns = "Arată-ți cooldown-urile pentru puteri",

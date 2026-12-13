@@ -119,7 +119,8 @@ translations.pl = {
 	found_gift5 = "Prezentem od świętego Mikołaja został obdarowany <J>%s</J> a w nim <J>%s</J> olśniewających monet!",
 
 	-- Miscellaneous
-	afk_popup = "\n<p align='center'><font size='30'><bv><b>JESTEŚ W TRYBIE AFK</b></bv>\nPORUSZAJ SIĘ, ABY GRAĆ DALEJ</font>\n\n<font size='30'><u><t>Przypomnienie:</t></u></font>\n\n<font size='15'><r>Gracze z czerwoną linią nad nimi nie chcą pomocy!\nTrollowanie/blokowanie innych graczy na parkour jest zabronione!<d>\nDołącz na nasz <cep><a href='event:discord'>serwer discord</a></cep>!\nChcesz współtworzyć kod?  Zobacz nasz <cep><a href='event:github'> github </a></cep>\nCzy masz dobrą mapę do przesłania?  Opublikuj ją w naszym <cep><a href='event:map_submission'>temacie przesyłania map</a></cep>\nSprawdź nasz <cep><a href='event:forum'>watek na forum</a></cep> żeby dowiedzieć się więcej\nWesprzyj nas przez <cep><a href='event:donate'>darowizmy!</a></cep>",
+	afk_title = "JESTEŚ W TRYBIE AFK",
+	afk_popup = "PORUSZAJ SIĘ, ABY GRAĆ DALEJ\nPrzypomnienie:\nGracze z czerwoną linią nad nimi nie chcą pomocy!\nTrollowanie/blokowanie innych graczy na parkour jest zabronione!",
 	options = "Parkour Opcje",
 	option_qwerty = "Użyj <b>QWERTY</b> klawiatura (wyłącz jeśli <b>AZERTY</b>)",
 	option_cooldowns = "Pokaż swoje czasy odnowienia mocy",

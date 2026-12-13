@@ -185,7 +185,8 @@ translations.es = {
 	halloween_materials_limited = "Tus materiales han sido ajustados para garantizarte <B>%s</B> pociones. Los materiales sobrantes permanecen en tu inventario.",
 
 	-- Miscellaneous
-	afk_popup = "\n<p align='center'><font size='30'><bv><b>ESTÁS EN MODO AFK</b></bv>\nMUÉVETE PARA REAPARECER</font>\n\n<font size='30'><u><t>Recordatorios:</t></u></font>\n\n<font size='15'><r>¡Los jugadores con una línea roja sobre ellos no quieren ayuda!\n¡Trollear/bloquear a otros jugadores en parkour NO está permitido!<d>\n¡Únete a nuestro <cep><a href='event:discord'>servidor de discord</a></cep>!\n¿Quieres contribuir con código? Vé a nuestro <cep><a href='event:github'>repositorio de github</a></cep>\n¿Tienes un buen mapa para enviar? Envíalo a nuestro <cep><a href='event:map_submission'>hilo de presentaciones de mapas</a></cep>\n¡Checkea nuestro <cep><a href='event:forum'>hilo oficial</a></cep> para más información!\n¡Ayúdanos <cep><a href='event:donate'>donando!</a></cep>",
+	afk_title = "ESTÁS EN MODO AFK",
+	afk_popup = "MUÉVETE PARA REAPARECER\nRecordatorios:\n¡Los jugadores con una línea roja sobre ellos no quieren ayuda!\n¡Trollear/bloquear a otros jugadores en parkour NO está permitido!",
 	options = "Opciones de Parkour",
 	option_qwerty = "Usar teclado <b>QWERTY</b> (desactivar si usas <b>AZERTY</b>)",
 	option_cooldowns = "Mostrar tiempos de espera de tus poderes",
