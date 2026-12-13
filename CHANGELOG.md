@@ -23,6 +23,7 @@
 - Event coins now share a single 2000 cap.
 - Review rooms now only play the poll maps.
 - Fixed broken quest streaks not restarting on the next completion.
+- Fixed very old accounts losing their Discord badge when their data is updated.
 - Fixed AFK detection and some key binds.
 - Bug fixes and optimizations.
 

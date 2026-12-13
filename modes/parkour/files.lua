@@ -192,18 +192,11 @@ local data_migrations = {
 		local old_badges = data.parkour.badges
 		local new_badges = {0, 0, 0, 0, 0, 0}
 
-		local limit
+		-- the old list's index of each group's badges (staff, leaderboard, weekly, hour records, discord)
+		local old_ids = {{1}, {2, 3, 4, 5, 6}, {7}, {8, 9, 10, 11, 12, 13}, {14}}
 		for i = 1, 5 do
-			if i == 2 then
-				limit = 5
-			elseif i == 4 then
-				limit = 6
-			else
-				limit = 1
-			end
-
-			for j = limit, 1, -1 do
-				if old_badges[ badges[i][j][1] ] == 1 then
+			for j = #old_ids[i], 1, -1 do
+				if old_badges[ old_ids[i][j] ] == 1 then
 					new_badges[i] = j
 					break
 				end
