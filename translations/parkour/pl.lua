@@ -54,7 +54,7 @@ translations.pl = {
 	-- Information messages
 	mod_apps = "<j>Rekrutacja na  moderatora Parkour jest już otwarta! Użyj tego linku: <rose>%s",
 	mapper_apps = "<j>Aplikacja na mappera Parkour została otwarta! Dołącz do naszego discorda po więcej informacji: <rose>%s",
-	staff_power = "<r>Parkour staff <b>nie</b> mają jakiejkolwiek mocy poza #parkour .",
+	staff_power = "Parkour staff <b>nie</b> mają jakiejkolwiek mocy poza #parkour .",
 	donate = "<vp>Wpisz <b>!donate</b>, jeśli chcesz przekazać darowiznę na ten moduł!",
 	paused_events = "<cep><b>[Uwaga!]</b> <n>Moduł osiągnął limit krytyczny i jest wstrzymywany.",
 	resumed_events = "<n2>Moduł został wznowiony.",

@@ -64,7 +64,7 @@ translations.br = {
 	-- Information messages
 	mod_apps = "<j>As inscrições para moderador do parkour estão abertas! Use esse link: <rose>%s",
 	mapper_apps = "<j>As inscrições para mapmaker de parkour estão abertas! Entre no nosso servidor do discord para mais informações: <rose>%s",
-	staff_power = "<r>A Staff do Parkour <b>não</b> tem nenhum poder fora das salas #parkour.",
+	staff_power = "A Staff do Parkour <b>não</b> tem nenhum poder fora das salas #parkour.",
 	donate = "<vp>Digite <b>!donate</b> se você gostaria de doar para este módulo!",
 	paused_events = "<cep><b>[Atenção!]</b> <n>O módulo está atingindo um estado crítico e está sendo pausado.",
 	resumed_events = "<n2>O módulo está se normalizando.",

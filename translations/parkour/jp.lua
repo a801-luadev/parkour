@@ -59,7 +59,7 @@ translations.jp = {
 	-- Information messages
 	mod_apps = "<j>Parkourモデレーターを募集中です！こちらのリンクをご覧ください：<rose>%s",
 	mapper_apps = "<j>Parkourマッパーを募集中です！詳しくはDiscordサーバーから：<rose>%s",
-	staff_power = "<p align='center'><font size='12'><r>Parkourスタッフは#parkourルーム以外では権限を<b>持ちません</b>。",
+	staff_power = "Parkourスタッフは#parkourルーム以外では権限を<b>持ちません</b>。",
 	donate = "<vp>寄付をご希望の方は「<b>!donate</b>」と入力してください！",
 	paused_events = "<cep><b>[注意]</b> <n>このモジュールは限界に達し、一時停止しています。",
 	resumed_events = "<n2>モジュールは再開されました。",

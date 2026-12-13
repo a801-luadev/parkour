@@ -64,7 +64,7 @@ translations.cn = {
 	-- Information messages
 	mod_apps = "<j>Parkour 管理員申請現正開放! 請查看這連結: <rose>%s",
 	mapper_apps = "<j>Parkour 地圖管理員申請現正開放! 加入我們的 discord 伺服器查看詳情: <rose>%s",
-	staff_power = "<r>Parkour 職員 <b>不會</b> 擁有任何在 #parkour 房間以外的權力。",
+	staff_power = "Parkour 職員 <b>不會</b> 擁有任何在 #parkour 房間以外的權力。",
 	donate = "<vp>如果你想為此小遊戲捐款，請輸入<b>!donate</b>！",
 	paused_events = "<cep><b>[警告!]</b> <n>小遊戲已達到最高流量限制而被暫停了。",
 	resumed_events = "<n2>小遊戲已繼續啟用。",

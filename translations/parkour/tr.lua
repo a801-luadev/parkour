@@ -64,7 +64,7 @@ translations.tr = {
 	-- Information messages
 	mod_apps = "<j>Parkour moderatör alımları açıldı! Bu bağlantıyı kullanın: <rose>%s",
 	mapper_apps = "<j>Parkour harita ekibi başvuruları açılmıştır! Daha fazla bilgi için Discord sunucumuza katılın: <rose>%s",
-	staff_power = "<r>Parkour personelinin #parkour odalarının dışında hiçbir gücü <b>yoktur</b>.",
+	staff_power = "Parkour personelinin #parkour odalarının dışında hiçbir gücü <b>yoktur</b>.",
 	donate = "<vp>Bu modül için bağış yapmak istiyorsanız <b>!donate</b> yazın!",
 	paused_events = "<cep><b>[Dikkat!]</b> <n>Modül kritik seviyeye ulaştı ve durduruluyor.",
 	resumed_events = "<n2>Modül devam ettirildi.",

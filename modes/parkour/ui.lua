@@ -31,7 +31,6 @@ update_at = 0
 online_staff = {
 	next_request = 0,
 	next_show = 0,
-	requesters = {_count = 0}
 }
 shown_ranks = {"trainee", "mod", "mapper", "manager", "admin"}
 
@@ -305,7 +304,6 @@ newCmd({ name = "staff",
 			online_staff = {
 				next_request = now + 60000,
 				next_show = now + 1000,
-				requesters = {_count = 1, [1] = player}
 			}
 			online = {}
 			hidden = {}
@@ -322,15 +320,11 @@ newCmd({ name = "staff",
 					end
 				end
 			end
-
-		elseif online_staff.next_show ~= 0 then
-			online_staff.requesters._count = online_staff.requesters._count + 1
-			online_staff.requesters[ online_staff.requesters._count ] = player
-
-		else
-			closeAllInterfaces(player)
-			Staff:show(player)
 		end
+
+		-- until next_show it says the members are loading
+		closeAllInterfaces(player)
+		Staff:show(player)
 	end })
 
 newCmd({ name = "hide",
@@ -745,11 +739,8 @@ onEvent("Loop", function(elapsed)
 			Staff.sorted_members[rank_name] = tbl
 		end
 
-		local player
-		for index = 1, online_staff.requesters._count do
-			player = online_staff.requesters[index]
-			closeAllInterfaces(player)
-			Staff:show(player)
+		for player in next, Staff.open do
+			Staff:update(player)
 		end
 	end
 end)

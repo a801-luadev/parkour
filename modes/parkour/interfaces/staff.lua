@@ -1,23 +1,21 @@
 do
-	local nameCache = {}
-	local function formatName(name)
-		if nameCache[name] then
-			return nameCache[name]
-		end
-
-		nameCache[name] = "<a href='event:msg:/w " .. name .. "'>" .. string.gsub(
-			string.gsub(name, "(#%d%d%d%d)", "<font size='11'><g>%1</g></font>"),
-			"([Hh]t)tp", "%1<->tp"
-		) .. "</a>"
-		return nameCache[name]
-	end
-	local tab = {}
-	local images = {
-		{},
-		{},
-		{}
+	local X, Y = 120, 37 -- centered under the 25px top bar
+	local BACKGROUND = "img@1a2740d2b6c" -- 560x350
+	local TAB_HIGHLIGHT = {"img@1a2740d39c8", "img@1a2740d4282", "img@1a2740d4282", "img@1a2740d3062"} -- 28x24, per tab
+	local ROWS, COLUMNS = 16, 2
+	local ids = {header = allocateId("textarea"), power = allocateId("textarea")}
+	local tabs = {
+		{rank = "mod", label = "moderators"},
+		{rank = "mapper", label = "mappers"},
+		{rank = "manager", label = "managers"},
+		{rank = "admin", label = "administrators"},
 	}
-	local communities = {
+	local column_ids = {}
+	for index = 1, COLUMNS do
+		column_ids[index] = allocateId("textarea")
+	end
+
+	local community_images = {
 		xx = "1651b327097.png",
 		ar = "1651b32290a.png",
 		bg = "1651b300203.png",
@@ -49,191 +47,128 @@ do
 		tr = "1651b3240e8.png",
 		vk = "1651b3258b3.png"
 	}
-	local community_list = {
-		"xx", "en", "e2", "ar", "bg", "br", "cn", "cz", "de", "ee", "es", "fi", "fr", "gb", "hr",
-		"hu", "id", "he", "it", "jp", "lt", "lv", "nl", "ph", "pl", "ro", "ru", "tr", "vk"
-	}
 
-	local function names(container, x, start)
-		return function(self, player)
-			local image_x, image_y = self.parent.x + x, self.parent.y + 56
-			local imgs = images[container][player]
-			local show_hidden = perms[player] and (
-				perms[player].see_hidden_staff or
-				tab[player] == 1 and perms[player].see_hidden_mapper
-			)
-
-			if not imgs then
-				imgs = {_count = 0}
-				images[container][player] = imgs
-			else
-				for index = 1, imgs._count do
-					tfm.exec.removeImage(imgs[index])
-				end
-			end
-
-			local rank = self.parent.sorted_members[
-				tab[player] == 0 and "mod" or
-				tab[player] == 1 and "mapper" or
-				tab[player] == 2 and "manager" or
-				"admin"
-			]
-			local names = {}
-
-			local commu_list = {}
-			local commu, member
-			for index = 1 + start, math.min(17 + start, rank._count) do
-				member = rank[index]
-
-				if hidden[member] then -- hidden
-					if not show_hidden then
-						break
-					end
-					names[index - start] = "<r>" .. formatName(member) .. "</r>"
-					commu = hidden[member]
-				else
-					names[index - start] = formatName(member)
-					commu = online[member]
-				end
-
-				imgs[index - start] = tfm.exec.addImage(communities[ commu ], "~10", image_x, image_y, player)
-				image_y = image_y + 12
-				imgs._count = index - start
-			end
-
-			return "<font face='Lucida Console' size='12'><v>" .. table.concat(names, "\n")
+	local nameCache = {}
+	local function formatName(name)
+		if nameCache[name] then
+			return nameCache[name]
 		end
+
+		nameCache[name] = string.gsub(
+			string.gsub(name, "(#%d%d%d%d)", "<font size='11'><g>%1</g></font>"),
+			"([Hh]t)tp", "%1<->tp"
+		)
+		return nameCache[name]
 	end
 
-	Staff = Interface.new(148, 50, 504, 300, true)
-		:loadTemplate(WindowBackground)
+	-- a textarea with "http" in it isn't shown, so a link has "H$p" for it
+	local linkCache = {}
+	local function nameLink(name)
+		if not linkCache[name] then
+			linkCache[name] = "<a href='event:staff:w:" .. string.gsub(name, "([Hh])[Tt][Tt]([Pp])", "%1$%2") .. "'>" .. formatName(name) .. "</a>"
+		end
+		return linkCache[name]
+	end
 
-		:loadComponent(
-			Button.new():setTranslation("moderators")
+	-- links over the tab icons (27px apart from x 381), the report button (496) and close (526).
+	-- The text starts at x 14, and 3 spaces at 22 are ~23px.
+	-- The longest title is ~160px, short of the first stop.
+	local header_links = {}
+	for index = 1, #tabs do
+		header_links[index] = "<a href='event:staff:tab:" .. index .. "'>   </a>"
+	end
+	header_links = "</b></font><font size='22'>\t" .. table.concat(header_links, "\t")
+		.. "\t<a href='event:staff:report'>   </a>\t<a href='event:staff:close'>   </a>"
 
-			:onClick(function(self, player)
-				tab[player] = 0
-				self.parent:update(player)
-			end)
+	-- the last tab picked, kept between opens
+	local tab = newSessionTable()
 
-			:canUpdate(true):onUpdate(function(self, player)
-				if not tab[player] then tab[player] = 0 end
-				if tab[player] == 0 then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
+	Staff = Window.new(function(self, player, picked)
+		picked = tabs[picked] and picked or tab[player] or 1
+		tab[player] = picked
 
-			:setPosition(10, 10):setSize(111, 15)
+		local layer = self.layer
+		layers.setImage(layer, player, "bg", BACKGROUND, ":1", X, Y, 1)
+		layers.setImage(layer, player, "tab", TAB_HIGHLIGHT[picked], ":2", X + 380 + 27 * (picked - 1), Y + 11, 1)
+
+		layers.setText(layer, player, ids.header, "<textformat tabstops='[367,394,421,448,482,512]'><font size='17' color='#F5C451'><b>"
+			.. translatedMessage(tabs[picked].label, player) .. header_links, X + 12, Y + 6, 544, 32)
+		layers.setText(layer, player, ids.power, "<p align='center'><font size='12' color='#FFE8D8'>" .. translatedMessage("staff_power", player),
+			X + 23, Y + 63, 514, 22)
+
+		if online_staff.next_show ~= 0 then
+			-- the members are loading (!staff): no flags, a sign over the names
+			for index = 1, ROWS * COLUMNS do
+				layers.setImage(layer, player, "flag" .. index)
+			end
+			layers.setText(layer, player, column_ids[1], "<p align='center'><font size='24' color='#D8C8B8'>• • •", X + 12, Y + 190, 536, 40)
+			layers.setText(layer, player, column_ids[2])
+			return
+		end
+
+		local show_hidden = perms[player] and (
+			perms[player].see_hidden_staff or
+			picked == 2 and perms[player].see_hidden_mapper
 		)
-		:loadComponent(
-			Button.new():setTranslation("mappers")
+		local rank = self.sorted_members[tabs[picked].rank] or {_count = 0}
 
-			:onClick(function(self, player)
-				tab[player] = 1
-				self.parent:update(player)
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player)
-				if tab[player] == 1 then
-					self:disable(player)
+		-- 2 columns 230px apart, centered under staff_power, ~15px lines (12px text)
+		local names, column, row, member, commu = {}, 1, 0, nil, nil
+		local stop = false
+		for index = 1, ROWS * COLUMNS do
+			member = not stop and index <= rank._count and rank[index]
+			if member and hidden[member] and not show_hidden then
+				-- hidden members are sorted last
+				member, stop = nil, true
+			end
+			column = math.ceil(index / ROWS)
+			row = index - ROWS * (column - 1)
+			if row == 1 then
+				names[column] = {}
+			end
+			if member then
+				names[column][row] = nameLink(member)
+				if hidden[member] then
+					names[column][row] = "<r>" .. names[column][row] .. "</r>"
+					commu = hidden[member]
 				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(134, 10):setSize(111, 15)
-		)
-		:loadComponent(
-			Button.new():setTranslation("managers")
-
-			:onClick(function(self, player)
-				tab[player] = 2
-				self.parent:update(player)
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player)
-				if tab[player] == 2 then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(258, 10):setSize(111, 15)
-		)
-		:loadComponent(
-			Button.new():setTranslation("administrators")
-
-			:onClick(function(self, player)
-				tab[player] = 3
-				self.parent:update(player)
-			end)
-
-			:canUpdate(true):onUpdate(function(self, player)
-				if tab[player] == 3 then
-					self:disable(player)
-				else
-					self:enable(player)
-				end
-			end)
-
-			:setPosition(382, 10):setSize(111, 15)
-		)
-
-		:addTextArea({
-			y = 35, x = 5,
-			height = 230, width = 449,
-			translation = "staff_power",
-			alpha = 0
-		})
-
-		:addTextArea({
-			y = 55, x = 22,
-			height = 210, width = 145,
-			canUpdate = true,
-			text = names(1, 5, 0),
-			alpha = 0
-		})
-
-		:addTextArea({
-			y = 55, x = 187,
-			height = 210, width = 145,
-			canUpdate = true,
-			text = names(2, 160, 17),
-			alpha = 0
-		})
-
-		:addTextArea({
-			y = 55, x = 352,
-			height = 210, width = 145,
-			canUpdate = true,
-			text = names(3, 315, 34),
-			alpha = 0
-		})
-
-		:onRemove(function(self, player)
-			local cont
-			for container = 1, 3 do
-				cont = images[container][player]
-				if cont then
-					for index = 1, cont._count do
-						tfm.exec.removeImage(cont[index])
-					end
+					commu = online[member]
 				end
 			end
-		end)
+			layers.setImage(
+				layer, player, "flag" .. index, member and (community_images[commu] or community_images.xx), ":2",
+				X + 66 + 230 * (column - 1), Y + 102 + math.floor(14.85 * (row - 1) + 0.5), 1, true
+			)
+		end
+		for index = 1, COLUMNS do
+			layers.setText(layer, player, column_ids[index], "<font size='12'><v>" .. table.concat(names[index], "\n"),
+				X + 76 + 230 * (index - 1), Y + 93, 200, 244)
+		end
+	end)
 
-		:loadComponent(
-			Button.new():setTranslation("close")
+	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
+		if action ~= "staff" or not Staff.open[player] then return end
+		if args == "close" then
+			Staff:remove(player)
+			return
+		elseif args == "report" then
+			-- as the menu's report button: !report stops in tribe houses and for new accounts
+			toggleInterface(ReportInterface, player)
+			return
+		end
 
-			:onClick(function(self, player)
-				self.parent:remove(player)
-			end)
+		local name = string.match(args, "^w:([%w_+#*$]+)$")
+		if name then
+			-- the whisper command to copy, "http" broken by <-> as in the names
+			tfm.exec.chatMessage("<j>/w " .. string.gsub(name, "%$", "t<->t"), player)
+			return
+		end
 
-			:setPosition(10, 275):setSize(484, 15)
-		)
+		local value = tonumber(string.match(args, "^tab:(%d+)$"))
+		if value and tabs[value] and value ~= tab[player] then
+			Staff:update(player, value)
+		end
+	end)
 
 	Staff.sorted_members = {}
 end

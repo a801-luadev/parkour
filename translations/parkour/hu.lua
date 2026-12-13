@@ -37,7 +37,7 @@ translations.hu = {
 
 	-- Information messages
 	mod_apps = "<j>A Parkour Moderátor jelentkezések nyitva vannak! Használd ezt a linket: <rose>%s",
-	staff_power = "<r>A parkour személyzetének <b>nincs</b> hatalma a #parkour pályákon kívül.",
+	staff_power = "A parkour személyzetének <b>nincs</b> hatalma a #parkour pályákon kívül.",
 	donate = "<vp>Írd be a <b>!donate</b> parancsot, ha adományozni szeretnél a modul részére!",
 	paused_events = "<cep><b>[Figyelem!]</b> <n>A modul elérte a kritikus határát, így szüneteltetés alatt áll.",
 	resumed_events = "<n2>A modul folytatódik.",

@@ -34,7 +34,7 @@ translations.ro = {
 
 	-- Information messages
 	mod_apps = "<j>Aplicațiile pentru moderator sunt deschide! Folosește acest link: <rose>%s",
-	staff_power = "<r>Personalul parkour <b>nu are</b> nicio putere în afara sălilor de #parkour.",
+	staff_power = "Personalul parkour <b>nu are</b> nicio putere în afara sălilor de #parkour.",
 	donate = "<vp>Scrie <b>!donate</b> dacă dorești să donezi pentru acest modul!",
 	paused_events = "<cep><b>[Atenție!]</b> <n>Modulul a atins limita critcă și este pauzat.",
 	resumed_events = "<n2>Modulul a fost eliberat.",
