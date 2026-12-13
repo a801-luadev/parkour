@@ -93,9 +93,9 @@ translations.tr = {
 	review_disabled = "Değerlendirme modu kapatıldı.",
 	verify_sent = "Discord doğrulama isteği gönderildi.",
 	claim_done = "Hediye kodunu başarıyla aktifleştirdin.",
-	npc_sell_power = "Bu market gücü indirimde!",
-	npc_sell_badge = "Bu coin türünde yeterli miktarda getir ve bu rozet senin olsun!",
-	npc_sell_skin = "Bu eşyayı istiyor musun? Bana bu coinlerden getir.",
+	npc_sell_power = "Bu market gücünü istiyor musun? Benimle takas et!",
+	npc_sell_badge = "Bu rozeti istiyor musun? Benimle takas et!",
+	npc_sell_skin = "Bu eşyayı istiyor musun? Benimle takas et!",
 	npc_sell_skin_sale = "Bu eşya indirimde!",
 	golem_around = "Birisi golem gücünü kullanıyor, golemlerin üstünde durmak için <V>BOŞLUK <CH>tuşuna bas, kapatmak için tekrar bas!",
 
@@ -150,7 +150,7 @@ translations.tr = {
 	found_gift4 = "Tebrikler, <J>%s</J>! <J>%s</J> coin kazandın!",
 	found_gift5 = "Muazzam! <J>%s</J>, Noel Baba'nın sürpriz hediyesini açtın ve <J>%s</J> coin kaptın!",
 	christmas_village = "Şimdi <b><u>/room #parkour0village</u></b> odasına giderek hediye kutularını özel ödüllerle takas edebilirsin!",
-	christmas_badge = "Bana 100 hediye kutusu getir, bu Noel Rozeti senin olsun!",
+	christmas_badge = "Bana yeterince hediye kutusu getir, bu Noel Rozeti senin olsun!",
 
 	-- Halloween
 	halloween_msg_1 = "Perde inceliyor... <B>Büyülü malzemeler</B> ortaya saçıldı! Toplayabildiğini topla!",
@@ -212,7 +212,7 @@ translations.tr = {
 	lemonade_sugar = "Ortamı tatlandırmaya ne dersin? Hadi, biraz şeker bul!",
 	lemonade_lemon = "Sarı alarm! Bir limon, sepetinden kaçtı! Acele et, o olmadan limonata tatsız ve renksiz olur!",
 	lemonade_water = "Limonatanın gizli kahramanı su, ortadan kayboldu. Hadi, suyu bul ve limonataya hayat ver!",
-	lemonade_badge = "Hey, hava gerçekten çok sıcak. Bana 40 adet limonata getirirsen, bu Rozet senin olabilir!",
+	lemonade_badge = "Hey, hava gerçekten çok sıcak. Bana yeterince limonata getirirsen, bu Rozet senin olabilir!",
 	lemonade_rip = "Eğer 30 adet limonata getirirsen, sana bu Mezar Taşı görünümünü verebilirim.",
 	lemonade_balloon = "Selam! Balon ister misin? o zaman bana 10 adet limonata getir!",
 	lemonade_cloud = "Bu Bulut kesinlikle yağmur yağdırmıyor. Onu ister misin? O zaman bana 20 adet limonata getirmelisin!",

@@ -177,7 +177,7 @@ do
 		layers.setText(layer, player, ids.names, rows_font .. "<n>" .. table.concat(names, "\n"), X + 76, Y + 62, 221, 278)
 		layers.setText(layer, player, ids.values, rows_font .. "<vp>" .. table.concat(values, "\n"), X + 382, Y + 62, 107, 278)
 
-		layers.setText(layer, player, ids.pages, pagesText(page, count), X + 85, Y + 341, 330, 24)
+		layers.setText(layer, player, ids.pages, pagesText(page, count), X + 84, Y + 341, 330, 24)
 	end, function(self, player)
 		shown[player] = nil
 	end)

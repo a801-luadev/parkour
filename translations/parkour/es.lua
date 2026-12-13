@@ -92,9 +92,9 @@ translations.es = {
 	review_disabled = "El modo review está deshabilitado.",
 	verify_sent = "Solicitud de verificación de discord enviada.",
 	claim_done = "Has reclamado un código de recompensa de manera exitosa.",
-	npc_sell_power = "Este poder de la tienda está a la venta!",
-	npc_sell_badge = "Consígueme suficientes monedas de este tipo y obtén la insignia.",
-	npc_sell_skin = "Quieres este objeto? Dame este tipo de monedas.",
+	npc_sell_power = "Quieres este poder? Intercambia conmigo!",
+	npc_sell_badge = "Quieres esta insignia? Intercambia conmigo!",
+	npc_sell_skin = "Quieres este objeto? Intercambia conmigo!",
 	npc_sell_skin_sale = "Este objeto está a la venta!",
 	golem_around = "¡Alguien está usando el poder de golem, presiona <V>ESPACIO <CH>para subirte a los golems, y presiónalo otra vez para dejar de hacerlo!",
 

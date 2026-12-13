@@ -1,16 +1,3 @@
--- the colour each NPC chat line starts with
-TR.style{
-	halloween_npc_8 = "<O>",
-	halloween_npc_9 = "<O>",
-	halloween_npc_10 = "<O>",
-	halloween_npc_11 = "<O>",
-	halloween_npc_12 = "<O>",
-	halloween_npc_13 = "<O>",
-	halloween_npc_14 = "<O>",
-	halloween_npc_15 = "<O>",
-	halloween_npc_16 = "<O>",
-}
-
 -- A shop NPC's page (village/actions.lua): what you pay on the left, what you get on the right.
 -- draw(player, page, message, confirm): confirm once the trade button was clicked once.
 -- It closes the open windows, Esc closes it.
@@ -23,7 +10,7 @@ do
 		trade = allocateId("textarea"), trade_link = allocateId("textarea"),
 		page = allocateId("textarea"), page_links = allocateId("textarea"),
 	}
-	-- [player] = {page, confirm}
+	-- [player] = {page, confirm, message}
 	local state = newSessionTable()
 
 	-- the close box is 423-446 x 17-40
@@ -40,7 +27,7 @@ do
 	end
 
 	NPCInterface = Window.new(function(self, player, page, message, confirm)
-		state[player] = {page, confirm}
+		state[player] = {page, confirm, message}
 		local layer = self.layer
 		layers.setImage(layer, player, 1, BACKGROUND, ":1", X, Y, 1)
 		-- the panels are 13-204 and 256-447 x 99-278
@@ -95,15 +82,15 @@ do
 
 	onEvent("ParsedTextAreaCallback", function(id, player, action, cb)
 		if action ~= "npc" or not state[player] then return end
-		local page, confirm = state[player][1], state[player][2]
+		local page, confirm, message = state[player][1], state[player][2], state[player][3]
 
 		if cb == "close" then
 			NPCInterface:remove(player)
 		elseif cb == "trade" then
 			if not page.right_button or page.right_disabled then return end
-			-- the first click asks to confirm
+			-- the first click asks to confirm, the message stays
 			if not confirm then
-				NPCInterface:update(player, page, nil, true)
+				NPCInterface:update(player, page, message, true)
 			elseif eventTradeNPC then
 				eventTradeNPC(player, page)
 			end

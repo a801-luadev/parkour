@@ -101,9 +101,9 @@ translations.en = {
 	review_disabled = "Review mode is disabled.",
 	verify_sent = "Discord verification request is sent.",
 	claim_done = "You have claimed a reward code successfully.",
-	npc_sell_power = "This shop power is on sale!",
-	npc_sell_badge = "Bring me enough coins of this type and get the badge!",
-	npc_sell_skin = "Do you want this skin? Get me this type of coins.",
+	npc_sell_power = "Want this power? Trade with me!",
+	npc_sell_badge = "Want this badge? Trade with me!",
+	npc_sell_skin = "Want this skin? Trade with me!",
 	npc_sell_skin_sale = "This skin is on sale!",
 	golem_around = "Someone is using golem power, press <V>SPACE <CH>to stand on golems, and press it again to stop!",
 
@@ -160,7 +160,7 @@ translations.en = {
 	found_gift4 = "Congratulations to <J>%s</J> on winning <J>%s</J> coins! The Christmas spirit is shining bright!",
 	found_gift5 = "Santa's gift has bestowed <J>%s</J> with <J>%s</J> dazzling coins!",
 	christmas_village = "You can go to <b><u>/room #parkour0village</u></b> to trade your gifts for exclusive rewards!",
-	christmas_badge = "Ho ho ho! Bring me 100 gifts and this Christmas Badge is yours!",
+	christmas_badge = "Ho ho ho! Bring me enough gifts and this Christmas Badge is yours!",
 
 	-- Halloween
 	halloween_msg_1 = "The veil between worlds trembles... <B>Arcane materials</B> have emerged!",
@@ -222,7 +222,7 @@ translations.en = {
 	lemonade_sugar = "How about sweetening things up a bit? Come on, let's find some sugar!",
 	lemonade_lemon = "Yellow alert! A lemon has made a great escape from the basket! Hurry — without it, the lemonade's just not the same!",
 	lemonade_water = "Water — the unsung hero of lemonade — has gone missing. Let's find it and bring that lemonade to life!",
-	lemonade_badge = "Whew, it's really hot out here. If you bring me 40 lemonades, this Badge is all yours!",
+	lemonade_badge = "Whew, it's really hot out here. If you bring me enough lemonade, this Badge is all yours!",
 	lemonade_rip = "Bring me 30 lemonades and I'll hand over this Tombstone skin!",
 	lemonade_balloon = "Hey there! Want a balloon? Then bring me 10 lemonades!",
 	lemonade_cloud = "This Cloud doesn't look like it's raining anytime soon. Want it? Then bring me 20 lemonades!",

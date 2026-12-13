@@ -9,11 +9,21 @@ local function currencyImage(currency)
   return currency.npc_img or currency.img
 end
 
+-- an npc's message key, nil when it has none
+-- one ending in _<first>-<last> is one of key_<first> to key_<last>
+local function npcLine(message)
+  if message == "" then return end
+  local key, first, last = message:match("^(.-)_(%d+)%-(%d+)$")
+  if key then
+    return key .. "_" .. math.random(tonumber(first), tonumber(last))
+  end
+  return message
+end
+
 -- one shop item (see filemanagers.lua) into a page, nil when it's unknown
 local function shopPage(npc, item)
   local page = {
     name = npc.name,
-    message = npc.message,
     left_disabled = true,
     right_amount = 1,
     right_button = "buy",
@@ -90,6 +100,10 @@ function npc_builders.shop(npc)
 
   for item in npc.items:gmatch("[^;]+") do
     page = shopPage(npc, item)
+    if page then
+      -- npc_sell_skin, npc_sell_badge or npc_sell_power
+      page.message = "npc_sell_" .. page.reward
+    end
     if page and page.reward == "badge" then
       steps = ladders[page.badge_group]
       if steps then
@@ -134,20 +148,17 @@ function npc_builders.shop(npc)
   return slots[1]
 end
 
+-- the message greets until another page is shown, each page has its item's line
 function npc_actions.shop(player, npc)
-  NPCInterface:show(player, pageFor(player, npc.data))
+  local page, message = pageFor(player, npc.data)
+  NPCInterface:show(player, page, message or npcLine(npc.message))
 end
 
--- a message ending in _<first>-<last> says one of key_<first> to key_<last>
 function npc_actions.chat(player, npc)
   if not checkCooldown(player, "npc_" .. npc.name, 5000) then return end
-  local key, first, last = npc.message:match("^(.-)_(%d+)%-(%d+)$")
-  if key then
-    key = key .. "_" .. math.random(tonumber(first), tonumber(last))
-  else
-    key = npc.message
-  end
-  TR.chat(key, player)
+  local key = npcLine(npc.message)
+  if not key then return end
+  tfm.exec.chatMessage("<V>[" .. npc.name .. "]</V> <O>" .. TR.get(key, player), player)
 end
 
 onEvent("TradeNPC", function(player, shop)
