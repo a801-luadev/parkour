@@ -289,8 +289,9 @@ newCmd({ name = "crash",
 newCmd({ name = "afk",
 	rank = "admin",
 	fn = function(player, args)
-		enableSpecMode(player, true)
-		AfkInterface:show(player)
+		enterAfk(player)
+	end })
+
 	end })
 
 newCmd({ name = "give",

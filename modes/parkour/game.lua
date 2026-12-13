@@ -262,6 +262,11 @@ function enableSpecMode(player, mode)
 
 	if current == mode then return end
 
+	-- out of AFK some other way (!spec)
+	if mode ~= true then
+		leaveAfk(player)
+	end
+
 	spec_mode[player] = mode
 
 	if mode then
@@ -324,9 +329,7 @@ local function checkBan(player, data, id)
 		return
 	end
 
-	if AfkInterface.open[player] then
-		AfkInterface:remove(player)
-	end
+	leaveAfk(player)
 end
 
 function checkTitleAndNextFieldValue(player, title, sumValue, _playerData, _playerID)
@@ -347,9 +350,9 @@ function checkTitleAndNextFieldValue(player, title, sumValue, _playerData, _play
 	end
 end
 
--- Keys 0-2 are bound only while the first press on level 1 is awaited, or the AFK window is open.
+-- Keys 0-2 are bound only while the first press on level 1 is awaited, or the player is in AFK.
 -- The first press starts the run timer and unbinds them.
--- A press in the AFK window takes the player out.
+-- A press in AFK takes the player out.
 -- Movement for the AFK check is read from playerList in the Loop.
 local moveKeys = {}
 do
@@ -376,6 +379,30 @@ do
 	-- bindKeyboard forgets the keys of a player who left
 	function moveKeys.forget(player)
 		bound[player] = nil
+	end
+end
+
+-- Players in AFK, in spec mode until they press a movement key.
+-- Their window is shown only while no other window is open: the Loop shows it once none is.
+local afk_players = newSessionTable()
+
+function enterAfk(player)
+	afk_players[player] = true
+	enableSpecMode(player, true)
+	moveKeys.bind(player)
+	if not anyInterfaceOpen(player) then
+		AfkInterface:show(player)
+	end
+end
+
+-- spawn: out of spec mode too (a ban keeps them in it)
+function leaveAfk(player, spawn)
+	if not afk_players[player] then return end
+	afk_players[player] = nil
+	AfkInterface:remove(player)
+	moveKeys.unbind(player)
+	if spawn then
+		enableSpecMode(player, false)
 	end
 end
 
@@ -460,10 +487,7 @@ onEvent("Keyboard", function(player, key)
 		end
 		times.movement[player] = now
 
-		if AfkInterface.open[player] then
-			enableSpecMode(player, false)
-			AfkInterface:remove(player)
-		end
+		leaveAfk(player, true)
 		moveKeys.unbind(player)
 	end
 end)
@@ -715,8 +739,7 @@ onEvent("Loop", function()
 			local required = 4 - player_count
 			local to_remove, count = {}, 0
 
-			for name in next, AfkInterface.open do
-				enableSpecMode(name, false)
+			for name in next, afk_players do
 				count = count + 1
 				to_remove[count] = name
 
@@ -724,7 +747,7 @@ onEvent("Loop", function()
 			end
 
 			for i=1, count do
-				AfkInterface:remove(to_remove[i])
+				leaveAfk(to_remove[i], true)
 			end
 
 			updateStatsCount()
@@ -772,14 +795,12 @@ onEvent("Loop", function()
 						and not review_mode
 						and not victory[player]
 						and now >= times.movement[player] + 120000) then -- 2 mins afk
-					enableSpecMode(player, true)
-					AfkInterface:show(player)
+					enterAfk(player)
 				end
 
-				-- hidden by closeAllInterfaces: back once nothing is open
-				-- the layer sends only what changed
-				if AfkInterface.open[player] and not anyInterfaceOpen(player) then
-					AfkInterface:update(player)
+				-- not shown while another window is open: back once none is
+				if afk_players[player] and not AfkInterface.open[player] and not anyInterfaceOpen(player) then
+					AfkInterface:show(player)
 				end
 			end
 		end
