@@ -1,3 +1,8 @@
+-- the colour each chat line starts with
+TR.style{
+	leaderboard_loaded = "<j>",
+}
+
 loaded_leaderboard = false
 do
 max_leaderboard_rows = 73
@@ -256,7 +261,7 @@ onEvent("GameDataLoaded", function(data, fileid)
 		if not loaded_leaderboard then
 			loaded_leaderboard = true
 
-			translatedChatMessage("leaderboard_loaded")
+			TR.chat("leaderboard_loaded")
 		end
 
 		readBoard(overall, ranking)

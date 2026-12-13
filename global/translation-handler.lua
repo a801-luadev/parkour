@@ -1,39 +1,84 @@
 local player_langs = {}
 
-local translatedMessage
+-- the translations' functions, local to the build: event-handler.lua declares it, as it uses them first
+TR = {}
+
 do
 	local community = tfm.get.room.community
-	function translatedMessage(what, who, ...)
-		local lang
-		if who then
-			lang = player_langs[who]
+	-- what is a key or a text TR.derive made
+	function TR.get(what, who, ...)
+		-- translations gives en for a language it lacks
+		local lang = who and player_langs[who] or translations[community]
+		local text
+		if type(what) == "table" then
+			text, what = what[lang], what.name
 		else
-			lang = translations[community]
+			text = lang[what] or translations.en[what]
 		end
-		local text = lang and lang[what] or translations.en[what] or nil
 		if not text then
 			return "%" .. what .. "%"
-		elseif select("#", ...) > 0 then
-			done, text = pcall(string.format, text, ...)
-			if not done then
-				error(debug.traceback(what .. "," .. text))
-			end
+		elseif select("#", ...) == 0 then
+			return text
 		end
-		return text
+		local done, result = pcall(string.format, text, ...)
+		if not done then
+			-- the key and who asked for it: the event's error has neither
+			error(debug.traceback(what .. "," .. result))
+		end
+		return result
 	end
 end
 
---local translatedChatMessage
+-- a text made of fn(texts of from's keys) in every language
+function TR.derive(from, fn)
+	if type(from) ~= "table" then
+		from = {from}
+	end
+	local made, texts = {name = table.concat(from, "+")}, {}
+	for _, lang in next, translations do
+		for index = 1, #from do
+			texts[index] = lang[from[index]] or translations.en[from[index]]
+			if not texts[index] then
+				error("TR.derive: no " .. from[index])
+			end
+		end
+		made[lang] = fn(table.unpack(texts, 1, #from))
+	end
+	return made
+end
+
+-- Changes keys in place, in every language: styles[key] is what the text starts with, {start, end},
+-- or a function of the text. For a key only one place shows, or the same in every place.
+function TR.style(styles)
+	local styled = {} -- a language under two names is styled once
+	for _, lang in next, translations do
+		if not styled[lang] then
+			styled[lang] = true
+			for key, style in next, styles do
+				if lang[key] then
+					if type(style) == "function" then
+						lang[key] = style(lang[key])
+					elseif type(style) == "table" then
+						lang[key] = style[1] .. lang[key] .. style[2]
+					else
+						lang[key] = style .. lang[key]
+					end
+				end
+			end
+		end
+	end
+end
+
 do
 	local chatMessage = tfm.exec.chatMessage
-	function translatedChatMessage(what, who, ...)
+	function TR.chat(what, who, ...)
 		if not who then
 			for player in next, player_langs do
-				translatedChatMessage(what, player, ...)
+				TR.chat(what, player, ...)
 			end
 			return
 		end
-		local msg = translatedMessage(what, who, ...)
+		local msg = TR.get(what, who, ...)
 		local length = #msg
 
 		while length > 1000 do

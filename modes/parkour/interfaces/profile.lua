@@ -1,3 +1,8 @@
+-- the map count's line: colour and help link
+TR.style{
+	private_maps = {"<bl>", " <a href='event:_help:private_maps'><j>[?]</j></a></bl>\n"},
+}
+
 do
 	local X, Y = 150, 25 -- under the 25px top bar
 	local background = "img@1a2714d0168" -- 500x375, the badge panel and the X drawn in
@@ -60,13 +65,37 @@ do
 		end
 	end
 
+	-- the stats and your own map count's switch
+	local function switch(to)
+		return function(text)
+			return "<a href='event:prof_maps:" .. to .. "'><j>[" .. text .. "]</j></a>"
+		end
+	end
+	TR.style{
+		profile = function(text)
+			return "<font size='12' face='Lucida Console,Liberation Mono,Courier New,Verdana'>" .. text
+		end,
+		make_public = switch("public"),
+		make_private = switch("private"),
+	}
+	-- each badge's description in the info box, [group][index]
+	local texts = {}
+	for group, list in next, badges do
+		texts[group] = {}
+		for index = 1, #list do
+			texts[group][index] = badgeText(group, index, function(text)
+				return "<v>" .. text
+			end)
+		end
+	end
+
 	local function infoText(player, profile, data, group)
 		local file = data or players_file[profile]
 		group = shownGroup(file, group)
 		if not group then
 			return ""
 		end
-		return "<v>" .. translatedMessage("help_badge_" .. badges[group][file.badges[group]][1], player)
+		return TR.get(texts[group][file.badges[group]], player)
 	end
 
 	-- the badges' links, one textarea over the panel: a line per row (a size
@@ -93,9 +122,9 @@ do
 	local function statsText(player, profile, file)
 		local displayStats = (not file.private_maps or player == profile or (perms[player] and perms[player].see_private_maps))
 
-		return translatedMessage(
+		return TR.get(
 			"profile", player,
-			file.private_maps and translatedMessage("private_maps", player) or "",
+			file.private_maps and TR.get("private_maps", player) or "",
 
 			displayStats and string.format(
 				"<%s>★ %s</%s> <G>-</G> <%s>★★ %s</%s> <G>-</G> <%s>★★★ %s</%s>\n\n",
@@ -104,21 +133,17 @@ do
 				difficulty_color[3], file.dc[3], difficulty_color[3]
 			) or "",
 
-			displayStats and translatedMessage("map_count", player, file.c, file.week[1], file:hourCount(os.time())) or "",
+			displayStats and TR.get("map_count", player, file.c, file.week[1], file:hourCount(os.time())) or "",
 
-			profile == player and string.format(
-				"<a href='event:prof_maps:%s'><j>[%s]</j></a>",
-				file.private_maps and "public" or "private",
-				translatedMessage(file.private_maps and "make_public" or "make_private", player)
-			) or "",
+			profile == player and TR.get(file.private_maps and "make_public" or "make_private", player) or "",
 
 			leaderboard[profile] and ("#" .. leaderboard[profile]) or "N/A",
 
 			weekleaderboard[profile] and ("#" .. weekleaderboard[profile]) or "N/A",
 
-			displayStats and translatedMessage("title_count", player, file.tc, file.cc) or "",
+			displayStats and TR.get("title_count", player, file.tc, file.cc) or "",
 
-			displayStats and translatedMessage(
+			displayStats and TR.get(
 				"quest_stats",
 				player,
 				file:questCompletions(5), file:questCompletions(1),
@@ -156,7 +181,7 @@ do
 				count = count + 1
 				cx = X + cell_x + 40 * ((count - 1) % columns)
 				cy = Y + cell_y + 40 * math.floor((count - 1) / columns)
-				layers.setImage(layer, player, "badge" .. index, badges[index][file.badges[index]][2], ":3", cx + 5, cy + 5, 1)
+				layers.setImage(layer, player, "badge" .. index, badges[index][file.badges[index]][1], ":3", cx + 5, cy + 5, 1)
 				if index == emote then
 					highlighted = true
 					layers.setImage(layer, player, "highlight", highlighter, ":2", cx, cy, 1)
@@ -172,7 +197,7 @@ do
 		-- the described badge's 100x100 image at the bottom right (388-488, 261-361)
 		local described = shownGroup(file, group)
 		if described then
-			layers.setImage(layer, player, "big", badges[described][file.badges[described]][3], ":3", X + 388, Y + 261, 1)
+			layers.setImage(layer, player, "big", badges[described][file.badges[described]][2], ":3", X + 388, Y + 261, 1)
 		else
 			layers.setImage(layer, player, "big")
 		end

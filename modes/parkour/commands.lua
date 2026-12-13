@@ -58,7 +58,7 @@ do
     end
 
     if args._len < cmd.min_args then
-      return translatedChatMessage("invalid_syntax", player)
+      return TR.chat("invalid_syntax", player)
     end
 
     cmd.fn(player, args, cmd)

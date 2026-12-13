@@ -1,3 +1,9 @@
+-- the colour each chat line starts with
+TR.style{
+	golem_around = "<CH>",
+	kill_minutes = "<R>",
+}
+
 local keyboard
 
 no_powers = {}
@@ -743,7 +749,7 @@ powers = {
 			addNewTimer(
 				3000,
 				tfm.exec.removeImage,
-				tfm.exec.addImage(badge[2], '$'..player, 0, -40, nil, 1, 1, 0, 1, 0.5, 0.5, false)
+				tfm.exec.addImage(badge[1], '$'..player, 0, -40, nil, 1, 1, 0, 1, 0.5, 0.5, false)
 			)
 		end
 	},
@@ -941,7 +947,7 @@ powers = {
 
 			if golem_message_ts < os.time() then
 				golem_message_ts = os.time() + 5 * 60 * 1000
-				translatedChatMessage("golem_around", nil)
+				TR.chat("golem_around", nil)
 			end
 		end,
 
@@ -990,7 +996,7 @@ powers = {
 
 			if golem_message_ts < os.time() then
 				golem_message_ts = os.time() + 5 * 60 * 1000
-				translatedChatMessage("golem_around", nil)
+				TR.chat("golem_around", nil)
 			end
 		end,
 
@@ -1090,7 +1096,7 @@ function checkKill(player)
 	local had_powers = not no_powers[player]
 	no_powers[player] = data.killed > os.time() or nil
 	if no_powers[player] then
-		translatedChatMessage("kill_minutes", player, math.ceil((data.killed - os.time()) / 1000 / 60))
+		TR.chat("kill_minutes", player, math.ceil((data.killed - os.time()) / 1000 / 60))
 	end
 
 	if victory[player] then
@@ -1471,7 +1477,7 @@ newCmd({ name = "disablepowers",
 			return tfm.exec.chatMessage("<v>[#] <r>Powers are already disabled.", player) 
 		end
 		disable_powers = true
-		translatedChatMessage("powers_disabled")
+		TR.chat("powers_disabled")
 		chatlogCmd(cmd, player, args, ranks.mapper)
 	end })
 
@@ -1485,7 +1491,7 @@ newCmd({ name = "enablepowers",
 			return tfm.exec.chatMessage("<v>[#] <r>Powers are already enabled.", player) 
 		end
 		disable_powers = false
-		translatedChatMessage("powers_enabled")
+		TR.chat("powers_enabled")
 		chatlogCmd(cmd, player, args, ranks.mapper)
 	end })
 

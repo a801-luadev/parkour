@@ -1,4 +1,4 @@
-local translatedChatMessage
+local TR -- the translations' functions (translation-handler.lua)
 local channels, sendPacket, pipeHandler, channelHandler
 local initializingModule = true
 
@@ -75,7 +75,7 @@ do
 			return
 		end
 
-		translatedChatMessage("emergency_mode")
+		TR.chat("emergency_mode")
 
 		if is_tribe then return end
 
@@ -115,7 +115,7 @@ do
 				continued = true
 
 				if not paused then
-					translatedChatMessage("paused_events")
+					TR.chat("paused_events")
 
 					-- Remember which cycle got paused, so its runtime can be
 					-- reported no matter when the module resumes
@@ -221,7 +221,7 @@ do
 
 		-- delete all the scheduled tables since they just use ram!
 		scheduled = {_count = 0, _pointer = 1}
-		translatedChatMessage("resumed_events")
+		TR.chat("resumed_events")
 	end
 
 	local function registerEvent(name)

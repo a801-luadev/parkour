@@ -23,6 +23,16 @@ do
 
 	function Button:setTranslation(translation)
 		self.translation = translation
+		-- the label with the button's link, and without it while it's disabled
+		local callback = self.callback
+		self.texts = {
+			[true] = TR.derive(translation, function(text)
+				return "<a href='event:" .. callback .. "'><p align='center'>" .. text .. "\n"
+			end),
+			[false] = TR.derive(translation, function(text)
+				return "<p align='center'>" .. text .. "\n"
+			end),
+		}
 		return self
 	end
 
@@ -135,10 +145,11 @@ do
 					textarea.enabled[player] = true
 				end
 
-				local prefix = textarea.enabled[player] and enabled_prefix or disabled_prefix
 				if self.translation then
-					return prefix .. translatedMessage(self.translation, player) .. "\n"
-				elseif self.text_fnc then
+					return TR.get(self.texts[textarea.enabled[player]], player)
+				end
+				local prefix = textarea.enabled[player] and enabled_prefix or disabled_prefix
+				if self.text_fnc then
 					return prefix .. self.text_fnc(textarea, player, arg1, arg2, arg3, arg4) .. "\n"
 				else
 					return prefix .. self.text_str

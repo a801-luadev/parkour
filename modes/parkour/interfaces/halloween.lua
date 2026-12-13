@@ -1,3 +1,13 @@
+-- the colour each chat line starts with
+TR.style{
+  halloween_materials_limited = "<ROSE>",
+  halloween_deposits_disabled = "<R>",
+  halloween_insufficient_materials = "<R>",
+  halloween_potion_limit_reached = "<R>",
+  halloween_all_deposits_cleared = "<VP>",
+  halloween_all_materials_selected = "<VP>",
+}
+
 function HalloweenInterface(halloween)
   local cauldron = {}
   local CLEAR_ALL_BUTTON = allocateId("textarea", 40000)
@@ -12,6 +22,26 @@ function HalloweenInterface(halloween)
   local cauldronTAs = {}
   local matCountTAs = {}
   local images = {}
+
+  -- the buttons
+  local function button(callback, color)
+    return function(text)
+      return "<p align='center'><a href='event:" .. callback .. "'><font size='12' color='" .. color .. "'><B>" .. text .. "</B></font></a>"
+    end
+  end
+  TR.style{
+    -- the ritual's time left, after its label
+    halloween_ritual = function(text)
+      return "<p align='center'><font size='13'><B><N>" .. string.gsub(text, "%%", "%%%%") .. ": %02d:%02d</B></font></p>"
+    end,
+    halloween_deposits_disabled_ui = function(text)
+      return "<p align='center'><font size='12' color='#ffffff'><B>" .. text .. "</B></font></p>"
+    end,
+    halloween_add_all = button("cauldron_add_all", "#ffffff"),
+    halloween_remove_all = button("cauldron_clear_all", "#ffffff"),
+    halloween_ready = button("cauldron_ready", "#ffffff"),
+    halloween_cancel = button("cauldron_ready", "#32CD32"),
+  }
 
   for i=1, material_count do
     cauldronTAs[i] = allocateId("textarea", 40000)
@@ -30,7 +60,7 @@ function HalloweenInterface(halloween)
     local remainingSeconds = math.floor(remaining / 1000)
     local mm = math.floor(remainingSeconds / 60)
     local ss = remainingSeconds % 60
-    local timeLabel = string.format("<p align='center'><font size='13'><B><N>%s: %02d:%02d</B></font></p>", translatedMessage("halloween_ritual", player), mm, ss)
+    local timeLabel = TR.get("halloween_ritual", player, mm, ss)
     ui.addTextArea(halloween.cauldron.labels.timerTA, timeLabel, player, 300, 25, 200, 18, 0, 0, 0, false)
 
     images[player] = {
@@ -57,15 +87,13 @@ function HalloweenInterface(halloween)
     end
     local last_index = 1 + material_count * 2
 
-    ui.addTextArea(ADD_ALL_BUTTON, "<p align='center'><a href='event:cauldron_add_all'><font size='12' color='#ffffff'><B>" .. translatedMessage("halloween_add_all", player) .. "</B></font></a>", player, 90, 127, 120, 30, 0, 0, 0, false)
+    ui.addTextArea(ADD_ALL_BUTTON, TR.get("halloween_add_all", player), player, 90, 127, 120, 30, 0, 0, 0, false)
     images[player][last_index + 1] = tfm.exec.addImage("199c8c5ece8.png", "!10", 50, 100, player, 1, 1, 0, 1, 0, 0, true)
 
-    ui.addTextArea(CLEAR_ALL_BUTTON, "<p align='center'><a href='event:cauldron_clear_all'><font size='12' color='#ffffff'><B>" .. translatedMessage("halloween_remove_all", player) .. "</B></font></a>", player, 640, 127, 120, 30, 0, 0, 0, false)
+    ui.addTextArea(CLEAR_ALL_BUTTON, TR.get("halloween_remove_all", player), player, 640, 127, 120, 30, 0, 0, 0, false)
     images[player][last_index + 2] = tfm.exec.addImage("199c8c6076f.png", "!10", 600, 100, player, 1, 1, 0, 1, 0, 0, true)
 
-    local readyText = halloween.cauldron.ready[player] and translatedMessage("halloween_cancel", player) or translatedMessage("halloween_ready", player)
-    local readyColor = halloween.cauldron.ready[player] and "#32CD32" or "#ffffff"
-    ui.addTextArea(READY_BUTTON, "<p align='center'><a href='event:cauldron_ready'><font size='12' color='" .. readyColor .. "'><B>" .. readyText .. "</B></font></a>", player, 365, 117, 80, 30, 0, 0, 0, false)
+    ui.addTextArea(READY_BUTTON, TR.get(halloween.cauldron.ready[player] and "halloween_cancel" or "halloween_ready", player), player, 365, 117, 80, 30, 0, 0, 0, false)
     images[player][last_index + 3] = tfm.exec.addImage("19a07dad74e.png", "!10", 332, 110, player, 1, 1, 0, 1, 0, 0, true)
 
     images[player]._len = last_index + 3
@@ -126,7 +154,7 @@ function HalloweenInterface(halloween)
     if halloween.cauldron.active then
       local remaining = halloween.cauldron.endTime - os.time()
       if math.floor(remaining / 1000) <= 10 then
-        translatedChatMessage("halloween_deposits_disabled", player)
+        TR.chat("halloween_deposits_disabled", player)
         return
       end
     end
@@ -142,7 +170,7 @@ function HalloweenInterface(halloween)
     end
 
     cauldron.updateCauldronDisplay()
-    translatedChatMessage("halloween_all_deposits_cleared", player)
+    TR.chat("halloween_all_deposits_cleared", player)
   end
 
   function cauldron.clearAllDeposits()
@@ -224,7 +252,7 @@ function HalloweenInterface(halloween)
   function cauldron.disableDeposits()
     local disabledText
     for player in next, isOpen do
-      disabledText = "<p align='center'><font size='12' color='#ffffff'><B>" .. translatedMessage("halloween_deposits_disabled_ui", player) .. "</B></font></p>"
+      disabledText = TR.get("halloween_deposits_disabled_ui", player)
       ui.updateTextArea(ADD_ALL_BUTTON, disabledText, player)
       ui.updateTextArea(CLEAR_ALL_BUTTON, disabledText, player)
     end
@@ -238,7 +266,7 @@ function HalloweenInterface(halloween)
     if halloween.cauldron.active then
       local remaining = halloween.cauldron.endTime - os.time()
       if math.floor(remaining / 1000) <= 10 then
-        translatedChatMessage("halloween_deposits_disabled", player)
+        TR.chat("halloween_deposits_disabled", player)
         return
       end
     end
@@ -254,14 +282,14 @@ function HalloweenInterface(halloween)
 
     local potionFromDeposits = calculatePotionValue(_deposits)
     if potionFromDeposits < 1 then
-      translatedChatMessage("halloween_insufficient_materials", player)
+      TR.chat("halloween_insufficient_materials", player)
       return
     end
 
     local currentPotion = file:ecGet(EC.halloween_potion)
     local potionGain, refundAmount = adjustDepositsForPotionLimit(currentPotion, _deposits, potionFromDeposits)
     if not potionGain then
-      translatedChatMessage("halloween_potion_limit_reached", player)
+      TR.chat("halloween_potion_limit_reached", player)
       return
     end
 
@@ -276,9 +304,9 @@ function HalloweenInterface(halloween)
     cauldron.updateCauldronDisplay()
 
     if refundAmount and refundAmount > 0 then
-      translatedChatMessage("halloween_materials_limited", player, potionGain)
+      TR.chat("halloween_materials_limited", player, potionGain)
     else
-      translatedChatMessage("halloween_all_materials_selected", player)
+      TR.chat("halloween_all_materials_selected", player)
     end
   end
 
@@ -313,9 +341,7 @@ function HalloweenInterface(halloween)
 
   function cauldron.updateReadyButton(player)
     if not isOpen[player] then return end
-    local readyText = halloween.cauldron.ready[player] and translatedMessage("halloween_cancel", player) or translatedMessage("halloween_ready", player)
-    local readyColor = halloween.cauldron.ready[player] and "#32CD32" or "#ffffff"
-    ui.updateTextArea(READY_BUTTON, "<p align='center'><a href='event:cauldron_ready'><font size='12' color='" .. readyColor .. "'><B>" .. readyText .. "</B></font></a>", player)
+    ui.updateTextArea(READY_BUTTON, TR.get(halloween.cauldron.ready[player] and "halloween_cancel" or "halloween_ready", player), player)
   end
 
   return cauldron

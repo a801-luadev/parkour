@@ -1,5 +1,16 @@
 -- wrap in a function to circumvent "more than 200 local variables" error
 ;(function()
+-- the colour each chat line starts with
+TR.style{
+	quest_reset_daily = "<V>[#]</V> <O>",
+	quest_reset_weekly = "<V>[#]</V> <O>",
+	quest_daily_streak = "<V>[#]</V> <O>",
+	quest_weekly_streak = "<V>[#]</V> <O>",
+	quest_daily_streak_reset = "<V>[#]</V> <O>",
+	quest_weekly_streak_reset = "<V>[#]</V> <O>",
+	quest_map = "<ch>",
+}
+
 local floor, ceil, random, tonumber = math.floor, math.ceil, math.random, tonumber
 local os_time, table_remove = os.time, table.remove
 
@@ -200,14 +211,7 @@ end
 
 local function check_reset(player, data, index)
 	if fill_quests(data, index > 4) then
-		translatedChatMessage(
-			"quest_reset",
-			player,
-			translatedMessage(
-				index > 4 and "weekly_q" or "daily_q",
-				player
-			):lower()
-		)
+		TR.chat(index > 4 and "quest_reset_weekly" or "quest_reset_daily", player)
 	end
 
 	local prev_reset, last_reset = get_recent_reset(index > 4)
@@ -218,14 +222,14 @@ local function check_reset(player, data, index)
 		-- times are whole minutes: >= is at or after a reset, < before it
 		if streak_ts >= prev_reset then
 			if streak > 1 and streak_ts < last_reset then
-				translatedChatMessage(
+				TR.chat(
 					index > 4 and "quest_weekly_streak" or "quest_daily_streak",
 					player, streak
 				)
 			end
 		else
 			if streak > 1 then
-				translatedChatMessage(
+				TR.chat(
 					index > 4 and "quest_weekly_streak_reset" or "quest_daily_streak_reset",
 					player, data:questStreak(index)
 				)
@@ -254,7 +258,7 @@ function Quests.trigger_map(player)
 			local code = get_quest_map_code(data, i)
 
 			if code == tonumber(current_map) then
-				return translatedChatMessage("quest_map", player, current_map)
+				return TR.chat("quest_map", player, current_map)
 			end
 		end
 	end
@@ -518,7 +522,7 @@ end
 
 Quests[1] = { -- Complete n maps
 	description = function(player, data, index)
-		return translatedMessage("quest_1", player, data:questProgress(index), data:questTarget(index))
+		return TR.get("quest_1", player, data:questProgress(index), data:questTarget(index))
 	end,
 
 	target = function(weekly)
@@ -534,7 +538,7 @@ Quests[1] = { -- Complete n maps
 
 Quests[2] = { -- Collect n checkpoints
 	description = function(player, data, index)
-		return translatedMessage("quest_2", player, data:questProgress(index), data:questTarget(index))
+		return TR.get("quest_2", player, data:questProgress(index), data:questTarget(index))
 	end,
 
 	target = function(weekly)
@@ -561,7 +565,7 @@ Quests[2] = { -- Collect n checkpoints
 
 Quests[3] = { -- Get n firsts
 	description = function(player, data, index)
-		return translatedMessage("quest_3", player, data:questProgress(index), data:questTarget(index))
+		return TR.get("quest_3", player, data:questProgress(index), data:questTarget(index))
 	end,
 
 	target = function(weekly)
@@ -590,7 +594,7 @@ Quests[3] = { -- Get n firsts
 
 Quests[4] = { -- Complete under n seconds
 	description = function(player, data, index)
-		return translatedMessage("quest_4", player, data:questTarget(index))
+		return TR.get("quest_4", player, data:questTarget(index))
 	end,
 
 	target = function(weekly)
@@ -615,7 +619,7 @@ Quests[4] = { -- Complete under n seconds
 Quests[5] = { -- Complete @x
 	description = function(player, data, index)
 		local mapCode = get_quest_map_code(data, index) or "N/A"
-		return translatedMessage("quest_5", player, mapCode)
+		return TR.get("quest_5", player, mapCode)
 	end,
 
 	target = function(weekly)
@@ -642,8 +646,8 @@ Quests[6] = { -- Use power x, n times
 		local power = powers[data:questExtra(index)]
 		if not power then return "N/A" end
 
-		local powerName = translatedMessage(power.name, player)
-		return translatedMessage("quest_6", player, powerName, data:questProgress(index), data:questTarget(index))
+		local powerName = TR.get(power.name, player)
+		return TR.get("quest_6", player, powerName, data:questProgress(index), data:questTarget(index))
 	end,
 
 	target = function(weekly)
@@ -665,7 +669,7 @@ Quests[7] = { -- Complete n maps in diff x
 	description = function(player, data, index)
 		local difficulty = data:questExtra(index)
 		local colortag = difficulty_color[difficulty] or 'fc'
-		return translatedMessage(
+		return TR.get(
 			"quest_7",
 			player,
 			data:questProgress(index),
@@ -725,12 +729,12 @@ local feature_mapping = { 'acid', 'water', 'honey' }
 Quests[8] = { -- Complete n maps with x
 	description = function(player, data, index)
 		local feature = data:questExtra(index)
-		return translatedMessage(
+		return TR.get(
 			"quest_8",
 			player,
 			data:questProgress(index),
 			data:questTarget(index),
-			translatedMessage("quest_8_" .. feature, player)
+			TR.get("quest_8_" .. feature, player)
 		)
 	end,
 
@@ -766,7 +770,7 @@ Quests[9] = { -- Complete @x as first or without help
 	description = function(player, data, index)
 		local mapCode, difficulty = get_quest_map_code(data, index)
 		mapCode = mapCode or "N/A"
-		return translatedMessage("quest_9", player, mapCode)
+		return TR.get("quest_9", player, mapCode)
 	end,
 
 	target = function(weekly)
@@ -795,7 +799,7 @@ Quests[10] = { -- Complete n maps with n life in diff x
 		local difficulty = data:questExtra(index)
 		local colortag = difficulty_color[difficulty] or 'fc'
 		local life = 2 + difficulty
-		return translatedMessage(
+		return TR.get(
 			"quest_10",
 			player,
 			data:questProgress(index),
@@ -861,12 +865,12 @@ Milestones[1] = {
 	end,
 
 	description = function(player, data)
-		return translatedMessage(
+		return TR.get(
 			"milestone_title_cp",
 			player,
 			math.min(data.cc, 3000),
 			3000,
-			translatedMessage("milestone_1", player)
+			TR.get("milestone_1", player)
 		)
 	end,
 }
@@ -877,12 +881,12 @@ Milestones[2] = {
 	end,
 
 	description = function(player, data)
-		return translatedMessage(
+		return TR.get(
 			"milestone_title_map",
 			player,
 			math.min(data.tc, 1500),
 			1500,
-			translatedMessage("milestone_2", player)
+			TR.get("milestone_2", player)
 		)
 	end,
 }
@@ -893,12 +897,12 @@ Milestones[3] = {
 	end,
 
 	description = function(player, data)
-		return translatedMessage(
+		return TR.get(
 			"milestone_title_map",
 			player,
 			math.min(data.tc, 6000),
 			6000,
-			translatedMessage("milestone_3", player)
+			TR.get("milestone_3", player)
 		)
 	end,
 }

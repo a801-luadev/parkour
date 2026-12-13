@@ -1,3 +1,8 @@
+-- the colour each chat line starts with
+TR.style{
+	leaderboard_not_loaded = "<r>",
+}
+
 do
 	local X, Y = 150, 25 -- under the 25px top bar
 	local BACKGROUND = "img@1a2714ca61a" -- 500x375
@@ -46,6 +51,17 @@ do
 		vk = "1651b3258b3.png"
 	}
 
+	local texts = {
+		title = TR.derive("leaderboard", function(text)
+			return "<p align='center'><font size='17' color='#F5C451'><b>" .. text
+		end),
+	}
+	-- the column headers
+	local function header(text)
+		return "<p align='center'><font size='12' color='#93C9CF'><b>" .. text
+	end
+	TR.style{position = header, username = header, community = header, completed = header, coins = header, time = header}
+
 	-- the boards are read when drawn: the globals get replaced.
 	-- shown: the rows the old window showed
 	local ROOM = 4
@@ -61,11 +77,6 @@ do
 
 	local function pageCount(total)
 		return math.max(1, math.min(MAX_PAGES, math.ceil(total / ROWS)))
-	end
-
-	-- the old window's header strings come with their own color and align
-	local function header(text, player)
-		return "<p align='center'><font size='12' color='#93C9CF'><b>" .. string.gsub(translatedMessage(text, player), "<[^>]+>", "")
 	end
 
 	-- 27px apart from x 12; 3 spaces at 22 are ~23px
@@ -116,16 +127,16 @@ do
 		layers.setImage(layer, player, "tab", TAB_HIGHLIGHT[tab], ":2", X + 11 + 27 * (tab - 1), Y + 11, 1)
 		layers.setImage(layer, player, "page", PAGE_HIGHLIGHT, ":2", X + 118 + 30 * (page - 1), Y + 340, 1)
 
-		layers.setText(layer, player, ids.title, "<p align='center'><font size='17' color='#F5C451'><b>" .. translatedMessage("leaderboard", player), X + 130, Y + 10, 240, 26)
+		layers.setText(layer, player, ids.title, TR.get(texts.title, player), X + 130, Y + 10, 240, 26)
 		layers.setText(layer, player, ids.tabs, tab_links, X + 10, Y + 8, 112, 30)
 		-- profile 438-460, close 466-488 (y 12-34)
 		layers.setText(layer, player, ids.buttons, "<textformat tabstops='[28]'><font size='22'>"
 			.. "<a href='event:profile:" .. player .. "'>   </a>\t<a href='event:lb:close'>   </a>", X + 436, Y + 8, 60, 30)
 
-		layers.setText(layer, player, ids.position_header, header("position", player), X + 6, Y + 38, 68, 20)
-		layers.setText(layer, player, ids.name_header, header("username", player), X + 75, Y + 38, 222, 20)
-		layers.setText(layer, player, ids.community_header, header("community", player), X + 298, Y + 38, 82, 20)
-		layers.setText(layer, player, ids.value_header, header(tabs[tab].header, player), X + 381, Y + 38, 108, 20)
+		layers.setText(layer, player, ids.position_header, TR.get("position", player), X + 6, Y + 38, 68, 20)
+		layers.setText(layer, player, ids.name_header, TR.get("username", player), X + 75, Y + 38, 222, 20)
+		layers.setText(layer, player, ids.community_header, TR.get("community", player), X + 298, Y + 38, 82, 20)
+		layers.setText(layer, player, ids.value_header, TR.get(tabs[tab].header, player), X + 381, Y + 38, 108, 20)
 
 		local hide_names = tab == 3 and not ranks.admin[player]
 		local positions, names, values = {}, {}, {}
@@ -136,11 +147,11 @@ do
 			positions[index] = "#" .. (first + index)
 			if not row then
 				-- filler rows keep every page 14 rows long
-				names[index] = translatedMessage("unknown", player)
+				names[index] = TR.get("unknown", player)
 				values[index] = 0
 			else
 				if hide_names then
-					name = translatedMessage("hidden_player", player)
+					name = TR.get("hidden_player", player)
 				else
 					name = "<a href='event:profile:" .. row[2] .. "'>" .. row[2] .. "</a>"
 				end
@@ -184,7 +195,7 @@ do
 		if kind == "tab" and tabs[value] then
 			if value == state[1] then return end
 			if value ~= ROOM and not loaded_leaderboard then
-				translatedChatMessage("leaderboard_not_loaded", player)
+				TR.chat("leaderboard_not_loaded", player)
 				return
 			end
 			LeaderboardInterface:update(player, value, 1)

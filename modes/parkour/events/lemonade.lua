@@ -1,3 +1,17 @@
+-- the colour each chat line starts with
+TR.style{
+  lemonade_welcome = "<j>",
+  lemonade_found = "<v>[#] <j>",
+  lemonade_toomuch = "<v>[#] <r>",
+  lemonade_toomuch_lemonade = "<v>[#] <r>",
+  lemonade_craft_hint = "<ROSE>",
+  lemonade_reward_hint = "<ROSE>",
+  lemonade_ice = "<ch>",
+  lemonade_sugar = "<ch>",
+  lemonade_lemon = "<ch>",
+  lemonade_water = "<ch>",
+}
+
 do
   local day = tonumber(os.date("%d"))
   local month = tonumber(os.date("%m"))
@@ -131,7 +145,7 @@ do
       if not file then return end
 
       if file.settings[SET.welcome] == 1 then
-        translatedChatMessage("lemonade_welcome", target)
+        TR.chat("lemonade_welcome", target)
       end
 
       if lemonade.state == COLLECT then
@@ -147,7 +161,7 @@ do
 
             if not seen[item.i] then
               seen[item.i] = true
-              translatedChatMessage("lemonade_" .. collectible[2], target)
+              TR.chat("lemonade_" .. collectible[2], target)
             end
           else
             tfm.exec.addImage(collectible[3], "!999", item.x, item.y, target, 1, 1, 0, 0.3, 0.5, 0.5)
@@ -276,17 +290,17 @@ do
       if not ecIndex then return end
 
       if pdata:ecFull(ecIndex) then
-        translatedChatMessage("lemonade_toomuch", player)
+        TR.chat("lemonade_toomuch", player)
         return
       end
 
       lemonade.collect(player, index)
       pdata:ecAdd(ecIndex, 1)
       savePlayerData(player)
-      translatedChatMessage("lemonade_found", player)
+      TR.chat("lemonade_found", player)
 
       if not lemonade.hint[player] then
-        translatedChatMessage("lemonade_craft_hint", player)
+        TR.chat("lemonade_craft_hint", player)
         lemonade.hint[player] = true
       end
     end)
@@ -318,14 +332,14 @@ do
         lemonade.renderJug(player)
 
         if file:ecFull(EC.lemonade) then
-          translatedChatMessage("lemonade_toomuch_lemonade", player)
+          TR.chat("lemonade_toomuch_lemonade", player)
           return
         end
 
         -- check ingredients first
         for i=EC.ice, EC.lemon do
           if file:ecGet(i) < 1 then
-            translatedChatMessage("insufficient_event_coins", player)
+            TR.chat("insufficient_event_coins", player)
             return
           end
         end
@@ -339,7 +353,7 @@ do
         savePlayerData(player)
 
         if not lemonade.hint2[player] then
-          translatedChatMessage("lemonade_reward_hint", player)
+          TR.chat("lemonade_reward_hint", player)
           lemonade.hint2[player] = true
         end
         return

@@ -1,3 +1,33 @@
+-- the colour each chat line starts with
+TR.style{
+  halloween_msg_1 = "<CE>",
+  halloween_msg_2 = "<J>",
+  halloween_msg_3 = "<CE>",
+  halloween_msg_4 = "<J>",
+  halloween_msg_5 = "<CE>",
+  halloween_collect_hint = "<ROSE>",
+  halloween_cauldron_hint = "<ROSE>",
+  halloween_cauldron_top_contributor = "<ROSE>",
+  halloween_cauldron_need_players = "<R>",
+  halloween_cauldron_no_offerings = "<R>",
+  halloween_cauldron_fizzles = "<R>",
+  halloween_cauldron_ritual_begin = "<VP>",
+  halloween_cauldron_ritual_end = "<VP>",
+  halloween_cauldron_complete = "<VP>",
+  halloween_cauldron_reward = "<BV>",
+  halloween_material_limit = "<R>",
+}
+
+-- material names go inside other lines: closed
+TR.style{
+  halloween_bone = {"<N>", "</N>"},
+  halloween_spider_silk = {"<N>", "</N>"},
+  halloween_bat_wing = {"<PT>", "</PT>"},
+  halloween_ghost_dust = {"<PT>", "</PT>"},
+  halloween_pumpkin_seed = {"<FC>", "</FC>"},
+  halloween_crystal_shard = {"<FC>", "</FC>"},
+}
+
 do
   local function is_halloween_time()
     if DEBUG.halloween then return true end
@@ -231,8 +261,8 @@ do
       halloween.collect.items._len = num
 
       local msgIndex = math.min(5, math.random(1, 5))
-      translatedChatMessage("halloween_msg_" .. msgIndex)
-      translatedChatMessage("halloween_collect_hint")
+      TR.chat("halloween_msg_" .. msgIndex)
+      TR.chat("halloween_collect_hint")
     end
 
     function halloween.resetRound()
@@ -298,7 +328,7 @@ do
         halloween_cauldron.show(name)
       end
 
-      translatedChatMessage("halloween_cauldron_ritual_begin")
+      TR.chat("halloween_cauldron_ritual_begin")
     end
 
     local function finalizeCauldronSession()
@@ -323,7 +353,7 @@ do
       end
 
       if not hasDeposits then
-        translatedChatMessage("halloween_cauldron_no_offerings")
+        TR.chat("halloween_cauldron_no_offerings")
         ui.removeTextArea(halloween.cauldron.labels.potTA)
         --ui.removeTextArea(halloween.cauldron.labels.timerTA)
         return
@@ -362,7 +392,7 @@ do
       end
 
       if totalValue <= 0 then
-        translatedChatMessage("halloween_cauldron_fizzles")
+        TR.chat("halloween_cauldron_fizzles")
         return
       end
 
@@ -392,7 +422,7 @@ do
         end
 
         savePlayerData(player)
-        translatedChatMessage("halloween_cauldron_reward", player, potionReward, math.floor(contributionRatio * 100))
+        TR.chat("halloween_cauldron_reward", player, potionReward, math.floor(contributionRatio * 100))
 
         table.insert(topContributors, {
           name = player,
@@ -403,11 +433,11 @@ do
       end
 
       table.sort(topContributors, compareContribution)
-      translatedChatMessage("halloween_cauldron_complete", nil, participants, actualTotalPotions)
+      TR.chat("halloween_cauldron_complete", nil, participants, actualTotalPotions)
 
       for i = 1, math.min(3, #topContributors) do
         local contributor = topContributors[i]
-        translatedChatMessage("halloween_cauldron_top_contributor", nil, i, contributor.name, contributor.ratio, contributor.reward)
+        TR.chat("halloween_cauldron_top_contributor", nil, i, contributor.name, contributor.ratio, contributor.reward)
       end
 
       halloween_cauldron.clearAllDeposits()
@@ -417,8 +447,8 @@ do
       end
 
       ui.removeTextArea(halloween.cauldron.labels.potTA)
-      translatedChatMessage("halloween_cauldron_ritual_end")
-      translatedChatMessage("halloween_cauldron_hint")
+      TR.chat("halloween_cauldron_ritual_end")
+      TR.chat("halloween_cauldron_hint")
       halloween.cauldron.endTime = os.time() + 30000
       tfm.exec.setGameTime(30)
     end
@@ -436,7 +466,7 @@ do
         
         if remainingSeconds == 10 then
           if actual_player_count < halloween.minPlayers then
-            translatedChatMessage("halloween_cauldron_need_players")
+            TR.chat("halloween_cauldron_need_players")
             halloween.cauldron.endTime = os.time() + 300000
             tfm.exec.setGameTime(30)
             return
@@ -514,7 +544,7 @@ do
       local material = halloween.materials[item.type]
 
       if pdata:ecFull(material.ec) then
-        translatedChatMessage("halloween_material_limit", player)
+        TR.chat("halloween_material_limit", player)
         return
       end
 
@@ -523,8 +553,8 @@ do
       savePlayerData(player)
 
       local mat = halloween.materials[item.type]
-      local materialName = translatedMessage(mat.name, player)
-      translatedChatMessage("halloween_found_material", player, materialName)
+      local materialName = TR.get(mat.name, player)
+      TR.chat("halloween_found_material", player, materialName)
 
       local images = halloween.collect.images[cindex]
       if images[player] then
@@ -545,7 +575,7 @@ do
       if halloween.state == WAIT then return end
       
       if halloween.state == COLLECT then
-        translatedChatMessage("halloween_collect_hint", player)
+        TR.chat("halloween_collect_hint", player)
       end
       
       halloween.render(player)
@@ -558,7 +588,7 @@ do
     onEvent("NewPlayer", function(player)
       if halloween.state == COLLECT then
         local msgIndex = math.min(5, math.random(1, 5))
-        translatedChatMessage("halloween_msg_" .. msgIndex, player)
+        TR.chat("halloween_msg_" .. msgIndex, player)
       end
     end)
 

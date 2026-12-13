@@ -26,19 +26,47 @@ do
 	-- [player] = {reason, selected, page}
 	local state = newSessionTable()
 
-	-- report_window is the title and the instructions: split once per text
-	local split = {}
-	local function windowText(player)
-		local text = translatedMessage("report_window", player)
-		local parts = split[text]
-		if not parts then
-			parts = {
-				string.match(text, "<b>(.-)</b>") or "",
-				string.match(text, "</p>\n?(.*)$") or text,
-			}
-			split[text] = parts
+	local texts = {reasons = {}, tabs = {}, tabs_on = {}}
+	do
+		-- the title, then links over the shield (staff, x 496-518) and close (526-548) buttons.
+		-- The longest title is ~310px, short of the first stop.
+		TR.style{
+			report_title = function(text)
+				return "<textformat tabstops='[482,512]'><font size='17' color='#F5C451'><b>" .. text
+					.. "</b></font><font size='22'>\t<a href='event:report:staff'>   </a>\t<a href='event:report:close'>   </a>"
+			end,
+			report_window = function(text)
+				return "<font size='11' color='#D8C8B8'>" .. text
+			end,
+			-- the room's name after its label
+			report_room = function(text)
+				return "<font size='12'><r><b>" .. string.gsub(text, "%%", "%%%%") .. "</b> <n>%s"
+			end,
+		}
+		-- the send button, bright once it can be sent
+		texts.send = TR.derive("report_send", function(text)
+			return "<p align='center'><font size='14' color='#FFF0E0'><b>" .. text
+		end)
+		texts.send_off = TR.derive("report_send", function(text)
+			return "<p align='center'><font size='14' color='#B89890'>" .. text
+		end)
+		-- the reason box: its label, then the picked reason's help (at 12 the force help is too long in some languages)
+		texts.reason = TR.derive("report_reason", function(text)
+			return "<font size='11'><r><b>" .. text .. "</b> <n>"
+		end)
+		for index = 1, #reasons do
+			local reason = reasons[index]
+			texts.reasons[reason] = TR.derive({"report_reason", "report_" .. reason .. "_desc"}, function(text, help)
+				return "<font size='11'><r><b>" .. text .. "</b> <n>" .. help
+			end)
+			-- the tabs' labels, the picked one gold. Not bold: Polish labels are too wide for the box in bold.
+			texts.tabs[reason] = TR.derive("report_" .. reason, function(text)
+				return "<p align='center'><font size='11' color='#D8C8B8'>" .. text
+			end)
+			texts.tabs_on[reason] = TR.derive("report_" .. reason, function(text)
+				return "<p align='center'><font size='11' color='#D8C8B8'><font color='#F5C451'>" .. text .. "</font>"
+			end)
 		end
-		return parts
 	end
 
 	-- the boxes are 134px apart from x 12, and 14 spaces at 22 are ~108px
@@ -93,22 +121,16 @@ do
 		local tab = ReportValidReasons[reason]
 		layers.setImage(layer, player, "tab", tab and TAB_HIGHLIGHT[tab], ":2", X + TAB_X[tab or 1], Y + 126, 1)
 
-		local text = windowText(player)
-		-- the title, then links over the shield (staff, x 496-518) and close (526-548) buttons.
-		-- The longest title is ~310px, short of the first stop.
-		layers.setText(layer, player, ids.header, "<textformat tabstops='[482,512]'><font size='17' color='#F5C451'><b>" .. text[1]
-			.. "</b></font><font size='22'>\t<a href='event:report:staff'>   </a>\t<a href='event:report:close'>   </a>", X + 12, Y + 6, 544, 32)
-		layers.setText(layer, player, ids.intro, "<font size='11' color='#D8C8B8'>" .. text[2], X + 16, Y + 50, 528, 67)
+		layers.setText(layer, player, ids.header, TR.get("report_title", player), X + 12, Y + 6, 544, 32)
+		layers.setText(layer, player, ids.intro, TR.get("report_window", player), X + 16, Y + 50, 528, 67)
 
-		local label, sent = nil, false
+		local sent = false
 		for index = 1, #reasons do
-			label = translatedMessage("report_" .. reasons[index], player)
-			-- not bold: Polish labels are too wide for the box in bold
-			if index == tab then
-				label = "<font color='#F5C451'>" .. label .. "</font>"
-			end
-			sent = layers.setText(layer, player, tab_ids[index], "<p align='center'><font size='11' color='#D8C8B8'>" .. label,
-				X + 12 + 134 * (index - 1), Y + 131, 134, 20) or sent
+			sent = layers.setText(
+				layer, player, tab_ids[index],
+				TR.get((index == tab and texts.tabs_on or texts.tabs)[reasons[index]], player),
+				X + 12 + 134 * (index - 1), Y + 131, 134, 20
+			) or sent
 		end
 		-- a label sent again would cover the links
 		if not layers.setText(layer, player, ids.tab_links, tab_links, X + 10, Y + 123, 540, 32) and sent then
@@ -141,25 +163,14 @@ do
 			.. (page < pages and "<a href='event:report:page:" .. (page + 1) .. "'>   </a>" or ""),
 			X + 12, Y + 271, 268, 26)
 
-		text = translatedMessage("report_reason", player)
-		if reason then
-			text = text .. translatedMessage("report_" .. reason .. "_desc", player)
-		end
-		-- at 12 the force help text is too long in some languages
-		layers.setText(layer, player, ids.reason, "<font size='11'>" .. text, X + 292, Y + 170, 250, 120)
-		layers.setText(layer, player, ids.room, "<font size='12'>" .. translatedMessage("report_room", player) .. room.name,
-			X + 14, Y + 311, 350, 22)
+		layers.setText(layer, player, ids.reason, TR.get(reason and texts.reasons[reason] or texts.reason, player),
+			X + 292, Y + 170, 250, 120)
+		layers.setText(layer, player, ids.room, TR.get("report_room", player, room.name), X + 14, Y + 311, 350, 22)
 
 		-- send 370-548 x 304-338, a link only once it can be sent
 		local ready = reason and selected
-		-- the string's own red is lost on the red button
-		label = string.gsub(translatedMessage("report_send", player), "<[^>]+>", "")
-		if ready then
-			label = "<font color='#FFF0E0'><b>" .. label .. "</b></font>"
-		else
-			label = "<font color='#B89890'>" .. label .. "</font>"
-		end
-		sent = layers.setText(layer, player, ids.send, "<p align='center'><font size='14'>" .. label, X + 370, Y + 311, 178, 24)
+		sent = layers.setText(layer, player, ids.send, TR.get(ready and texts.send or texts.send_off, player),
+			X + 370, Y + 311, 178, 24)
 		if not layers.setText(layer, player, ids.send_link, ready and "<font size='24'><a href='event:report:send'>                         </a>" or nil,
 			X + 368, Y + 303, 182, 36) and sent then
 			layers.raise(layer, player, ids.send_link, X + 368, Y + 303, 182, 36)

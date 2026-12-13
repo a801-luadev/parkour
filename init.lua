@@ -242,7 +242,7 @@ else
 	if nameLength > 45 or control_chars then 
 		local password = generateRandomString(10)
 		tfm.exec.setRoomPassword(password)
-		translatedChatMessage("room_name_length")
+		TR.chat("room_name_length")
 		return 
 	end
 

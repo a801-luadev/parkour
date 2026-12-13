@@ -1,3 +1,15 @@
+-- the colour each chat line starts with
+TR.style{
+	review_enabled = "<v>[#] <d>",
+	review_disabled = "<v>[#] <d>",
+	reached_level = "<d>",
+	bad_outfit = "<r>",
+	permbanned = "<r>",
+	tempbanned = "<r>",
+	quest_life_over = "<r>",
+	smol_best = "<j>",
+}
+
 local min_save = 4
 local grace_period = 5000
 
@@ -92,7 +104,7 @@ do
 			local info = room.playerList[player]
 			if info and info.look:find('327;', 1, true) == 1 then
 				tfm.exec.setPlayerLook(player, info.look:gsub('327;', '1;'))
-				translatedChatMessage("bad_outfit", player)
+				TR.chat("bad_outfit", player)
 			end
 			return respawnPlayer(player)
 		end
@@ -185,7 +197,7 @@ function rewardSkin(player, id)
 	local power = shop_tabs[skin.tab]
 	if not power then return end
 	for _player in next, in_room do
-		translatedChatMessage("unlocked_skin", _player, player, translatedMessage(power, _player))
+		TR.chat("unlocked_skin", _player, player, TR.get(power, _player))
 	end
 	return true
 end
@@ -293,10 +305,10 @@ local function checkBan(player, data, id)
 		enableSpecMode(player, true)
 
 		if data.banned == 2 then
-			translatedChatMessage("permbanned", player)
+			TR.chat("permbanned", player)
 		else
 			local minutes = math.floor((data.banned - os.time()) / 1000 / 60)
-			translatedChatMessage("tempbanned", player, minutes)
+			TR.chat("tempbanned", player, minutes)
 		end
 	elseif bans[id] then
 		if not data.lastsanction or bans[id] > data.lastsanction then
@@ -474,7 +486,7 @@ onEvent("PlayerLeft", function(player)
 		end
 
 		if smol_completions._maxName then
-			translatedChatMessage("smol_best", nil, smol_completions._maxName, smol_completions._max)
+			TR.chat("smol_best", nil, smol_completions._maxName, smol_completions._max)
 		end
 	end
 
@@ -507,7 +519,7 @@ onEvent("PlayerDied", function(player)
 			if life then
 				for i=1, #life do
 					if life[i] == new_count then
-						translatedChatMessage("quest_life_over", player, new_count)
+						TR.chat("quest_life_over", player, new_count)
 
 						if i == #life then
 							less_life_quest[player] = nil
@@ -567,7 +579,7 @@ onEvent("PlayerCompleted", function(player, info, file)
 
 			if smol_completions._maxName ~= player then
 				smol_completions._maxName = player
-				translatedChatMessage("smol_best", nil, player, smol_completions._max)
+				TR.chat("smol_best", nil, player, smol_completions._max)
 			end
 		end
 	end
@@ -801,7 +813,7 @@ onEvent("PlayerBonusGrabbed", function(player, bonus)
 	tfm.exec.linkMice(player, player, false)
 
 	if checkpointIndex == #levels then
-		translatedChatMessage("reached_level", player, checkpointIndex-1, taken)
+		TR.chat("reached_level", player, checkpointIndex-1, taken)
 		if not victory[player] then -- !cp
 			victory._last_level[player] = true
 			tfm.exec.giveCheese(player)
@@ -811,7 +823,7 @@ onEvent("PlayerBonusGrabbed", function(player, bonus)
 			return
 		end
 	else
-		translatedChatMessage("reached_level", player, checkpointIndex-1, taken)
+		TR.chat("reached_level", player, checkpointIndex-1, taken)
 
 		local next_level = levels[checkpointIndex + 1]
 		addCheckpointImage(player, next_level.x, next_level.y)
@@ -838,7 +850,7 @@ newCmd({ name = "review",
 
 		if review_mode and disable_powers then
 			disable_powers = false
-			translatedChatMessage("powers_enabled")
+			TR.chat("powers_enabled")
 		end
 
 		count_stats = false
@@ -846,9 +858,9 @@ newCmd({ name = "review",
 		cooldownMultiplier = 1
 
 		if review_mode then
-			translatedChatMessage("review_enabled")
+			TR.chat("review_enabled")
 		else
-			translatedChatMessage("review_disabled")
+			TR.chat("review_disabled")
 			tfm.exec.setRoomMaxPlayers(room_max_players)
 			tfm.exec.chatMessage("<v>[#] <d>Room limit is restored to " .. room_max_players, player)
 		end
@@ -866,7 +878,7 @@ newCmd({ name = "cp",
 			if players_level[args[1]] then
 				checkpoint = players_level[args[1]]
 			else
-				return translatedChatMessage("invalid_syntax", player)
+				return TR.chat("invalid_syntax", player)
 			end
 		end
 
@@ -961,7 +973,7 @@ newCmd({ name = "time",
 
 		local time = tonumber(args[1])
 		if not time then
-			return translatedChatMessage("invalid_syntax", player)
+			return TR.chat("invalid_syntax", player)
 		end
 
 		tfm.exec.setGameTime(time)

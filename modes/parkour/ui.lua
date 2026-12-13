@@ -1,5 +1,12 @@
 -- Stuff related to the keyboard and game interface (not chat)
 
+-- the colour each chat line starts with
+TR.style{
+	cant_load_bot_profile = "<v>[#] <r>",
+	cant_load_profile = "<v>[#] <r>",
+	module_update = "<r>",
+}
+
 local interfaces = {
 	[72] = HelpInterface,
 	[76] = LeaderboardInterface,
@@ -158,7 +165,7 @@ hotkeys.noHelp.fn = function(player)
 		file.settings[SET.nohelp] = 1
 
 		no_help[player] = tfm.exec.addImage("1722eeef19f.png", "$" .. player, -10, -35)
-		translatedChatMessage("nohelp", player)
+		TR.chat("nohelp", player)
 	end
 
 	savePlayerData(player)
@@ -390,7 +397,7 @@ newCmd({ name = {"profile", "p"},
 			end
 
 			if channels[request] then
-				return translatedChatMessage("cant_load_bot_profile", player)
+				return TR.chat("cant_load_bot_profile", player)
 			end
 
 			if players_file[request] then
@@ -638,7 +645,7 @@ onEvent("PlayerDataTimeout", function(player, kind)
 	profile_request[player] = nil
 
 	for requester in next, requesters do
-		translatedChatMessage("cant_load_profile", requester, player)
+		TR.chat("cant_load_profile", requester, player)
 	end
 end)
 
@@ -663,7 +670,7 @@ onEvent("Loop", function(elapsed)
 		local minutes = math.floor((update_at - now) / 60000)
 		local seconds = math.floor((update_at - now) / 1000) % 60
 		for player in next, in_room do
-			ui.addTextArea(-1, translatedMessage("module_update", player, minutes, seconds), player, 0, 380, 800, 20, 1, 1, 0.7, true)
+			ui.addTextArea(-1, TR.get("module_update", player, minutes, seconds), player, 0, 380, 800, 20, 1, 1, 0.7, true)
 		end
 	end
 

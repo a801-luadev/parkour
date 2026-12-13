@@ -133,42 +133,51 @@ do
 			.. table.concat(lines, "\n") .. "</font></textformat>"
 	end
 
-	-- a label without its formatting (the stats reuse the old window's).
-	-- Its spaces don't break: a space before a tab wraps the line.
-	local function plain(text)
-		return (text:gsub("<[^>]*>", ""):gsub("%s+", " "):gsub("^ ", ""):gsub(" ", "\194\160"))
+	-- the stats, and each slot's name (keyed by its label)
+	local texts = {names = {}}
+	do
+		-- the three stats, each label then its value at the stop.
+		-- The labels' spaces don't break: a space before a tab wraps the line.
+		texts.stats = TR.derive({"maps_info", "weekly_info", "overall_info"}, function(maps, weekly, overall)
+			local function nbsp(text)
+				return (string.gsub(string.gsub(text, "%%", "%%%%"), " ", "\194\160"))
+			end
+			return "<textformat leading='5' tabstops='[190]'><font size='11'>"
+				.. nbsp(maps) .. "\t<v>%s</v>\n"
+				.. nbsp(weekly) .. "\t<bl>%s</bl>\n"
+				.. nbsp(overall) .. "\t<bl>%s</bl>"
+				.. "</font></textformat>"
+		end)
 	end
 
 	local function statsText(player, file)
-		return "<textformat leading='5' tabstops='[190]'><font size='11'>"
-			.. plain(translatedMessage("maps_info", player, "")) .. "\t<v>" .. file.c .. "</v>\n"
-			.. plain(translatedMessage("weekly_info", player, "")) .. "\t<bl>"
-			.. (weekleaderboard[player] and "#" .. weekleaderboard[player] or "N/A") .. "</bl>\n"
-			.. plain(translatedMessage("overall_info", player, "")) .. "\t<bl>"
-			.. (leaderboard[player] and "#" .. leaderboard[player] or "N/A") .. "</bl>"
-			.. "</font></textformat>"
+		return TR.get(
+			texts.stats, player, file.c,
+			weekleaderboard[player] and "#" .. weekleaderboard[player] or "N/A",
+			leaderboard[player] and "#" .. leaderboard[player] or "N/A"
+		)
 	end
 
 	-- how far a power is from being unlocked (0 to 1) and its line
 	local function progress(player, file, power)
 		if power.shop then
 			if not file:powerOwns(power.shop) then
-				return 0, translatedMessage("keybinds_shop", player)
+				return 0, TR.get("keybinds_shop", player)
 			end
 			local uses = file:powerUses(power.shop)
 			if not uses or uses == 0 then
-				return 1, translatedMessage("keybinds_unlimited", player)
+				return 1, TR.get("keybinds_unlimited", player)
 			end
-			return 1, translatedMessage("keybinds_uses", player, uses)
+			return 1, TR.get("keybinds_uses", player, uses)
 		end
 		if power.ranking then
 			local position = leaderboard[player]
 			return (position and position <= power.ranking) and 1 or 0,
-				translatedMessage("keybinds_rank", player, power.ranking, position and "#" .. position or "N/A")
+				TR.get("keybinds_rank", player, power.ranking, position and "#" .. position or "N/A")
 		end
 		if power.maps == 0 then return 1, "" end
 		return math.min(file.c / power.maps, 1),
-			translatedMessage("keybinds_maps", player, power.maps, math.min(file.c, power.maps), power.maps)
+			TR.get("keybinds_maps", player, power.maps, math.min(file.c, power.maps), power.maps)
 	end
 
 	local function icon(player, slot)
@@ -254,8 +263,7 @@ do
 		end
 
 		-- the info: a power's progress, or only a hotkey's name
-		setText(layer, player, ids.name, "<font size='16' color='#4ad98a'><b>"
-			.. translatedMessage(entry.label, player) .. "</b></font>", X + 16, Y + 12, 240, 30)
+		setText(layer, player, ids.name, TR.get(texts.names[entry.label], player), X + 16, Y + 12, 240, 30)
 		if entry.power then
 			local done, line = progress(player, file, entry.power)
 			setImage(layer, player, 5, done > 0 and PROGRESS or nil, ":2", X + 18, Y + 47, 235 * done, false, nil, 1)
@@ -297,7 +305,7 @@ do
 		local m = mode[player] or 1
 		local list = lists[m]
 		local slot = list[selected[player] or 1]
-		local label = translatedMessage(keySlots[slot].label, player)
+		local label = TR.get(keySlots[slot].label, player)
 		local layout = layoutOf(file)
 		local what, a, b = args:match("^(%a+):?(%d*):?(%d*)$")
 
@@ -336,13 +344,13 @@ do
 			local code = keyOf(player, slot)
 			local lines = {}
 			if holder then
-				lines[1] = translatedMessage("key_taken", player,
-					keyName(code, layout), translatedMessage(keySlots[holder].label, player))
+				lines[1] = TR.get("key_taken", player,
+					keyName(code, layout), TR.get(keySlots[holder].label, player))
 			end
 			if not code then
-				lines[#lines + 1] = translatedMessage("key_unset", player, label)
+				lines[#lines + 1] = TR.get("key_unset", player, label)
 			elseif value == 1 then
-				lines[#lines + 1] = translatedMessage("key_default", player, label, keyName(code, layout))
+				lines[#lines + 1] = TR.get("key_default", player, label, keyName(code, layout))
 			end
 			status[player] = lines[1] and table.concat(lines, "\n")
 		else
@@ -362,6 +370,10 @@ do
 			if keySlots[slot].hotkey then
 				lists[2][#lists[2] + 1] = slot
 			end
+			-- the slot's name over its info (keySlots is built at GameStart, after the files load)
+			texts.names[keySlots[slot].label] = TR.derive(keySlots[slot].label, function(text)
+				return "<font size='16' color='#4ad98a'><b>" .. text .. "</b></font>"
+			end)
 		end
 
 		local code

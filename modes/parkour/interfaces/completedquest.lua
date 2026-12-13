@@ -31,10 +31,7 @@ do
             alpha = 0,
             canUpdate = true,
             text = function(self, player, isWeekly, data)
-                local text = isWeekly and translatedMessage("weekly_q", player) or translatedMessage("daily_q", player)
-                text = text:lower()
-
-                return translatedMessage("quest_completed", player, text)
+                return TR.get(isWeekly and "quest_completed_weekly" or "quest_completed_daily", player)
             end
         })
 end

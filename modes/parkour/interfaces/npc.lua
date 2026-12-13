@@ -1,3 +1,20 @@
+-- the colour each NPC message starts with
+TR.style{
+	npc_sell_power = "<v>",
+	npc_sell_badge = "<v>",
+	npc_sell_skin = "<v>",
+	npc_sell_skin_sale = "<v>",
+	halloween_npc_8 = "<O>",
+	halloween_npc_9 = "<O>",
+	halloween_npc_10 = "<O>",
+	halloween_npc_11 = "<O>",
+	halloween_npc_12 = "<O>",
+	halloween_npc_13 = "<O>",
+	halloween_npc_14 = "<O>",
+	halloween_npc_15 = "<O>",
+	halloween_npc_16 = "<O>",
+}
+
 do
 local closeButton = Button.new()
 NPCInterface = Interface.new(200, 35, 400, 350, true)
@@ -23,7 +40,7 @@ NPCInterface = Interface.new(200, 35, 400, 350, true)
 		color = {0x314e57, 0x314e57},
 		canUpdate = true,
 		text = function(self, player, data, message)
-			return '<p align="center">' ..  translatedMessage(message and message or data.message, player)
+			return '<p align="center">' ..  TR.get(message and message or data.message, player)
 		end
 	})
 
@@ -56,8 +73,8 @@ NPCInterface = Interface.new(200, 35, 400, 350, true)
 			local data = self.parent.args[player][1]
 			local confirming = self.parent.args[player][3]
 			if not data.left_button then return '' end
-			if confirming == true then return translatedMessage('yes', player) end
-			return translatedMessage(data.left_button, player)
+			if confirming == true then return TR.get('yes', player) end
+			return TR.get(data.left_button, player)
 		end)
 		:onClick(function(self, player)
 			if eventTradeNPC then
@@ -111,8 +128,8 @@ NPCInterface = Interface.new(200, 35, 400, 350, true)
 			local data = self.parent.args[player][1]
 			if not data.right_button then return '' end
 			local confirming = self.parent.args[player][3]
-			if confirming == false then return translatedMessage('yes', player) end
-			return translatedMessage(data.right_button, player)
+			if confirming == false then return TR.get('yes', player) end
+			return TR.get(data.right_button, player)
 		end)
 		:onClick(function(self, player)
 			if eventTradeNPC then

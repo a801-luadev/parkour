@@ -39,7 +39,7 @@ do
 			local text_fnc = function(self, player, translation, title)
 				local text
 				if translation then
-					text = translatedMessage(title, player)
+					text = TR.get(title, player)
 				else
 					text = title
 				end
@@ -69,7 +69,7 @@ do
 				local component = Button.new():setText(function(self, player, translation, title, buttons, results)
 						local text
 						if translation then
-							text = translatedMessage(buttons[button], player)
+							text = TR.get(buttons[button], player)
 						else
 							text = buttons[button]
 						end

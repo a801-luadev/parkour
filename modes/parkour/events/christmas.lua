@@ -1,3 +1,18 @@
+-- the colour each chat line starts with
+TR.style{
+  christmas_village = "<ROSE>",
+  find_gift1 = "<ch>",
+  find_gift2 = "<ch>",
+  find_gift3 = "<ch>",
+  find_gift4 = "<ch>",
+  find_gift5 = "<ch>",
+  found_gift1 = "<ch>",
+  found_gift2 = "<ch>",
+  found_gift3 = "<ch>",
+  found_gift4 = "<ch>",
+  found_gift5 = "<ch>",
+}
+
 do
   local day = tonumber(os.date("%d"))
   local month = tonumber(os.date("%m"))
@@ -83,7 +98,7 @@ do
         1, 1, 0, 1, 0.5, 0.5, true
       )
       tfm.exec.addBonus(0, christmas.gift_x, christmas.gift_y, christmas.bonusId, 0, false, player)
-      translatedChatMessage(christmas.msg, player)
+      TR.chat(christmas.msg, player)
     end
 
     christmas.resetRound = function()
@@ -134,7 +149,7 @@ do
 
       local msg = math.random(1, 5)
       if prize > 50 or prize == 0 then
-        translatedChatMessage("found_gift" .. msg, nil, player, prize)
+        TR.chat("found_gift" .. msg, nil, player, prize)
         sendPacket(
           "common",
           packets.rooms.christmas_gift,
@@ -144,7 +159,7 @@ do
           msg
         )
       else
-        translatedChatMessage("found_gift" .. msg, player, player, prize)
+        TR.chat("found_gift" .. msg, player, player, prize)
       end
 
       tfm.exec.removeBonus(christmas.bonusId, player)
@@ -180,7 +195,7 @@ do
           pdata.coins = pdata.coins + prize
           pdata:ecAdd(EC.gifts, 1)
           if pdata:ecGet(EC.gifts) >= 30 then
-            translatedChatMessage("christmas_village", player)
+            TR.chat("christmas_village", player)
           end
           savePlayerData(player)
         end

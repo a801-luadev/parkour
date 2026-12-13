@@ -1,3 +1,8 @@
+-- the colour each chat line starts with
+TR.style{
+	shop_cart_full = "<v>[#] <r>",
+}
+
 do
 	-- in a function of its own: its locals would go over the build's 200
 	local function init()
@@ -36,6 +41,30 @@ do
 		local menu = {G.NEW, G.PRIZES, 1, 2, 3, 4, 5, 6, 7, TAB.powers, TAB.snowball}
 		local menu_slot = {[0] = 2} -- the event coins under the prizes; the cart and equipped items have none
 		local view_title = {[0] = "shop_event_coins", [G.NEW] = "shop_new", [G.PRIZES] = "shop_prizes", [G.CART] = "shop_cart", [G.EQUIPPED] = "shop_equipped"}
+
+		local texts = {titles = {}}
+		do
+			-- the views' and tabs' titles: the views' keys styled, the tabs' made (chat lines name the tabs too)
+			local function title(text)
+				return "<font size='18' color='#f5c451'><b>" .. text
+			end
+			local styles = {
+				-- an owned card's label
+				equip = function(text)
+					return "<font color='#ffffff'>" .. text .. "</font>"
+				end,
+				equipped = function(text)
+					return "<font color='#8fe07a'><font size='10'>" .. text .. "</font></font>"
+				end,
+			}
+			for _, key in next, view_title do
+				styles[key], texts.titles[key] = title, key
+			end
+			TR.style(styles)
+			for tab = 0, #shop_tabs do
+				texts.titles[shop_tabs[tab]] = TR.derive(shop_tabs[tab], title)
+			end
+		end
 
 		-- textarea ids and image slot names
 		local TA = {card = {}}
@@ -186,7 +215,7 @@ do
 			end
 
 			if cart._len >= CART_LIMIT then
-				translatedChatMessage("shop_cart_full", player)
+				TR.chat("shop_cart_full", player)
 				return
 			end
 
@@ -236,7 +265,7 @@ do
 
 			if valid._len == 0 then return end
 			if coins < 0 then
-				translatedChatMessage("insufficient_coins", player)
+				TR.chat("insufficient_coins", player)
 				return
 			end
 
@@ -448,8 +477,8 @@ do
 				cart = cartOf(player),
 				-- testers and owners see the ids
 				marked = file:testerOn() or file.ownshop,
-				equip = "<font color='#ffffff'>" .. translatedMessage("equip", player) .. "</font>",
-				equipped = "<font color='#8fe07a'>" .. translatedMessage("equipped", player) .. "</font>",
+				equip = TR.get("equip", player),
+				equipped = TR.get("equipped", player),
 			}
 		end
 
@@ -630,7 +659,7 @@ do
 		local function renderTotal(player, file, cart)
 			local total
 			if confirming[player] then
-				total = translatedMessage("yes", player)
+				total = TR.get("yes", player)
 			else
 				total = 0
 				for index=1, cart._len do
@@ -660,7 +689,7 @@ do
 			-- header
 			setText(
 				layer, player, TA.title,
-				"<font size='18' color='#f5c451'><b>" .. translatedMessage(view_title[view] or shop_tabs[view], player),
+				TR.get(texts.titles[view_title[view] or shop_tabs[view]], player),
 				57, top + 12, 450, 30
 			)
 			local ctx = cardContext(player, file)

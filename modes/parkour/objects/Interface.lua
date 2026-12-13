@@ -197,7 +197,7 @@ do
 			ui.addTextArea(
 				data.id,
 
-				data.translation and translatedMessage(data.translation, player) or
+				data.translation and TR.get(data.translation, player) or
 				data.text_str and data.text_str or
 				data:text_fnc(player, arg1, arg2, arg3, arg4),
 
@@ -260,7 +260,7 @@ do
 					ui.updateTextArea(
 						data.id,
 
-						data.translation and translatedMessage(data.translation, player) or
+						data.translation and TR.get(data.translation, player) or
 						data:text_fnc(player, arg1, arg2, arg3, arg4),
 
 						player

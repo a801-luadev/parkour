@@ -1,3 +1,16 @@
+-- the colour each chat line starts with
+TR.style{
+	claim_done = "<v>[#] <j>",
+	report_done = "<j>",
+	report_responded = "<v>",
+	report_chat = "<r>",
+	report_tfm = "<r>",
+	report_invalid = "<r>",
+	reported_not_here = "<bl>",
+	reported_invalid = "<bl>",
+	reason_too_short = "<bl>",
+}
+
 do
 -- requests waiting for eventSanctionDataLoaded
 local ban_requests = {} -- target -> list of {moderator, time, ts}
@@ -615,7 +628,7 @@ newCmd({ name = "pban",
 	end
 
 	if not minutes or minutes < 0 then
-		return translatedChatMessage("invalid_syntax", player)
+		return TR.chat("invalid_syntax", player)
 	end
 
 	handleAdminBan(player, true, targetPlayer, playerID, sanctionTime, minutes)
@@ -808,7 +821,7 @@ local function applyKill(target, minutes, moderator, by_bot)
 	savePlayerData(target)
 
 	sendChatFmt("<V>%s <j>can't use their powers for <b>%s</b> minutes.", nil, target, minutes)
-	translatedChatMessage("killed", target, minutes)
+	TR.chat("killed", target, minutes)
 	checkKill(target)
 end
 
@@ -887,7 +900,7 @@ newCmd({ name = "file",
 
 		elseif fileAction == "add" then
 			if args._len < 3 then
-				translatedChatMessage("invalid_syntax", player)
+				TR.chat("invalid_syntax", player)
 				return
 			end
 
@@ -995,10 +1008,10 @@ newCmd({ name = "report",
 	local reportedName = args[1]:lower():gsub('^+?[a-z]', string.upper)
 	local reportedPlayer = room.playerList[reportedName]
 	if not reportedPlayer then
-		return translatedChatMessage("reported_not_here", playerName)
+		return TR.chat("reported_not_here", playerName)
 	end
 	if reportedPlayer.id == 0 or reportedName:sub(1, 1) == "*" or bans[reportedPlayer.id] or reportedName == playerName then
-		return translatedChatMessage("reported_invalid", playerName)
+		return TR.chat("reported_invalid", playerName)
 	end
 
 	if args._len == 1 then
@@ -1008,20 +1021,20 @@ newCmd({ name = "report",
 
 	local reason = table.concat(args, ' ', 2, args._len)
 	if #reason < 3 then
-		return translatedChatMessage("reason_too_short", playerName)
+		return TR.chat("reason_too_short", playerName)
 	end
 
 	if reason == "troll" or reason == "force" then
 		local reported_data = players_file[reportedName]
 
 		if not reported_data or (reported_data.killed and reported_data.killed > os.time()) then
-			return translatedChatMessage("report_invalid", playerName)
+			return TR.chat("report_invalid", playerName)
 		end
 	end
 
 	if reported[reportedName] then
 		if reported[reportedName][playerName] then
-			return translatedChatMessage("report_done", playerName)
+			return TR.chat("report_done", playerName)
 		end
 	else
 		reported[reportedName] = {}
@@ -1041,7 +1054,7 @@ newCmd({ name = "report",
 		room.currentMap .. "\000" ..
 		reason
 	)
-	translatedChatMessage("report_done", playerName)
+	TR.chat("report_done", playerName)
 	chatlogCmd(cmd, playerName, args)
 end })
 
@@ -1052,7 +1065,7 @@ newCmd({ name = "karma",
 	local target = args[1]:lower():gsub('^+?[a-z]', string.upper)
 	local pdata = players_file[target]
 	if not room.playerList[target] or not pdata then
-		return translatedChatMessage("invalid_syntax", playerName)
+		return TR.chat("invalid_syntax", playerName)
 	end
 
 	if args._len == 1 then
@@ -1066,7 +1079,7 @@ newCmd({ name = "karma",
 
 	local yes = args[2] == 'yes'
 	if not yes and args[2] ~= 'no' then
-		return translatedChatMessage("invalid_syntax", playerName)
+		return TR.chat("invalid_syntax", playerName)
 	end
 
 	if pdata.report == yes then
@@ -1245,11 +1258,11 @@ onEvent("PacketReceived", function(channel, id, packet)
 			if report then
 				report[target] = nil
 			end
-			translatedChatMessage("report_" .. response, target)
+			TR.chat("report_" .. response, target)
 		elseif report then
 			reported[reported_name] = nil
 			for target in next, report do
-				translatedChatMessage("report_" .. response, target)
+				TR.chat("report_" .. response, target)
 			end
 		end
 
@@ -1297,7 +1310,7 @@ onEvent("PacketReceived", function(channel, id, packet)
 		file.coins = file.coins + coins
 		savePlayerData(target)
 		actionSaved("claim", target, nonce)
-		translatedChatMessage("claim_done", target)
+		TR.chat("claim_done", target)
 	end
 end)
 

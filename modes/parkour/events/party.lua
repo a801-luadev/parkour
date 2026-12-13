@@ -1,3 +1,8 @@
+-- the colour each chat line starts with
+TR.style{
+  new_image = "<J>",
+}
+
 do
 local function initParty()
 
@@ -255,12 +260,12 @@ newCmd({ name = "image",
         if alwaysActive or victory[name] then
           img[2] = applyImage(name, img, 1)
           if not img[2] then
-            return translatedChatMessage("invalid_syntax", player)
+            return TR.chat("invalid_syntax", player)
           end
         end
 
         setMouseImage(name, img)
-        translatedChatMessage("new_image", name)
+        TR.chat("new_image", name)
       end
       return
     end
@@ -278,7 +283,7 @@ newCmd({ name = "image",
     setMouseImage(playerName, nil)
     return
   elseif not mouseImages[playerName] or mouseImages[playerName][1] ~= imageURL then
-    translatedChatMessage("new_image", playerName)
+    TR.chat("new_image", playerName)
   end
 
   local img = {imageURL, nil, 1, scale, offsetX, offsetY, opacity, alwaysActive, invert, imgTarget}
@@ -286,7 +291,7 @@ newCmd({ name = "image",
   if alwaysActive or victory[playerName] then
     img[2] = applyImage(playerName, img, 1)
     if not img[2] then
-      return translatedChatMessage("invalid_syntax", player)
+      return TR.chat("invalid_syntax", player)
     end
   end
   setMouseImage(playerName, img)

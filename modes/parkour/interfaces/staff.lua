@@ -70,15 +70,26 @@ do
 		return linkCache[name]
 	end
 
-	-- links over the tab icons (27px apart from x 381), the report button (496) and close (526).
-	-- The text starts at x 14, and 3 spaces at 22 are ~23px.
-	-- The longest title is ~160px, short of the first stop.
-	local header_links = {}
-	for index = 1, #tabs do
-		header_links[index] = "<a href='event:staff:tab:" .. index .. "'>   </a>"
+	local texts = {headers = {}}
+	do
+		-- each tab's title, then links over the tab icons (27px apart from x 381), the report button (496) and close (526).
+		-- The text starts at x 14, and 3 spaces at 22 are ~23px.
+		-- The longest title is ~160px, short of the first stop.
+		local links = {}
+		for index = 1, #tabs do
+			links[index] = "<a href='event:staff:tab:" .. index .. "'>   </a>"
+		end
+		links = "</b></font><font size='22'>\t" .. table.concat(links, "\t")
+			.. "\t<a href='event:staff:report'>   </a>\t<a href='event:staff:close'>   </a>"
+		for index = 1, #tabs do
+			texts.headers[index] = TR.derive(tabs[index].label, function(text)
+				return "<textformat tabstops='[367,394,421,448,482,512]'><font size='17' color='#F5C451'><b>" .. text .. links
+			end)
+		end
+		TR.style{staff_power = function(text)
+			return "<p align='center'><font size='12' color='#FFE8D8'>" .. text
+		end}
 	end
-	header_links = "</b></font><font size='22'>\t" .. table.concat(header_links, "\t")
-		.. "\t<a href='event:staff:report'>   </a>\t<a href='event:staff:close'>   </a>"
 
 	-- the last tab picked, kept between opens
 	local tab = newSessionTable()
@@ -91,10 +102,8 @@ do
 		layers.setImage(layer, player, "bg", BACKGROUND, ":1", X, Y, 1)
 		layers.setImage(layer, player, "tab", TAB_HIGHLIGHT[picked], ":2", X + 380 + 27 * (picked - 1), Y + 11, 1)
 
-		layers.setText(layer, player, ids.header, "<textformat tabstops='[367,394,421,448,482,512]'><font size='17' color='#F5C451'><b>"
-			.. translatedMessage(tabs[picked].label, player) .. header_links, X + 12, Y + 6, 544, 32)
-		layers.setText(layer, player, ids.power, "<p align='center'><font size='12' color='#FFE8D8'>" .. translatedMessage("staff_power", player),
-			X + 23, Y + 63, 514, 22)
+		layers.setText(layer, player, ids.header, TR.get(texts.headers[picked], player), X + 12, Y + 6, 544, 32)
+		layers.setText(layer, player, ids.power, TR.get("staff_power", player), X + 23, Y + 63, 514, 22)
 
 		if online_staff.next_show ~= 0 then
 			-- the members are loading (!staff): no flags, a sign over the names

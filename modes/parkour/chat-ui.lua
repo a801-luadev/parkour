@@ -1,5 +1,39 @@
 -- Stuff related to the chat (not keyboard nor interface)
 
+-- the colour each chat line starts with, for lines sent from many files, global/ or init.lua
+TR.style{
+	insufficient_coins = "<v>[#] <r>",
+	killed = "<v>[#] <r>",
+	cooldown = "<v>[#] <r>",
+	new_lang = "<v>[#] <d>",
+	verify_sent = "<v>[#] <j>",
+	min_players = "<r>",
+	tribe_house = "<r>",
+	invalid_syntax = "<r>",
+	emergency_mode = "<r>",
+	insufficient_event_coins = "<r>",
+	nohelp = "<r>",
+	powers_disabled = "<r>",
+	mod_apps = "<j>",
+	mapper_apps = "<j>",
+	report = "<j>",
+	tribe_house_review = "<j>",
+	donate = "<vp>",
+	powers_enabled = "<vp>",
+	finished = "<d>",
+	unlocked_power = "<ce>",
+	unlocked_skin = "<ce>",
+	welcome = "<n>",
+	resumed_events = "<n2>",
+	paused_events = "<cep>",
+	mapper_event = "<CE>",
+	forum_topic = "<rose>",
+	anniversary_start = "<rose>",
+	anniversary_end = "<rose>",
+	anniversary = "<bv>",
+	room_name_length = "<ROSE>",
+}
+
 local fastest = {}
 
 local setNameColor
@@ -41,10 +75,10 @@ onEvent("NewGame", function()
 	fastest = {}
 
 	if is_tribe then
-		translatedChatMessage("tribe_house")
-		translatedChatMessage("tribe_house_review")
+		TR.chat("tribe_house")
+		TR.chat("tribe_house_review")
 	elseif room.uniquePlayers < min_save then
-		translatedChatMessage("min_players", nil, room.uniquePlayers, min_save)
+		TR.chat("min_players", nil, room.uniquePlayers, min_save)
 	end
 
 	less_life_quest = {}
@@ -59,10 +93,10 @@ end)
 onEvent("NewPlayer", function(player)
 	if levels then
 		if is_tribe then
-			translatedChatMessage("tribe_house", player)
-			translatedChatMessage("tribe_house_review", player)
+			TR.chat("tribe_house", player)
+			TR.chat("tribe_house_review", player)
 		elseif room.uniquePlayers < min_save then
-			translatedChatMessage("min_players", player, room.uniquePlayers, min_save)
+			TR.chat("min_players", player, room.uniquePlayers, min_save)
 		end
 	end
 	
@@ -108,12 +142,12 @@ onEvent("PlayerCompleted", function(player, info, file)
 	setNameColor(player) -- just in case PlayerRespawn triggers first
 
 	if file.settings[SET.announcements] == 0 then
-		translatedChatMessage("finished", player, player, taken)
+		TR.chat("finished", player, player, taken)
 	end
 
 	for _player in next, in_room do
 		if players_file[_player] and players_file[_player].settings[SET.announcements] == 1 then
-			translatedChatMessage("finished", _player, player, taken)
+			TR.chat("finished", _player, player, taken)
 		end
 	end
 
@@ -153,10 +187,10 @@ onEvent("PlayerCompleted", function(player, info, file)
 	end
 
 	if is_tribe then
-		translatedChatMessage("tribe_house", player)
+		TR.chat("tribe_house", player)
 
 	elseif not stats_enabled and (room.uniquePlayers < min_save or player_count < min_save) then
-		translatedChatMessage(
+		TR.chat(
 			"min_players",
 			player,
 			math.min(room.uniquePlayers, player_count),
@@ -170,7 +204,7 @@ onEvent("PlayerCompleted", function(player, info, file)
 
 			if file.c == power.maps then
 				for _player in next, in_room do
-					translatedChatMessage("unlocked_power", _player, player, translatedMessage(power.name, _player))
+					TR.chat("unlocked_power", _player, player, TR.get(power.name, _player))
 				end
 				break
 			end
@@ -181,7 +215,7 @@ onEvent("PlayerCompleted", function(player, info, file)
 			skin = shop_skins[ map_skins[index] ]
 			if file.c == skin.maps then
 				for _player in next, in_room do
-					translatedChatMessage("unlocked_skin", _player, player, translatedMessage(shop_tabs[skin.tab], _player))
+					TR.chat("unlocked_skin", _player, player, TR.get(shop_tabs[skin.tab], _player))
 				end
 			end
 		end
@@ -209,14 +243,14 @@ end
 newCmd({ name = "verify",
 	fn = function(player, args)
 		if args._len < 1 or #args[1] > 60 or args[1]:sub(1, 3) ~= "tfm" then
-			return translatedChatMessage("invalid_syntax", player)
+			return TR.chat("invalid_syntax", player)
 		end
 		if not checkCooldown(player, "verify", 120 * 1000) then
-			return translatedChatMessage("cooldown", player)
+			return TR.chat("cooldown", player)
 		end
 		local info = room.playerList[player]
 		sendPacket("common", packets.rooms.verify, player .. "\000" .. (info and info.id or 0) .. "\000" .. args[1])
-		translatedChatMessage("verify_sent", player)
+		TR.chat("verify_sent", player)
 	end
 })
 
@@ -323,7 +357,7 @@ newCmd({ name = "give",
 
 		elseif thing == "coins" then
 			if args._len < 3 then
-				return translatedChatMessage("invalid_syntax", player)
+				return TR.chat("invalid_syntax", player)
 			end
 
 			local coin_count = args[3]
@@ -462,7 +496,7 @@ newCmd({ name = "roomlimit",
 
 		local limit = tonumber(args[1])
 		if not limit then
-			return translatedChatMessage("invalid_syntax", player)
+			return TR.chat("invalid_syntax", player)
 		end
 
 		local review_only = not perms[player].set_room_limit and perms[player].set_room_limit_review
@@ -492,7 +526,7 @@ newCmd({ name = {"langue", "lang"},
 			if translations[lang] then
 				player_langs[player] = translations[lang]
 				players_file[player].langue = lang
-				translatedChatMessage("new_lang", player)
+				TR.chat("new_lang", player)
 
 				savePlayerData(player)
 			else
@@ -559,9 +593,21 @@ onEvent("ColorPicked", function(id, player, color)
 	end
 end)
 
+-- the help lines the profile's [?] links print, as chat lines, by what follows help_
+local help_lines = {}
+for key in next, translations.en do
+	if string.sub(key, 1, 5) == "help_" then
+		help_lines[string.sub(key, 6)] = TR.derive(key, function(text)
+			return "<v>[#] <d>" .. text
+		end)
+	end
+end
+
 onEvent("ParsedTextAreaCallback", function(id, player, action, args)
 	if action == "_help" then
-		tfm.exec.chatMessage("<v>[#] <d>" .. translatedMessage("help_" .. args, player), player)
+		if help_lines[args] then
+			TR.chat(help_lines[args], player)
+		end
 	elseif action == "room" then
 		if args == "nohelp" then
 			tfm.exec.chatMessage("<v>[#] <d>*#parkour0nohelp", player)
@@ -579,29 +625,29 @@ onEvent("PlayerDataParsed", function(player, data)
 	Quests.trigger_map(player)
 
 	if data.settings[SET.welcome] == 1 then
-		translatedChatMessage("welcome", player)
+		TR.chat("welcome", player)
 		tfm.exec.chatMessage("<rose>" .. links.discord, player)
-		--translatedChatMessage("forum_topic", player, links.forum)
-		translatedChatMessage("report", player)
-		--translatedChatMessage("donate", player)
+		--TR.chat("forum_topic", player, links.forum)
+		TR.chat("report", player)
+		--TR.chat("donate", player)
 
 		local now = os.time()
 		for key, t in next, app_times do
 			if now < t then
-				translatedChatMessage(key, player, links[key])
+				TR.chat(key, player, links[key])
 			end
 		end
 	
 		if is_before_anniversary then
-			translatedChatMessage("anniversary", player)
+			TR.chat("anniversary", player)
 		elseif is_anniversary then
-			translatedChatMessage("anniversary_start", player)
+			TR.chat("anniversary_start", player)
 		elseif is_after_anniversary then
-			translatedChatMessage("anniversary_end", player)
+			TR.chat("anniversary_end", player)
 		end
 
 		if disable_powers then
-			translatedChatMessage("powers_disabled", player)
+			TR.chat("powers_disabled", player)
 		end
 	end
 end)

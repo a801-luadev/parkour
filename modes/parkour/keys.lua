@@ -77,9 +77,9 @@ do
 		if #lost == 0 then return end
 		for index=1, #lost do
 			file:keySet(lost[index], 0)
-			lost[index] = translatedMessage(keySlots[ lost[index] ].label, player)
+			lost[index] = TR.get(keySlots[ lost[index] ].label, player)
 		end
-		sendChatFmt(translatedMessage("key_unset", player, table.concat(lost, ", ")), player)
+		sendChatFmt(TR.get("key_unset", player, table.concat(lost, ", ")), player)
 		savePlayerData(player)
 	end
 

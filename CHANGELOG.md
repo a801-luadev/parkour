@@ -14,6 +14,8 @@
 - Redesigned the leaderboard window.
 - Redesigned the new badge popup.
 - Redesigned the report and staff windows.
+- Quest completed and reset messages read correctly in every language.
+- The newest map record badges now show their description in your language.
 - A booster you grabbed leaves a faded image behind.
 - Redesigned the help window: the rules sections are listed in the menu, and it shows the version and links to this changelog.
 - Esc now closes open windows, and only visual powers work while a window is open.

@@ -27,6 +27,17 @@
 	runtime limitations in transformice lua, this is way better
 ]]
 
+-- the colour each chat line starts with
+TR.style{
+	corrupt_map = "<r>",
+	corrupt_map_no_perm = "<r>",
+	corrupt_map_hole = "<r>",
+	corrupt_map_vanilla = "<r>",
+	corrupt_map_mouse_start = "<r>",
+	corrupt_map_needing_chair = "<r>",
+	corrupt_map_missing_checkpoints = "<r>",
+}
+
 global_poll = false
 first_data_load = true
 maps_per_section = math.random(10, 20)
@@ -209,8 +220,8 @@ invalidMap = function(arg)
 		return
 	end
 	tfm.exec.chatMessage("<r>" .. room.currentMap)
-	translatedChatMessage("corrupt_map")
-	translatedChatMessage("corrupt_map_" .. arg)
+	TR.chat("corrupt_map")
+	TR.chat("corrupt_map_" .. arg)
 end
 end
 
@@ -741,7 +752,7 @@ newCmd({ name = "map",
 			if args[1]:sub(1, 1):lower() == 'd' then
 				local difficulty = tonumber(args[1]:sub(2))
 				if not difficulty then
-					translatedChatMessage("invalid_syntax", player)
+					TR.chat("invalid_syntax", player)
 					return
 				end
 				difficulty = math.max(1, math.min(5, math.floor(difficulty)))
@@ -750,7 +761,7 @@ newCmd({ name = "map",
 			else
 				local map = tonumber(args[1]) or tonumber(string.sub(args[1], 2))
 				if not map or map < 1000 then
-					translatedChatMessage("invalid_syntax", player)
+					TR.chat("invalid_syntax", player)
 					return
 				end
 				count_stats = false

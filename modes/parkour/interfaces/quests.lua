@@ -2,6 +2,19 @@
 do
 	local closeButton = Button.new()
 
+	local texts = {}
+	do
+		-- the close link under the quests
+		texts.close = TR.derive("close", function(text)
+			return "<a href='event:" .. closeButton.callback .. "'><p align='center'>" .. text
+		end)
+		-- each page's title
+		local function title(text)
+			return "<p align='center'><font size='20'><B><D>" .. text .. "</D></B></font>"
+		end
+		TR.style{daily_quests = title, weekly_quests = title, milestone_quests = title}
+	end
+
 	QuestsInterface = Interface.new(200, 35, 400, 350, true)
 		:loadTemplate(WindowBackground)
 		:setShowCheck(function(self, player, page, data)
@@ -29,14 +42,13 @@ do
 			x = 50, y = 326,
 			width = 300, height = 15,
 			text = function(self, player)
-				return ("<a href='event:" .. closeButton.callback ..
-						"'><p align='center'>".. translatedMessage("close", player))
+				return TR.get(texts.close, player)
 			end,
 			alpha = 0
 		})
 
 		:loadComponent( -- Daily button
-			Button.new():setTranslation("daily_q") 
+			Button.new():setTranslation("daily") 
 
 			:onClick(function(self, player, page)
 				if not checkCooldown(player, "daily_quest_button", 3000) then return end
@@ -57,7 +69,7 @@ do
 		)
 
 		:loadComponent( -- Weekly button
-			Button.new():setTranslation("weekly_q")
+			Button.new():setTranslation("weekly")
 
 			:onClick(function(self, player, page)
 				if not checkCooldown(player, "weekly_quest_button", 3000) then return end
@@ -78,7 +90,7 @@ do
 		)
 
 		:loadComponent( -- Milestone button
-			Button.new():setTranslation("milestone_q")
+			Button.new():setTranslation("milestones")
 
 			:onClick(function(self, player, page)
 				if not checkCooldown(player, "milestone_quest_button", 3000) then return end
@@ -126,9 +138,9 @@ do
 				local weekly_coming = string.format("%sd %sh %sm", weekly_days, weekly_hours, weekly_minutes)
 
 				if page == 1 then
-					return translatedMessage("next_reset", player, daily_coming)
+					return TR.get("next_reset", player, daily_coming)
 				else
-					return translatedMessage("next_reset", player, weekly_coming)
+					return TR.get("next_reset", player, weekly_coming)
 				end
 			end,
 			alpha = 0
@@ -140,11 +152,11 @@ do
 			canUpdate = true,
 			text = function(self, player, page)
 				if page == 1 then
-					return translatedMessage("daily_quests", player)
+					return TR.get("daily_quests", player)
 				elseif page == 2 then
-					return translatedMessage("weekly_quests", player)
+					return TR.get("weekly_quests", player)
 				else
-					return translatedMessage("milestone_quests", player)
+					return TR.get("milestone_quests", player)
 				end
 			end,
 			alpha = 0

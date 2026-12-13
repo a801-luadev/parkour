@@ -1,3 +1,8 @@
+-- the colour each chat line starts with
+TR.style{
+	shop_loaded = "<j>",
+}
+
 -- per tab: the skin tabs' default skins, then the powers' (power 1)
 default_skins_by_cat = {1, 2, 7, 28, 46, 57, 90, 34, 1}
 default_skins = {}
@@ -877,7 +882,7 @@ do
 		fillTabs(order, count)
 		indexShop()
 		shop_state.parsed = true
-		translatedChatMessage("shop_loaded")
+		TR.chat("shop_loaded")
 	end)
 
 	local actions, pactions = {}, {}

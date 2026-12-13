@@ -1,3 +1,9 @@
+-- the colour each chat line starts with
+TR.style{
+  npc_already_have = "<r>",
+  npc_thanks = "<j>",
+}
+
 -- a currency's image on an npc's page
 local function currencyImage(currency)
   return currency.npc_img or currency.img
@@ -41,7 +47,7 @@ local function shopPage(npc, item)
     page.reward = "badge"
     page.badge_group = a
     page.badge_index = b
-    page.right_image = badge[3]
+    page.right_image = badge[2]
     return page
   elseif kind == "power" and item:find("^power %d+x") then
     local power = table.findBy(shop_items[TAB.powers], "id", a)
@@ -139,7 +145,7 @@ function npc_actions.chat(player, npc)
   else
     key = npc.message
   end
-  translatedChatMessage(key, player)
+  TR.chat(key, player)
 end
 
 onEvent("TradeNPC", function(player, shop)
@@ -152,7 +158,7 @@ onEvent("TradeNPC", function(player, shop)
     if NPCInterface.open[player] then
       NPCInterface:update(player, shop, "npc_already_have")
     end
-    return translatedChatMessage("npc_already_have", player)
+    return TR.chat("npc_already_have", player)
   end
 
   if shop.coin_type == 0 then
@@ -169,7 +175,7 @@ onEvent("TradeNPC", function(player, shop)
 
   if shop.reward == 'power' then
     if not file:powerAdd(shop.power_id, shop.right_amount) then return end
-    translatedChatMessage("npc_thanks", player)
+    TR.chat("npc_thanks", player)
   elseif shop.reward == 'badge' then
     file.badges[shop.badge_group] = shop.badge_index
     NewBadgeInterface:show(player, shop.badge_group, shop.badge_index)

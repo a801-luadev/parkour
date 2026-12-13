@@ -16,26 +16,28 @@ do
 		return file.settings[row] == 1
 	end
 
-	-- the header buttons (profile, keybinds, close) over the drawn ones
-	local function header(player)
-		return "<textformat tabstops='[273,303,333]'><font size='18'><b>"
-			.. translatedMessage("options", player) .. "</b></font><font size='16'>"
-			.. "\t<a href='event:profile:" .. player .. "'>    </a>"
-			.. "\t<a href='event:hotkeys'>    </a>"
-			.. "\t<a href='event:option:close'>    </a></font></textformat>"
-	end
-
-	-- The rows' links, the switch then the label from x 66.
-	-- 12px lines with leading 24 match the 38.6px rows (bigger fonts are drawn bigger in some clients).
-	local function labelsText(player)
-		local lines = {}
-		for row = 1, #labels do
-			lines[row] = "<a href='event:option:" .. row .. "'>\t" .. translatedMessage(labels[row], player)
-				.. string.rep(" ", 20) .. "</a>"
-		end
-		-- a click below the last line goes to it, so the empty row gets a line with no link
-		lines[#labels + 1] = " "
-		return "<textformat tabstops='[43]' leading='24'><font size='12'>" .. table.concat(lines, "\n") .. "</font></textformat>"
+	local texts = {}
+	do
+		-- the title, then the header buttons (profile, keybinds, close) over the drawn ones.
+		-- The profile link takes the player's name.
+		TR.style{options = function(text)
+			return "<textformat tabstops='[273,303,333]'><font size='18'><b>"
+				.. string.gsub(text, "%%", "%%%%") .. "</b></font><font size='16'>"
+				.. "\t<a href='event:profile:%s'>    </a>"
+				.. "\t<a href='event:hotkeys'>    </a>"
+				.. "\t<a href='event:option:close'>    </a></font></textformat>"
+		end}
+		-- The rows' links, the switch then the label from x 66.
+		-- 12px lines with leading 24 match the 38.6px rows (bigger fonts are drawn bigger in some clients).
+		texts.labels = TR.derive(labels, function(...)
+			local lines = {}
+			for row = 1, #labels do
+				lines[row] = "<a href='event:option:" .. row .. "'>\t" .. select(row, ...) .. string.rep(" ", 20) .. "</a>"
+			end
+			-- a click below the last line goes to it, so the empty row gets a line with no link
+			lines[#labels + 1] = " "
+			return "<textformat tabstops='[43]' leading='24'><font size='12'>" .. table.concat(lines, "\n") .. "</font></textformat>"
+		end)
 	end
 
 	OptionsInterface = Window.new(function(self, player)
@@ -43,8 +45,8 @@ do
 		if not file then return end
 		local layer = self.layer
 		layers.setImage(layer, player, 1, BACKGROUND, ":1", X, Y, 1)
-		layers.setText(layer, player, ids.header, header(player), X + 10, Y + 7, 360, 30)
-		layers.setText(layer, player, ids.labels, labelsText(player), X + 21, Y + 57, 345, 310)
+		layers.setText(layer, player, ids.header, TR.get("options", player, player), X + 10, Y + 7, 360, 30)
+		layers.setText(layer, player, ids.labels, TR.get(texts.labels, player), X + 21, Y + 57, 345, 310)
 		-- knobs 2px inside the switches, 38.6px apart
 		for row = 1, #labels do
 			layers.setImage(
@@ -73,7 +75,7 @@ do
 				end
 			else
 				no_help[player] = tfm.exec.addImage("1722eeef19f.png", "$" .. player, -10, -35)
-				translatedChatMessage("nohelp", player)
+				TR.chat("nohelp", player)
 			end
 		end,
 	}

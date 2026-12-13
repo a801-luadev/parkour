@@ -1,3 +1,9 @@
+-- the colour each chat line starts with
+TR.style{
+	corrupt_data = "<r>",
+	event_over = "<j>",
+}
+
 WEEKLY_RESET_INIT = 1722204000000
 local no_powers
 local unbind
@@ -33,59 +39,70 @@ function scheduleFile(name)
 	return true
 end
 
-badges = { -- badge id, small image, big image
+-- [group][index] = {small image, big image}.
+-- A badge's description is help_badge_<group>_<index>,
+-- or text (a key it shares with others) filled with number.
+badges = {
 	[1] = { -- former staff
-		{ 1, "1745f43783e.png", "1745f432e33.png"},
+		{"1745f43783e.png", "1745f432e33.png"},
 	},
 	[2] = { -- leaderboard
-		{ 2, "17435b0098c.png", "1745a88ffce.png"}, -- 1
-		{ 3, "17435b03030.png", "1745a892d25.png"}, -- 2
-		{ 4, "17435b06052.png", "1745a89eb17.png"}, -- 3
-		{ 5, "17435af7df1.png", "1745a89bc52.png"}, -- 4
-		{ 6, "17435afd7c2.png", "1745a899776.png"}, -- 5
+		{"17435b0098c.png", "1745a88ffce.png"}, -- 1
+		{"17435b03030.png", "1745a892d25.png"}, -- 2
+		{"17435b06052.png", "1745a89eb17.png"}, -- 3
+		{"17435af7df1.png", "1745a89bc52.png"}, -- 4
+		{"17435afd7c2.png", "1745a899776.png"}, -- 5
 	},
 	[3] = { -- weekly podium
-		{ 7, "1745a660504.png", "1745a6bfa2c.png"},
+		{"1745a660504.png", "1745a6bfa2c.png"},
 	},
 	[4] = { -- hour records
-		{ 8, "1745a5547a9.png", "1745afa8577.png"}, -- 30
-		{ 9, "1745a53f4c9.png", "1745afac029.png"}, -- 35
-		{10, "1745a5506b3.png", "1745afaf043.png"}, -- 40
-		{11, "1745a54a1e3.png", "1745afb4333.png"}, -- 45
-		{12, "1745a541bdd.png", "1745afc2c32.png"}, -- 50
-		{13, "1745a54869e.png", "1745afc5c2e.png"}, -- 55
-		{14, "img@19fbafba2e9", "img@19fbafb9def"}, -- 60
-		{15, "img@19fbafbacec", "img@19fbafba7b4"}, -- 65
-		{16, "img@19fbafbbcac", "img@19fbafbb1ce"}, -- 70
+		{"1745a5547a9.png", "1745afa8577.png", text = "help_badge_hourly", number = 30},
+		{"1745a53f4c9.png", "1745afac029.png", text = "help_badge_hourly", number = 35},
+		{"1745a5506b3.png", "1745afaf043.png", text = "help_badge_hourly", number = 40},
+		{"1745a54a1e3.png", "1745afb4333.png", text = "help_badge_hourly", number = 45},
+		{"1745a541bdd.png", "1745afc2c32.png", text = "help_badge_hourly", number = 50},
+		{"1745a54869e.png", "1745afc5c2e.png", text = "help_badge_hourly", number = 55},
+		{"img@19fbafba2e9", "img@19fbafb9def", text = "help_badge_hourly", number = 60},
+		{"img@19fbafbacec", "img@19fbafba7b4", text = "help_badge_hourly", number = 65},
+		{"img@19fbafbbcac", "img@19fbafbb1ce", text = "help_badge_hourly", number = 70},
 	},
 	[5] = { -- discord
-		{17, "1746ef93af1.png", "1746ef8f813.png"},
+		{"1746ef93af1.png", "1746ef8f813.png"},
 	},
 	[6] = { -- records
-		{18, "1755b8540b8.png", "1755b851704.png"}, -- 1
-		{19, "1755b858a36.png", "1755b85628e.png"}, -- 5
-		{20, "1755b85f345.png", "1755b85cc7e.png"}, -- 10
-		{21, "1755b865284.png", "1755b861ef0.png"}, -- 15
-		{22, "1755baac7c8.png", "1755baa9e31.png"}, -- 20
-		{23, "1755bab889c.png", "1755bab5995.png"}, -- 25
-		{24, "1755babf3c0.png", "1755babbd2d.png"}, -- 30
-		{25, "1755bac4ab9.png", "1755bac1ed3.png"}, -- 35
-		{26, "1755bacbdd6.png", "1755bac996d.png"}, -- 40
-		{27, "img@19fbaf8e63a", "img@19fbaf51523"}, -- 45
-		{28, "img@19fbaf8d35c", "img@19fbaf51cbd"}, -- 50
-		{29, "img@19fbaf8dacf", "img@19fbaf521e0"}, -- 55
-		{30, "img@19fbaf8dfab", "img@19fbaf526c6"}, -- 60
+		{"1755b8540b8.png", "1755b851704.png"}, -- 1
+		{"1755b858a36.png", "1755b85628e.png", text = "help_badge_fastest", number = 5},
+		{"1755b85f345.png", "1755b85cc7e.png", text = "help_badge_fastest", number = 10},
+		{"1755b865284.png", "1755b861ef0.png", text = "help_badge_fastest", number = 15},
+		{"1755baac7c8.png", "1755baa9e31.png", text = "help_badge_fastest", number = 20},
+		{"1755bab889c.png", "1755bab5995.png", text = "help_badge_fastest", number = 25},
+		{"1755babf3c0.png", "1755babbd2d.png", text = "help_badge_fastest", number = 30},
+		{"1755bac4ab9.png", "1755bac1ed3.png", text = "help_badge_fastest", number = 35},
+		{"1755bacbdd6.png", "1755bac996d.png", text = "help_badge_fastest", number = 40},
+		{"img@19fbaf8e63a", "img@19fbaf51523", text = "help_badge_fastest", number = 45},
+		{"img@19fbaf8d35c", "img@19fbaf51cbd", text = "help_badge_fastest", number = 50},
+		{"img@19fbaf8dacf", "img@19fbaf521e0", text = "help_badge_fastest", number = 55},
+		{"img@19fbaf8dfab", "img@19fbaf526c6", text = "help_badge_fastest", number = 60},
 	},
 	[7] = { -- Lemonade Event
-		{31, "img@197eae1e011", "img@197eae1cec8"},
+		{"img@197eae1e011", "img@197eae1cec8"},
 	},
 	[8] = { -- Halloween Event
-		{32, "img@19a0404cea1", "img@19a04047b46"},
+		{"img@19a0404cea1", "img@19a04047b46"},
 	},
 	[9] = { -- Christmas Event
-		{33, "img@1a24e4b3c3a", "img@1a24e4b3617"},
+		{"img@1a24e4b3c3a", "img@1a24e4b3617"},
 	},
 }
+
+-- a badge's description in every language, styled by fn (TR.derive)
+function badgeText(group, index, fn)
+	local badge = badges[group][index]
+	return TR.derive(badge.text or "help_badge_" .. group .. "_" .. index, function(text)
+		return fn(badge.number and string.format(text, badge.number) or text)
+	end)
+end
 
 function giveBadge(file, player, group, badge, best)
 	local list = badges[group]
@@ -629,7 +646,7 @@ function parseRoomPlayerData(player, data)
 		data = decodePlayerData(data)
 
 		if not data then
-			translatedChatMessage("corrupt_data", player)
+			TR.chat("corrupt_data", player)
 			return
 		end
 	end
@@ -664,7 +681,7 @@ function parseRoomPlayerData(player, data)
 
 	local event_coins = data:ecSync()
 	if event_coins and event_coins > 0 then
-		translatedChatMessage("event_over", player, event_coins)
+		TR.chat("event_over", player, event_coins)
 	end
 
 	Quests.trigger_load(player, data)

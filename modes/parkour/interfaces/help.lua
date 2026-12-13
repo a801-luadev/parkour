@@ -34,11 +34,12 @@ do
 		(string.gsub("__BUILD_VERSION__", "%+", "\n", 1)) -- date and sha on their own lines
 	)
 
-	local function rowsText(list, page, player, size, leading, chars)
+	-- a menu's rows with page's row lit, from the rows' labels
+	local function rowsText(list, page, labels, size, leading, chars)
 		local lines = {}
 		local label, count
 		for index = 1, #list do
-			label = translatedMessage(list[index][2], player)
+			label = labels[index]
 			count = #string.gsub(label, "[\128-\191]", "")
 			-- a long label drops bold and a size, a longer one two (hu Hozzájárulás, pl Przeszkadzanie)
 			if count > chars then
@@ -61,15 +62,35 @@ do
 		)
 	end
 
-	local function pageText(page, player)
-		local text = translatedMessage("help_" .. page, player)
-		-- the rules pages are the longest: at 10 they fit in every language
-		if rows[page][1] == sub or page == "rules" then
-			text = "<font size='10'>" .. text .. "</font>"
+	-- per page: its menu, subpage rows and text
+	local texts = {menu = {}, sub = {}, page = {}}
+	do
+		-- 11px lines with leading 17 match the menu's 30px rows, 10px with 14 the subpages' 26px ones
+		local function deriveRows(name, list, size, leading, chars)
+			local keys = {}
+			for index = 1, #list do
+				keys[index] = list[index][2]
+			end
+			for page in next, rows do
+				texts[name][page] = TR.derive(keys, function(...)
+					return rowsText(list, page, {...}, size, leading, chars)
+				end)
+			end
 		end
-		-- Lines are drawn a bit wider than the game wraps them, and it varies by player.
-		-- The margin leaves room before the textarea clips them.
-		return "<textformat rightmargin='14'>" .. text .. "</textformat>"
+		deriveRows("menu", menu, 11, 17, 12)
+		deriveRows("sub", sub, 10, 14, 10)
+
+		for page in next, rows do
+			texts.page[page] = TR.derive("help_" .. page, function(text)
+				-- the rules pages are the longest: at 10 they fit in every language
+				if rows[page][1] == sub or page == "rules" then
+					text = "<font size='10'>" .. text .. "</font>"
+				end
+				-- Lines are drawn a bit wider than the game wraps them, and it varies by player.
+				-- The margin leaves room before the textarea clips them.
+				return "<textformat rightmargin='14'>" .. text .. "</textformat>"
+			end)
+		end
 	end
 
 	HelpInterface = Window.new(function(self, player, page)
@@ -86,14 +107,13 @@ do
 			-- rows 26px apart from y 137, the highlighter at 85%
 			layers.setImage(layer, player, 2, HIGHLIGHTER, ":1", X + 34, Y + 137 + 26 * (index - 1), 0.85)
 		end
-		-- 11px lines with leading 17 match the 30px rows, 10px with 14 the 26px ones.
 		-- The textareas reach the panel's edge: a label that breaks onto a second line moves the rows below.
-		layers.setText(layer, player, ids.menu, rowsText(menu, page, player, 11, 17, 12), X + 18, Y + 21, 118, 120)
-		layers.setText(layer, player, ids.sub, rowsText(sub, page, player, 10, 14, 10), X + 34, Y + 140, 102, 110)
+		layers.setText(layer, player, ids.menu, TR.get(texts.menu[page], player), X + 18, Y + 21, 118, 120)
+		layers.setText(layer, player, ids.sub, TR.get(texts.sub[page], player), X + 34, Y + 140, 102, 110)
 		layers.setText(layer, player, ids.version, version_text, X + 37, Y + 332, 95, 28)
 		-- The page stops at the close link, so it can't take its clicks.
 		-- Its margin keeps the lines left of the X's notch.
-		layers.setText(layer, player, ids.page, pageText(page, player), X + 150, Y + 12, 612, 352)
+		layers.setText(layer, player, ids.page, TR.get(texts.page[page], player), X + 150, Y + 12, 612, 352)
 		-- the X box is 767-790, 9-33
 		layers.setText(layer, player, ids.close, "<a href='event:close_help'><font size='18'>     </font></a>", X + 765, Y + 8, 28, 26)
 	end)
