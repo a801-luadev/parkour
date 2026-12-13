@@ -1,123 +1,72 @@
+-- The map poll (ui.lua's current_poll): "do you like this map?", yes / no / I don't know.
+-- Only those who completed the map vote, once each.
+-- Staff with start_round_poll see the results, and `!poll see` opens it for them anytime.
 do
-	polls = {}
+	local X, Y = 190, 117 -- centered under the 25px top bar
+	local BACKGROUND = "img@1a277d34871" -- 420x190
+	local buttons = {"yes", "no", "idk"}
+	local ids = {title = allocateId("textarea"), labels = allocateId("textarea"), links = allocateId("textarea")}
 
-	local pollSizes = {
-		tiny = {
-			{200, 130, 400, 140, true},
-			minOptions = 2,
-			maxOptions = 2,
-			optionY = 85
-		},
-
-		small = {
-			{200, 100, 400, 200, true},
-			minOptions = 2,
-			maxOptions = 4,
-			optionY = 85
-		},
-
-		medium = {
-			{200, 80, 400, 260, true},
-			minOptions = 2,
-			maxOptions = 6,
-			optionY = 85
-		},
-
-		big = {
-			{200, 50, 400, 320, true},
-			minOptions = 2,
-			maxOptions = 8,
-			optionY = 85
-		}
+	-- the title, then a link over the close box (385-408 x 13-36)
+	TR.style{
+		like_map = function(text)
+			return "<textformat tabstops='[370]'><font size='16' color='#F5C451'><b>" .. text
+				.. "</b></font><font size='22'>\t<a href='event:poll:close'>   </a>"
+		end,
 	}
 
-	local poll, offset
-	for name, data in next, pollSizes do
-		polls[name] = {}
-
-		for options = data.minOptions, data.maxOptions do
-			local text_fnc = function(self, player, translation, title)
-				local text
-				if translation then
-					text = TR.get(title, player)
-				else
-					text = title
-				end
-				return "<font size='13'><v>[#parkour]</v> " .. text
-			end
-
-			result = Interface.new(table.unpack(data[1]))
-			result.y = result.y - 15
-
-			result.height = result.height + 30
-			result:loadTemplate(WindowBackground)
-				:addTextArea({
-					alpha = 0, y = 0,
-					text = text_fnc
-				})
-
-			poll = Interface.new(table.unpack(data[1]))
-				:loadTemplate(WindowBackground)
-				:addTextArea({
-					alpha = 0, y = 0,
-					text = text_fnc
-				})
-
-			offset = data.optionY + 30 * (data.maxOptions - options)
-
-			for button = 1, options do
-				local component = Button.new():setText(function(self, player, translation, title, buttons, results)
-						local text
-						if translation then
-							text = TR.get(buttons[button], player)
-						else
-							text = buttons[button]
-						end
-
-						if results then
-							local percentage = 100 * results[button] / results.total
-							if percentage ~= percentage then -- NaN
-								percentage = 0
-							end
-
-							return string.format(text .. " - %.2f%% (%s)", percentage, results[button])
-						end
-						return text
-					end)
-
-					:canUpdate(true):onUpdate(function(self, player, translation, title, buttons, results)
-						if results then
-							self:disable(player)
-						else
-							self:enable(player)
-						end
-					end)
-
-					:onClick(function(self, player)
-						if eventPollVote then
-							eventPollVote(self.parent, player, button)
-						end
-					end)
-
-					:setPosition(10, offset):setSize(poll.width - 20, 15)
-
-				result:loadComponent(component)
-				poll:loadComponent(component)
-				offset = offset + 30
-			end
-
-			result:loadComponent(
-				Button.new():setTranslation("close")
-
-				:onClick(function(self, player)
-					self.parent:remove(player)
-				end)
-
-				:setPosition(10, offset):setSize(poll.width - 20, 15)
-			)
-
-			poll.closer = result
-			polls[name][options] = poll
-		end
+	-- the option boxes are 20-399, 34 tall, from y 56, 40 apart.
+	-- The labels and the links are one textarea each, a line a box.
+	-- A line at 14 is ~17px plus leading 23, at 22 ~27px plus 13.
+	-- 44 spaces at 22 are ~340px.
+	local links = {}
+	for index = 1, #buttons do
+		links[index] = "<a href='event:poll:vote:" .. index .. "'>" .. string.rep(" ", 44) .. "</a>"
 	end
+	links = "<textformat leading='13'><font size='22'>" .. table.concat(links, "\n")
+
+	PollInterface = Window.new(function(self, player)
+		local poll = current_poll
+		if not poll then
+			return self:remove(player)
+		end
+		local results = perms[player] and perms[player].start_round_poll and poll.results
+
+		local layer = self.layer
+		layers.setImage(layer, player, "bg", BACKGROUND, ":1", X, Y, 1)
+		layers.setText(layer, player, ids.title, TR.get("like_map", player), X + 14, Y + 9, 400, 32)
+
+		local labels = {}
+		for index = 1, #buttons do
+			labels[index] = TR.get(buttons[index], player)
+			if results then
+				local percentage = results.total > 0 and math.floor(100 * results[index] / results.total + 0.5) or 0
+				labels[index] = labels[index] .. "  <font color='#F5C451'>" .. percentage .. "% (" .. results[index] .. ")</font>"
+			end
+		end
+		local sent = layers.setText(
+			layer, player, ids.labels,
+			"<p align='center'><textformat leading='23'><font size='14' color='#D8C8B8'><b>" .. table.concat(labels, "\n"),
+			X + 20, Y + 63, 380, 120
+		)
+
+		local vote = victory[player] and not poll.voters[player] and links or nil
+		-- the labels sent again would cover the links
+		if not layers.setText(layer, player, ids.links, vote, X + 20, Y + 58, 400, 120) and sent and vote then
+			layers.raise(layer, player, ids.links, X + 20, Y + 58, 400, 120)
+		end
+	end)
+
+	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
+		if action ~= "poll" or not PollInterface.open[player] then return end
+
+		if args == "close" then
+			PollInterface:remove(player)
+			return
+		end
+		local button = tonumber(string.match(args, "^vote:(%d)$"))
+		if buttons[button] then
+			eventPollVote(player, button)
+		end
+	end)
 end

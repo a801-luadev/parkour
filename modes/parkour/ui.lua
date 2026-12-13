@@ -133,20 +133,25 @@ end
 function showPoll(player)
 	if not current_poll then return end
 
-	local interface = current_poll.interface
-	local results
-	if perms[player] and perms[player].start_round_poll then
-		results = current_poll.results
-		interface = interface.closer
-	elseif current_poll.with_close then
-		interface = interface.closer
+	if PollInterface.open[player] then
+		PollInterface:update(player)
+	else
+		PollInterface:show(player)
+	end
+end
+
+local function endPoll()
+	local to_remove, count = {}, 0
+	for player in next, PollInterface.open do
+		count = count + 1
+		to_remove[count] = player
 	end
 
-	if current_poll.interface.open[player] then
-		interface:update(player, current_poll.translation, current_poll.title, current_poll.buttons, results)
-	else
-		interface:show(player, current_poll.translation, current_poll.title, current_poll.buttons, results)
+	for index = 1, count do
+		PollInterface:remove(to_remove[index])
 	end
+
+	current_poll = nil
 end
 
 onEvent("GameStart", function()
@@ -257,17 +262,12 @@ newCmd({ name = "poll",
 			end
 
 			current_poll = {
-				interface = polls.small[3],
 				voters = {},
-				with_close = false,
-				with_results = false,
-				translation = true,
-				title = "like_map",
-				buttons = {"yes", "no", "idk"},
 				results = {total = 0, [1] = 0, [2] = 0, [3] = 0}
 			}
+			-- only those who completed the map vote, staff included
 			for player in next, in_room do
-				if victory[player] or (perms[player] and perms[player].start_round_poll) then
+				if victory[player] then
 					showPoll(player)
 				end
 			end
@@ -294,17 +294,7 @@ newCmd({ name = "poll",
 				)
 			end
 
-			local to_remove, count = {}, 0
-			for player in next, current_poll.interface.open do
-				count = count + 1
-				to_remove[count] = player
-			end
-
-			for index = 1, count do
-				current_poll.interface:remove(to_remove[index])
-			end
-
-			current_poll = nil
+			endPoll()
 
 		else
 			return tfm.exec.chatMessage("<v>[#] <r>Unknown action: <b>" .. action .. "</b>.", player)
@@ -430,8 +420,8 @@ onEvent("GameStart", function()
 	tfm.exec.disableMinimalistMode(true)
 end)
 
-onEvent("PollVote", function(poll, player, button)
-	if not current_poll or current_poll.voters[player] then return end
+onEvent("PollVote", function(player, button)
+	if not current_poll or current_poll.voters[player] or not victory[player] then return end
 
 	if global_poll and count_stats then
 		local info = room.playerList[player]
@@ -450,32 +440,12 @@ onEvent("PollVote", function(poll, player, button)
 	current_poll.results.total = current_poll.results.total + 1
 	current_poll.results[button] = current_poll.results[button] + 1
 
-	local closer = current_poll.interface.closer
-	if current_poll.with_results then
-		if not current_poll.with_close then
-			current_poll.interface:remove(player)
-			closer:show(player, current_poll.translation, current_poll.title, current_poll.buttons, current_poll.results)
-		else
-			closer:update(player, current_poll.translation, current_poll.title, current_poll.buttons, current_poll.results)
-		end
-
-		for voter in next, current_poll.voters do
-			if voter ~= player and closer.open[voter] then
-				closer:update(voter, current_poll.translation, current_poll.title, current_poll.buttons, current_poll.results)
-			end
-		end
-
-	elseif current_poll.with_close then
-		closer:remove(player)
-	
-	else
-		current_poll.interface:remove(player)
+	-- players close it on voting, staff keep watching the results
+	if not (perms[player] and perms[player].start_round_poll) then
+		PollInterface:remove(player)
 	end
-
-	for viewer in next, closer.open do
-		if perms[viewer] and perms[viewer].start_round_poll then
-			closer:update(viewer, current_poll.translation, current_poll.title, current_poll.buttons, current_poll.results)
-		end
+	for viewer in next, PollInterface.open do
+		PollInterface:update(viewer)
 	end
 end)
 
@@ -570,16 +540,14 @@ onEvent("NewPlayer", function(player)
 		setNameColor(_player)
 	end
 
-	if (current_poll
-		and not current_poll.voters[player]
-		and (victory[player] or (perms[player] and perms[player].start_round_poll))) then
+	if current_poll and not current_poll.voters[player] and victory[player] then
 		showPoll(player)
 	end
 end)
 
 onEvent("PlayerWon", function(player)
-	if (current_poll
-		and not current_poll.voters[player]) then
+	-- a win that didn't count can't vote, the Loop retries it
+	if current_poll and not current_poll.voters[player] and victory[player] then
 		showPoll(player)
 	end
 	
@@ -606,17 +574,7 @@ onEvent("NewGame", function(player)
 	no_help = {}
 
 	if current_poll then
-		local to_remove, count = {}, 0
-		for player in next, current_poll.interface.open do
-			count = count + 1
-			to_remove[count] = player
-		end
-
-		for index = 1, count do
-			current_poll.interface:remove(to_remove[index])
-		end
-
-		current_poll = nil
+		endPoll()
 	end
 
 	if global_poll then
