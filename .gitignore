@@ -1,6 +1,9 @@
 # Module builds
 builds/
 
+# Dev build settings, from scripts/dev-flags.default.lua
+/dev-flags.lua
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

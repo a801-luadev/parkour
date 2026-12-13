@@ -25,6 +25,7 @@
 
 
 math.randomseed(os.time())
+DEBUG = DEBUG or {} -- dev build settings (dev-flags.lua)
 local data_version = 15
 local room = tfm.get.room
 local links = {

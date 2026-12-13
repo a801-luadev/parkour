@@ -3,6 +3,7 @@ import datetime
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -78,9 +79,14 @@ else:
 		with open("init.lua", "rb") as file:
 			script = file.read()
 
-	if '--polyfill' in sys.argv or '--dev' in sys.argv:
-		with open("scripts/polyfill.lua", "rb") as file:
-			script = file.read() + script
+	if '--dev' in sys.argv:
+		# the settings, from the defaults the first time (not tracked)
+		if not os.path.exists("dev-flags.lua"):
+			shutil.copyfile("scripts/dev-flags.default.lua", "dev-flags.lua")
+		with open("dev-flags.lua", "rb") as file:
+			flags = file.read()
+		with open("scripts/dev.lua", "rb") as file:
+			script = flags + b"\n" + file.read() + b"\n" + script
 
 	script = build(script)
 

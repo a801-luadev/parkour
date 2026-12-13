@@ -1,24 +1,25 @@
+-- Dev build (builder.py --dev): stubs for a tribe house, local player data and
+-- files, debug prints. Settings are DEBUG, from dev-flags.lua.
 do
-  local DEBUG_PRINT_PDATA_LOAD = false
-  local DEBUG_PRINT_PDATA_SAVE = false
-  local DEBUG_PRINT_FILE_LOAD = false
-  local DEBUG_PRINT_FILE_SAVE = false
-
   local loader = string.match(({ pcall(0) })[2], "^(.-)%.")
 
-  force_christmas_debug = true
-  force_lemonade_debug = true
-  force_stats_count_debug = true
-  force_halloween_debug = true
-
   -- Room
-  local isActuallyTribe = tfm.get.room.isTribeHouse
-	tfm.get.room.uniquePlayers = 4
-  tfm.get.room.isTribeHouse = false
-  --tfm.get.room.debugLanguage = "tr"
-  --tfm.get.room.name = "*#parkour444"
+  local room = tfm.get.room
+  local isActuallyTribe = room.isTribeHouse
+  room.isTribeHouse = false
+  if DEBUG.unique_players then
+    room.uniquePlayers = DEBUG.unique_players
+  end
+  if DEBUG.language then
+    room.debugLanguage = DEBUG.language
+  end
+  if DEBUG.room_name then
+    room.name = DEBUG.room_name
+  end
 
-  --{% require-file "scripts/debugui.lua" %}
+  if DEBUG.print_ui then
+    {% require-file "scripts/debugui.lua" %}
+  end
 
   -- Event Hooks
   local hookEvent
@@ -48,17 +49,6 @@ do
         return func(original[name], ...)
       end
     end
-  end
-
-  -- Debug Hooks
-  local removeImage = tfm.exec.removeImage
-
-  tfm.exec.removeImage = function(id, fadeOut)
-    if not id then
-      print(debug.traceback())
-    end
-
-    removeImage(id, fadeOut)
   end
 
   -- Tribe House Alternatives
@@ -142,30 +132,42 @@ do
   end
 
 
-  -- Event Execution Time Log
-  -- hookEvent('eventGameDataLoaded', function(original, data, id)
-  --   measureTime("Executing eventGameDataLoaded:" .. id, 5, original, data, id)
-  -- end)
+  -- File Times
+  -- a load is files.lua decoding the file, then the GameDataLoaded handlers
+  local handlers_time = 0
+  if DEBUG.time_file_loads then
+    hookEvent('eventGameDataLoaded', function(original, data, id)
+      local t = os.time()
+      original(data, id)
+      handlers_time = os.time() - t
+    end)
+  end
 
-  -- hookEvent('eventSavingFile', function(original, id, data)
-  --   measureTime("Executing eventSavingFile:" .. id, 0, original, id, data)
-  -- end)
+  -- a save is encoding the data, then the saveFile stub
+  if DEBUG.time_file_saves then
+    hookEvent('eventSavingFile', function(original, id, data, name)
+      local t = os.time()
+      original(id, data, name)
+      print("# File " .. tostring(id or name) .. " saved in " .. (os.time() - t) .. " ms")
+    end)
+  end
 
 
   -- Player Data
-	local pdata = {
-    ["Tocutoeltuco#0000"] = [[{ "week_r": "12/10/2020", "kill": "0", "c": 9007, "killedby": "Lays#1146", "report": true, "tracki": 1, "playerid": 5419276, "badges": [ 0, 0, 0, 1, 1, 1, 1, 1 ], "settings": [ 0, 46, 1, 0, 1, 0, 0, 0, null ], "keys": [ 32, 0, 219, 81, 17, 0, 0, 0, 85, 0, 0, 0, 221 ], "killed": 1741305011082, "cpower": 3, "cc": 3005, "ec": [ 29, 0, 0, 3, 0, 2, 5, 0, 0, 0, 0, 0, 85 ], "week_c": 0, "coins": 10371, "room": "*#parkour4test", "banned": 0, "week": [ 15, 1765749600000 ], "cslen": [ 1, 1, 1, 2, 1, 2, 1, 0, 1 ], "cskins": [ 109, 222, 236, 76, 240, 164, 2001, 218, 237, 148 ], "skins": [ 59, 26, 12, 56, 203, 93, 126, 52, 158, 116, 5, 4, 3, 182, 85, 72, 97, 212, 104, 110, 51, 68, 94, 123, 50, 40, 54, 6, 32, 229, 214, 215, 2005, 2002, 2004, 2006, 2003 ], "v": 12, "claim": 1758642851080, "quests": [ { "id": 5, "pg": 0, "tg": 622 }, { "id": 3, "pg": 4, "tg": 7 }, { "pr": 7, "pg": 11, "tg": 40, "id": 6 }, { "id": 2, "pg": 136, "tg": 160 }, { "id": 3, "pg": 14, "tg": 37 }, { "id": 5, "pg": 0, "tg": 766 }, { "pr": 13, "pg": 83, "tg": 120, "id": 6 }, { "id": 1, "pg": 39, "tg": 120 } ], "lastsanction": 1764889392120, "commu": "en", "hour": {}, "tc": 6000, "hour_r": 1765925685536, "namecolor": 16777215, "langue": "en", "powers": [ 4, 2, 6, 7, 8, 5, 3 ], "bancount": 3, "powuse": [ 0, 0, 7, 10, 10, 99, 65 ], "bannedby": "Lays#1146", "hidden": true }]],
-  }
+  -- a player with data, for DEBUG.pdata = "default"
+  local sample = [[{ "week_r": "12/10/2020", "kill": "0", "c": 9007, "killedby": "Lays#1146", "report": true, "tracki": 1, "playerid": 5419276, "badges": [ 0, 0, 0, 1, 1, 1, 1, 1 ], "settings": [ 0, 46, 1, 0, 1, 0, 0, 0, null ], "keys": [ 32, 0, 219, 81, 17, 0, 0, 0, 85, 0, 0, 0, 221 ], "killed": 1741305011082, "cpower": 3, "cc": 3005, "ec": [ 29, 0, 0, 3, 0, 2, 5, 0, 0, 0, 0, 0, 85 ], "week_c": 0, "coins": 10371, "room": "*#parkour4test", "banned": 0, "week": [ 15, 1765749600000 ], "cslen": [ 1, 1, 1, 2, 1, 2, 1, 0, 1 ], "cskins": [ 109, 222, 236, 76, 240, 164, 2001, 218, 237, 148 ], "skins": [ 59, 26, 12, 56, 203, 93, 126, 52, 158, 116, 5, 4, 3, 182, 85, 72, 97, 212, 104, 110, 51, 68, 94, 123, 50, 40, 54, 6, 32, 229, 214, 215, 2005, 2002, 2004, 2006, 2003 ], "v": 12, "claim": 1758642851080, "quests": [ { "id": 5, "pg": 0, "tg": 622 }, { "id": 3, "pg": 4, "tg": 7 }, { "pr": 7, "pg": 11, "tg": 40, "id": 6 }, { "id": 2, "pg": 136, "tg": 160 }, { "id": 3, "pg": 14, "tg": 37 }, { "id": 5, "pg": 0, "tg": 766 }, { "pr": 13, "pg": 83, "tg": 120, "id": 6 }, { "id": 1, "pg": 39, "tg": 120 } ], "lastsanction": 1764889392120, "commu": "en", "hour": {}, "tc": 6000, "hour_r": 1765925685536, "namecolor": 16777215, "langue": "en", "powers": [ 4, 2, 6, 7, 8, 5, 3 ], "bancount": 3, "powuse": [ 0, 0, 7, 10, 10, 99, 65 ], "bannedby": "Lays#1146", "hidden": true }]]
+  -- saved this session
+  local pdata = {}
 
 	system.loadPlayerData = function(name)
-    if DEBUG_PRINT_PDATA_LOAD then
-      printDebugData(pdata[name], "Loading player data for %s", tostring(name))
+    local data = pdata[name] or (DEBUG.pdata == "default" and sample) or ""
+    if DEBUG.print_pdata_loads then
+      printDebugData(data, "Loading player data for %s", tostring(name))
     end
 
     if eventPlayerDataLoaded then
       system.newTimer(function()
         measureTime("Loading player data for " .. tostring(name), 5, function()
-          local data = pdata[name] or pdata["Tocutoeltuco#0000"] or ""
           eventPlayerDataLoaded(name, data)
         end)
       end, 500, false)
@@ -173,7 +175,7 @@ do
 	end
 
 	system.savePlayerData = function(name, data)
-    if DEBUG_PRINT_PDATA_SAVE then
+    if DEBUG.print_pdata_saves then
       printDebugData(data, "Saving player data for %s", tostring(name))
     end
 
@@ -187,15 +189,21 @@ do
   system.loadFile = function(id)
     id = tostring(id)
 
-    if DEBUG_PRINT_FILE_LOAD then
+    if DEBUG.print_file_loads then
       printDebugData(files[id], "Loading file %s", tostring(id))
     end
 
     if eventFileLoaded then
       system.newTimer(function()
-        measureTime("Loading file " .. tostring(id), 5, function()
+        if not DEBUG.time_file_loads then
           eventFileLoaded(id, files[id])
-        end)
+          return
+        end
+        handlers_time = 0
+        local t = os.time()
+        eventFileLoaded(id, files[id])
+        local total = os.time() - t
+        print("# File " .. id .. " loaded in " .. total .. " ms: decode " .. (total - handlers_time) .. ", handlers " .. handlers_time)
       end, 500, false)
     end
   end
@@ -204,7 +212,7 @@ do
     id = tostring(id)
     files[id] = data
 
-    if DEBUG_PRINT_FILE_SAVE then
+    if DEBUG.print_file_saves then
       printDebugData(files[id], "Saving file %s", tostring(id))
     end
 

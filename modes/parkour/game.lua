@@ -2,13 +2,13 @@ local min_save = 4
 local grace_period = 5000
 
 local check_position = 6
-local player_count = 0
+local player_count = DEBUG.fake_players or 0
 local prev_player_count = 0
 local victory_count = 0
 
 local enough_player_till
 stats_room = tfm_mode ~= "village" and not is_tribe and submode ~= "smol"
-local stats_enabled = force_stats_count_debug
+local stats_enabled = DEBUG.always_stats
 
 nohelp_room = string.find(room.lowerName, 'nohelp', 1, true) and true
 local disable_powers = nohelp_room
@@ -158,8 +158,8 @@ local function addCheckpointImage(player, x, y)
 end
 
 function updateStatsCount(left)
-	-- force_stats_count_debug never changes
-	if force_stats_count_debug then return end
+	-- DEBUG.always_stats never changes
+	if DEBUG.always_stats then return end
 
 	if stats_room and count_stats and not review_mode then
 		if room.uniquePlayers >= min_save and player_count >= min_save then
