@@ -69,7 +69,7 @@ end
 
 -- whether a window closeAllInterfaces closes is open
 function anyInterfaceOpen(player)
-	return Window.anyOpen(player) or ShopInterface.open[player] or QuestsInterface.open[player]
+	return Window.anyOpen(player) or ShopInterface.open[player]
 end
 
 function checkProfileRequest(player, data)
