@@ -21,6 +21,10 @@ do
 		DONT_SCHEDULE["TextAreaCallback"] = true
 	end
 
+	-- Dev build prints (dev-flags.lua): listeners slower than time_events ms, and the pauses
+	local slowListener = DEBUG.time_events
+	local printPauses = DEBUG.print_pauses
+
 	-- Optimization
 	local os_time = os.time
 	local math_floor = math.floor
@@ -122,6 +126,9 @@ do
 					pausedCycle = cycleId
 					pausedAt = evt._name .. "\001" .. evt._lines[index]
 					cycleId = cycleId + 2
+					if printPauses then
+						print("# Paused before event" .. evt._name .. " line " .. evt._lines[index] .. ", " .. usedRuntime .. " ms used before this event")
+					end
 				end
 
 				paused = true
@@ -141,6 +148,10 @@ do
 
 			total[index] = total[index] + elapsed - childTime
 			calls[index] = 1 + calls[index]
+			if slowListener and elapsed - childTime >= slowListener then
+				print("# event" .. evt._name .. " line " .. evt._lines[index] .. " took " .. (elapsed - childTime) .. " ms" ..
+					(childTime > 0 and " (" .. elapsed .. " with the events it called)" or ""))
+			end
 			childTime = outerChildTime + elapsed
 		end
 
@@ -164,6 +175,7 @@ do
 			-- (line numbers are unique in the build, so event names aren't needed)
 			local arr, n = {}, 0
 			local runtime, calls, lines
+			local rows = printPauses and {}
 
 			for name, evt in next, events do
 				if evt._cycle == pausedCycle then
@@ -173,8 +185,20 @@ do
 						if runtime[index] > 0 then
 							n = 1 + n
 							arr[n] = lines[index] .. "\001" .. runtime[index] .. "\001" .. calls[index]
+							if rows then
+								rows[n] = {name = name, line = lines[index], ms = runtime[index], calls = calls[index]}
+							end
 						end
 					end
+				end
+			end
+
+			if rows then
+				-- the paused cycle's listeners, slowest first
+				table.sort(rows, function(a, b) return a.ms > b.ms end)
+				print("# Resuming: paused at event" .. string.gsub(pausedAt, "\001", " line ") .. ", the paused cycle's listeners:")
+				for index = 1, n do
+					print("#   event" .. rows[index].name .. " line " .. rows[index].line .. ": " .. rows[index].ms .. " ms, " .. rows[index].calls .. " calls")
 				end
 			end
 

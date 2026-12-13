@@ -29,4 +29,6 @@ DEBUG = {
   print_ui = false, -- addImage, addTextArea and updateTextArea calls
   time_file_loads = false, -- every file load: the decode and the GameDataLoaded handlers
   time_file_saves = false, -- every file save: the encode
+  time_events = nil, -- ms: every listener call that takes this long or longer (its own time, without the events it calls)
+  print_pauses = true, -- where the runtime limit paused the module, and the paused cycle's listeners when it resumes
 }
