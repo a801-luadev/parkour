@@ -1277,11 +1277,13 @@ do
 			end
 		end
 
-		if args.action ~= "set" then
-			savePlayerData(target)
+		if args.action == "set" then
+			sendChatFmt("Equipped skin %s on %s (tester mode, not saved).", player, id, target)
+			return
 		end
 
-		sendChatFmt("Done.", player)
+		savePlayerData(target)
+		sendChatFmt(args.action == "unequip" and "Unequipped skin %s from %s." or "Equipped skin %s on %s.", player, id, target)
 	end
 	pactions.unequip = true
 	actions.unequip = actions.equip
@@ -1332,7 +1334,11 @@ do
 		end
 
 		savePlayerData(target)
-		sendChatFmt("Done.", player)
+		if powerUse then
+			sendChatFmt("Gave power %s with %s uses to %s.", player, id, powerUse, target)
+		else
+			sendChatFmt("Gave skin %s to %s.", player, id, target)
+		end
 	end
 	pactions.addpower = true
 	actions.addpower = actions.add
@@ -1372,7 +1378,10 @@ do
 		end
 
 		savePlayerData(target)
-		sendChatFmt("Done.", player)
+		sendChatFmt(
+			"Removed %s %s from %s.", player,
+			tab == TAB.event and "event coin" or tab == TAB.powers and "power" or "skin", id, target
+		)
 	end
 
 	local actions_list = {}
