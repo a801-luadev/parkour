@@ -150,18 +150,22 @@ do
 			end
 		end
 		layers.setImage(layer, player, "player", row and PLAYER_HIGHLIGHT, ":2", X + 18, Y + 165 + 25 * ((row or 1) - 1), 1)
-		layers.setText(layer, player, ids.players, "<p align='center'><textformat leading='9'><font size='13' color='#D8C8B8'>"
-			.. table.concat(names, "\n"), X + 18, Y + 168, 252, 100)
+		-- taller than its 4 rows, as some players draw lines taller and cut the 4th.
+		-- It reaches into the page row, whose links are sent again after it.
+		sent = layers.setText(layer, player, ids.players, "<p align='center'><textformat leading='9'><font size='13' color='#D8C8B8'>"
+			.. table.concat(names, "\n"), X + 18, Y + 168, 252, 125)
 		-- links over the drawn arrows (x 14-32 and 255-273), the page between them.
 		-- 3 spaces at 18 are ~19px.
 		-- The page is left-aligned at its stop, so it starts half its width early (a bold digit at 12 is ~7px).
 		local page_text = page .. "/" .. pages
 		local middle = math.floor(129.5 - 3.5 * #page_text + 0.5)
-		layers.setText(layer, player, ids.pages, "<textformat tabstops='[" .. middle .. ",241]'><font size='18'>"
+		if not layers.setText(layer, player, ids.pages, "<textformat tabstops='[" .. middle .. ",241]'><font size='18'>"
 			.. (page > 1 and "<a href='event:report:page:" .. (page - 1) .. "'>   </a>" or "")
 			.. "\t<font size='12' color='#D8C8B8'><b>" .. page_text .. "</b></font>\t"
 			.. (page < pages and "<a href='event:report:page:" .. (page + 1) .. "'>   </a>" or ""),
-			X + 12, Y + 271, 268, 26)
+			X + 12, Y + 271, 268, 26) and sent then
+			layers.raise(layer, player, ids.pages, X + 12, Y + 271, 268, 26)
+		end
 
 		layers.setText(layer, player, ids.reason, TR.get(reason and texts.reasons[reason] or texts.reason, player),
 			X + 292, Y + 170, 250, 120)

@@ -2,6 +2,10 @@
 
 ## 2026
 
+### Upcoming
+
+- Fixed the report window's 4th player being cut off.
+
 ### `2026-12-13+66fbc40f286d`
 
 - Added the Christmas badge and Christmas skins.
