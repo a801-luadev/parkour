@@ -146,8 +146,10 @@ do
 	end
 
 	-- a file row newer than the player's data: applied to it and announced
+	-- if it changes whether they're banned
 	local function applyRow(player, pdata, id, ts, time, moderator, level, now)
 		local was_banned = bans[id] or pdata.banned == 2 or (pdata.banned or 0) > now
+		local banned = time == 2 or time > now
 
 		pdata.bancount = time == 2 and 4 or level
 		pdata.lastsanction = ts
@@ -156,19 +158,23 @@ do
 
 		savePlayerData(player)
 
-		local minutes = math.ceil((time - now) / 1000 / 60)
-		if ranks.hidden[moderator] then
-			for staff in next, in_room do
-				if ranks.admin[staff] or ranks.mod[staff] then
-					sendBanLog(player, time, staff, minutes)
+		if banned or was_banned then
+			-- a ban that already ended reads as an unban
+			local shown = banned and time or nil
+			local minutes = math.ceil((time - now) / 1000 / 60)
+			if ranks.hidden[moderator] then
+				for staff in next, in_room do
+					if ranks.admin[staff] or ranks.mod[staff] then
+						sendBanLog(player, shown, staff, minutes)
+					end
 				end
+			else
+				sendBanLog(player, shown, nil, minutes)
 			end
-		else
-			sendBanLog(player, time, nil, minutes)
 		end
 
 		cacheBan(id, ts, time, now)
-		if time == 2 or time > now then
+		if banned then
 			enableSpecMode(player, true)
 		elseif was_banned then
 			enableSpecMode(player, false)

@@ -6,6 +6,7 @@
 
 - Fixed the report window's 4th player being cut off.
 - The leaderboard's 2nd place stands out again, and its Community column title fits in every language.
+- Joining after a ban that already ended no longer tells the room you were banned.
 
 ### `2026-12-13+66fbc40f286d`
 
