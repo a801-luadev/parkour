@@ -36,6 +36,8 @@ do
 	local selected = newSessionTable() -- the index in the mode's list
 	local scroll = newSessionTable() -- the first grid row shown
 	local status = newSessionTable()
+	-- a key or the layout changed: saved when the window closes, once
+	local changed = newSessionTable()
 
 	-- a label's width at 9px bold, to center it in its key
 	local SPACE = 3.1
@@ -314,6 +316,10 @@ do
 		setText(layer, player, ids.side, SIDE_TEXT, X + 765, Y + 212, 30, 160)
 	end, function(self, player)
 		status[player] = nil
+		if changed[player] then
+			changed[player] = nil
+			savePlayerData(player)
+		end
 	end)
 
 	-- what a key change did, for the status line
@@ -342,6 +348,7 @@ do
 			return
 		elseif what == "qwerty" or what == "azerty" then
 			setLayout(player, what == "qwerty")
+			changed[player] = true
 		elseif what == "mode" then
 			m = tonumber(a)
 			if not lists[m] then return end
@@ -366,6 +373,7 @@ do
 			end
 			local done, holder = setKey(player, slot, value)
 			if not done then return end
+			changed[player] = true
 			local code = keyOf(player, slot)
 			local lines = {}
 			if holder then

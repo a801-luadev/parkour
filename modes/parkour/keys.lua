@@ -137,6 +137,7 @@ do
 	-- A key another slot holds is taken from it, and that slot gets no key.
 	-- Returns false for a key that can't be saved, else true and the slot
 	-- the key was taken from.
+	-- Not saved here: the keybinds window saves when it closes.
 	function setKey(player, slot, value)
 		local file = players_file[player]
 		if not file or not slotKey[player] then return false end
@@ -155,12 +156,12 @@ do
 			place(player, slot, code)
 		end
 
-		savePlayerData(player)
 		bindPowers(player, powers_bound)
 		return true, holder
 	end
 
-	-- sets the keyboard layout, moving the slots on a default that differs
+	-- sets the keyboard layout, moving the slots on a default that differs.
+	-- Not saved here: the window it's set in saves when it closes.
 	function setLayout(player, qwerty)
 		local file = players_file[player]
 		if not file or not slotKey[player] then return end
@@ -182,7 +183,6 @@ do
 		end
 
 		unset(player, file, lost)
-		savePlayerData(player)
 		bindPowers(player, powers_bound)
 	end
 
