@@ -135,7 +135,7 @@ translations.br = {
 	quest_8_1 = "piso ácido",
 	quest_8_2 = "água modificada",
 	quest_8_3 = "efeito pegajoso ou escorregadio",
-	quest_9 = "Complete o mapa <B><D>@%s</D></B> em primeiro lugar ou em uma sala <vp><a href=\"event:room:nohelp\"><u>sem ajuda</u></a></vp>.",
+	quest_9 = "Complete o mapa <B><D>@%s</D></B> sem possível ajuda.",
 	quest_10 = "Complete <B><D>%s/%s</D></B> maps avaliados <%s>%s</%s> antes de morrer <B><D>%s</D></B> vezes.",
 	quest_life_over = "Você falhou na(s) sua(s) missão nesta rodada porque morreu %s vez(es) antes de completar o mapa.",
 	next_reset = "<b><D>Reinicia:\n</b></D>%s",

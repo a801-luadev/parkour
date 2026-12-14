@@ -18,7 +18,9 @@ local keys
 local powers
 local checkKill
 -- player -> the completion packet's flag bits this map: 2 touched a power,
--- 8 linked by a soulmate, 16 pushed by a booster, 32 joined mid-map
+-- 8 linked by a soulmate, 16 pushed by a booster, 32 joined mid-map,
+-- 64 a water power was out, 128 a power that can reach players was spawned,
+-- 256 rode a golem
 local runFlags = {}
 
 do
@@ -33,11 +35,31 @@ local golem_message_ts = 0
 -- players with space bound: those who haven't won, while a golem is around
 local space_bound = {}
 
+-- when the last power that set 128 was spawned: a player joining while it may
+-- still be out gets it too
+local spawnedAt = 0
+
 local function addRunFlag(player, bit)
 	local flags = runFlags[player] or 0
 	if flags % (bit + bit) < bit then
 		runFlags[player] = flags + bit
 	end
+end
+
+-- the bit for everyone still running the map
+local function addRunnersFlag(bit)
+	for target in next, in_room do
+		if not victory[target] then
+			addRunFlag(target, bit)
+		end
+	end
+end
+
+-- whether the run had help or could have: any bit but 1 first, 4 powers
+-- disabled and 32 joined mid-map
+function runHelped(player)
+	local flags = runFlags[player] or 0
+	return flags % 4 >= 2 or flags % 32 >= 8 or flags >= 64
 end
 
 -- Keep track of the times the key has been binded and wrap system.bindKeyboard
@@ -88,6 +110,7 @@ end
 
 local function golemRide(player, on)
 	if on then
+		addRunFlag(player, 256)
 		addRideImage(player)
 	else
 		tfm.exec.removeImage(golem_riders[player])
@@ -228,6 +251,7 @@ end
 local function groundToWater(id, img, x, y, width, height)
 	-- the map changed since
 	if not secondary_power_effects[id] then return false end
+	addRunnersFlag(64)
 	tfm.exec.removeImage(img)
 	tfm.exec.addPhysicObject(id, x, y, {
 		type = 9,
@@ -241,6 +265,8 @@ local function groundToWater(id, img, x, y, width, height)
 end
 
 -- in small x: positive -> towards the sides, negative -> towards the center
+-- noRunFlag: using it doesn't flag others' runs (128), as it can't reach them
+-- or their use of it is flagged (link, booster, golem ride)
 powers = {
 	[1] = {
 		name = "fly", maps = 5,
@@ -542,6 +568,7 @@ powers = {
 	},
 	[13] = {
 		name = "link", maps = 6000,
+		noRunFlag = true,
 		id = 13, slot = 13,
 		noChairCooldown = true,
 
@@ -621,10 +648,12 @@ powers = {
 			tfm.exec.addPhysicObject(id, x, y + 13, {
 				type = 14,
 				friction = 0.3,
-				width = 30
+				width = 30,
+				contactListener = true,
 			})
 			secondary_power_effects[id] = true
 			addNewTimer(5000, powers.toilet.water, img, id, x, y)
+			return id
 		end,
 
 		water = function(img, id, x, y)
@@ -651,10 +680,12 @@ powers = {
 			tfm.exec.addPhysicObject(id, x, y + 13, {
 				type = 14,
 				friction = 0.3,
-				width = 80
+				width = 80,
+				contactListener = true,
 			})
 			secondary_power_effects[id] = true
 			addNewTimer(5000, powers.bathtub.water, img, id, x, y)
+			return id
 		end,
 
 		water = function(img, id, x, y)
@@ -684,6 +715,7 @@ powers = {
 				type = 9,
 				miceCollision = false,
 			})
+			addRunnersFlag(64)
 			local img = tfm.exec.addImage("img@19461bc077d", "+" .. id, 0, 0, nil, 1, 1, 0, 1, 0.5, 0.5)
 			addNewTimer(5000, despawnGround, id, img)
 		end
@@ -759,6 +791,7 @@ powers = {
 	-- They have no default key.
 	[20] = {
 		name = "snowmouse", shop = 2,
+		noRunFlag = true,
 		id = 20, slot = 30,
 
 		cooldown_img = "1507c1da0e8.png",
@@ -823,6 +856,7 @@ powers = {
 	},
 	[21] = {
 		name = "ghost", shop = 3,
+		noRunFlag = true,
 		id = 21, slot = 31,
 
 		cooldown_img = "149c068e42f.png",
@@ -845,6 +879,7 @@ powers = {
 	},
 	[22] = {
 		name = "campfire", shop = 4,
+		noRunFlag = true,
 		id = 22, slot = 32,
 
 		cooldown_img = "173dee98c61.png",
@@ -866,6 +901,7 @@ powers = {
 	},
 	[23] = {
 		name = "booster", shop = 5,
+		noRunFlag = true,
 		id = 23, slot = 33,
 
 		booster_image = "img@1943409e46e",
@@ -904,6 +940,7 @@ powers = {
 	},
 	[24] = {
 		name = "arrow", shop = 6,
+		noRunFlag = true,
 		id = 24, slot = 34,
 
 		cooldown_img = "16d67f42439.png",
@@ -916,6 +953,7 @@ powers = {
 	},
 	[25] = {
 		name = "golem", shop = 7,
+		noRunFlag = true,
 		id = 25, slot = 35,
 
 		cooldown_img = "img@199beb124bf",
@@ -964,6 +1002,7 @@ powers = {
 	},
 	[26] = {
 		name = "golem_balloon", shop = 8,
+		noRunFlag = true,
 		id = 26, slot = 36,
 
 		cooldown_img = "img@199beb0acb7",
@@ -1158,6 +1197,11 @@ local function usePower(player, power, key, down, x, y, chairCd, onlyVisual, vx,
 		id = power.fnc(player, x, y)
 	else
 		id = power.fnc(player, key, down, x, y, vx, vy, variant)
+	end
+
+	if not power.isVisual and not power.noRunFlag then
+		spawnedAt = os.time()
+		addRunnersFlag(128)
 	end
 
 	-- a shop power's use is spent, except in review rooms
@@ -1362,6 +1406,7 @@ onEvent("NewGame", function()
 	power_users = {link = {}, booster = {}}
 
 	runFlags = {}
+	spawnedAt = 0
 
 	local to_remove, count = {}, 0
 	for player in next, no_powers do
@@ -1424,6 +1469,10 @@ end)
 onEvent("NewPlayer", function(player, init)
 	if levels and not init then
 		addRunFlag(player, 32)
+		-- the longest a spawned power stays out is the chair's 14 s
+		if os.time() - spawnedAt < 15000 then
+			addRunFlag(player, 128)
+		end
 	end
 
 	-- the joining client sees everyone at the default collision

@@ -7,6 +7,7 @@
 - Fixed the report window's 4th player being cut off.
 - The leaderboard's 2nd place stands out again, and its Community column title fits in every language.
 - Joining after a ban that already ended no longer tells the room you were banned.
+- The "first place or nohelp room" quest is now "without potential help": it counts a map completed with no power that could have helped you.
 
 ### `2026-12-13+66fbc40f286d`
 
