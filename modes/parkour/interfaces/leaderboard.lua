@@ -135,7 +135,8 @@ do
 
 		layers.setText(layer, player, ids.position_header, TR.get("position", player), X + 6, Y + 38, 68, 20)
 		layers.setText(layer, player, ids.name_header, TR.get("username", player), X + 75, Y + 38, 222, 20)
-		layers.setText(layer, player, ids.community_header, TR.get("community", player), X + 298, Y + 38, 82, 20)
+		-- wider than its column, around the same center: "Comunidade", "Społeczność" wrap in 82px on some clients
+		layers.setText(layer, player, ids.community_header, TR.get("community", player), X + 284, Y + 38, 110, 20)
 		layers.setText(layer, player, ids.value_header, TR.get(tabs[tab].header, player), X + 381, Y + 38, 108, 20)
 
 		local hide_names = tab == 3 and not ranks.admin[player]
@@ -174,7 +175,7 @@ do
 		-- They stop at the page circles so they can't cover their links.
 		local rows_font = "<p align='center'><textformat leading='4'><font size='12'>"
 		layers.setText(layer, player, ids.positions, rows_font .. "<font color='#8CC4C9'>" .. table.concat(positions, "\n"), X + 12, Y + 62, 57, 278)
-		layers.setText(layer, player, ids.names, rows_font .. "<n>" .. table.concat(names, "\n"), X + 76, Y + 62, 221, 278)
+		layers.setText(layer, player, ids.names, rows_font .. "<t>" .. table.concat(names, "\n"), X + 76, Y + 62, 221, 278)
 		layers.setText(layer, player, ids.values, rows_font .. "<vp>" .. table.concat(values, "\n"), X + 382, Y + 62, 107, 278)
 
 		layers.setText(layer, player, ids.pages, pagesText(page, count), X + 84, Y + 341, 330, 24)
