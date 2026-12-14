@@ -894,9 +894,9 @@ powers = {
 		despawn = function(id)
 			local boost = booster[id]
 			if not boost then return end
-			local img = boost[4]
-			for target in next, in_room do
-				tfm.exec.removeImage(img[target])
+			-- players who joined after it was placed have no image
+			for _, img in next, boost[4] do
+				tfm.exec.removeImage(img)
 			end
 			tfm.exec.removeBonus(id)
 			booster[id] = nil
