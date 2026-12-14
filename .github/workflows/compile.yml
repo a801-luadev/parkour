@@ -1,8 +1,11 @@
 name: Release the build
 
+# Releases the commit named by CHANGELOG.md's newest version header, not the changelog commit itself
 on:
   push:
     branches: ['master']
+    paths: ['CHANGELOG.md']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,18 +15,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
     - uses: actions/setup-python@v5
       with:
         python-version: '3.12'
-    - name: Build
+    - name: Read the newest version header
       run: |
-        echo "VERSION=$(python builder.py)" >> "$GITHUB_ENV"
+        VERSION=$(grep -m1 -oP '^### `\K\d{4}-\d{2}-\d{2}\+[0-9a-f]{12}(?=`$)' CHANGELOG.md)
+        echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+        echo "SHA=$(git rev-parse --verify "${VERSION#*+}^{commit}")" >> "$GITHUB_ENV"
+        # The section's lines up to the next header
+        awk -v h="### \`$VERSION\`" '$0 == h { on = 1; next } on && /^#/ { exit } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
     - name: Release
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
         if gh release view "$VERSION" > /dev/null 2>&1; then
           echo "$VERSION is already released"
-        else
-          gh release create "$VERSION" builds/latest.lua --target "$GITHUB_SHA" --title "$VERSION" --notes "Build of ${GITHUB_SHA} (${GITHUB_REF_NAME})"
+          exit 0
         fi
+        git checkout --quiet "$SHA"
+        BUILT=$(python builder.py)
+        if [ "$BUILT" != "$VERSION" ]; then
+          echo "::error::The header says $VERSION but $SHA builds as $BUILT"
+          exit 1
+        fi
+        gh release create "$VERSION" builds/latest.lua --target "$SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"

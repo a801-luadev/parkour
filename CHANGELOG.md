@@ -5,6 +5,7 @@
 ### Upcoming
 
 - Fixed the report window's 4th player being cut off.
+- The leaderboard's 2nd place stands out again, and its Community column title fits in every language.
 
 ### `2026-12-13+66fbc40f286d`
 
