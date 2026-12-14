@@ -64,21 +64,21 @@ do
 		return file.settings[SET.qwerty] == 1 and 1 or 2
 	end
 
+	-- [layout][row]: the row's start, and each key's code and its text before
+	-- and after its color (built at GameStart, as only the color is a player's)
+	local rowCells = {{}, {}}
+
 	-- a row's keys, each a link as wide as its key: its label centered by
 	-- spaces, colored by what holds it.
 	-- The tabs are 18px, so the line and its links are as tall as a key.
 	-- The stops are 1px in: a tab at 0 goes on to the next stop.
-	local function rowText(player, layout, row)
-		local stops, parts = {}, {}
-		local key, label, code, slot, color, width, size, left, right
+	local function buildRow(layout, row)
+		local cells, stops = {}, {}
+		local key, label, code, width, size, left, right
 		for index = 1, #keyboard.rows[row] do
 			key = keyboard.rows[row][index]
 			label = keyboard.pick(key[3], layout)
 			code = keyboard.pick(key[4], layout)
-			slot = code and slotAt(player, code)
-			color = not code and COLOR.none
-				or slot and (keySlots[slot].power and COLOR.power or COLOR.hotkey)
-				or COLOR.free
 			-- a symbol is about as wide as a capital
 			width, size = SYMBOLS[label] and 6.5 or labelWidth(label), 9
 			-- too wide for its key: down to 7px
@@ -88,13 +88,30 @@ do
 			width = width * size / 9
 			left = math.floor((key[2] - 2 - width) / 2 / SPACE + 0.5)
 			right = math.floor((key[2] - 2 - width) / SPACE) - left
-			label = "<font size='" .. size .. "' color='" .. color .. "'>"
-				.. string.rep(" ", left) .. (SYMBOLS[label] or label:gsub("<", "&lt;")) .. string.rep(" ", right) .. "</font>"
+			label = string.rep(" ", left) .. (SYMBOLS[label] or label:gsub("<", "&lt;")) .. string.rep(" ", right) .. "</font>"
 			stops[index] = key[1] - KEYS_X + 1
-			parts[index] = "\t" .. (code and "<a href='event:kb:key:" .. row .. ":" .. index .. "'>" .. label .. "</a>" or label)
+			cells[index] = {
+				code,
+				"\t" .. (code and "<a href='event:kb:key:" .. row .. ":" .. index .. "'>" or "") .. "<font size='" .. size .. "' color='",
+				"'>" .. label .. (code and "</a>" or ""),
+			}
 		end
-		return "<textformat tabstops='[" .. table.concat(stops, ",") .. "]'><font size='18'><b>"
-			.. table.concat(parts) .. "</b></font></textformat>"
+		cells.start = "<textformat tabstops='[" .. table.concat(stops, ",") .. "]'><font size='18'><b>"
+		return cells
+	end
+
+	local function rowText(player, layout, row)
+		local cells, parts = rowCells[layout][row], {}
+		local cell, code, slot
+		for index = 1, #cells do
+			cell = cells[index]
+			code = cell[1]
+			slot = code and slotAt(player, code)
+			parts[index] = cell[2] .. (not code and COLOR.none
+				or slot and (keySlots[slot].power and COLOR.power or COLOR.hotkey)
+				or COLOR.free) .. cell[3]
+		end
+		return cells.start .. table.concat(parts) .. "</b></font></textformat>"
 	end
 
 	-- the toolbar: QWERTY / AZERTY (the current one bright), no key, default
@@ -382,6 +399,7 @@ do
 		local code
 		for layout = 1, 2 do
 			for row = 1, #keyboard.rows do
+				rowCells[layout][row] = buildRow(layout, row)
 				for _, key in ipairs(keyboard.rows[row]) do
 					key.top = keyboard.tops[row]
 					code = keyboard.pick(key[4], layout)
