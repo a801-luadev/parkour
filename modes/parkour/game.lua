@@ -23,7 +23,7 @@ stats_room = tfm_mode ~= "village" and not is_tribe and submode ~= "smol"
 local stats_enabled = DEBUG.always_stats
 
 nohelp_room = string.find(room.lowerName, 'nohelp', 1, true) and true
-local disable_powers = nohelp_room
+local disable_powers = nohelp_room or maps.polls_only
 
 local less_time = false
 local victory = {_last_level = {}}
