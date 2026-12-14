@@ -205,6 +205,11 @@ do
 		local power = entry.power
 		if power then
 			local unlocked = powerUnlocked(player, power)
+			-- a variant with its own icon is that icon, faded while locked
+			local own = entry.variant and power.extra.icon
+			if own then
+				return own, 1, unlocked and 1 or 0.5
+			end
 			-- a locked shop power is its shop image, faded
 			return unlocked and power.icon or power.lockedIcon, power.iconScale or 1,
 				not unlocked and power.shop and 0.5 or 1

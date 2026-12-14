@@ -419,7 +419,7 @@ powers = {
 
 		cooldown = 25000,
 		default = "Ctrl",
-		extra = {slot = 17, variant = "flat", label = "chocoFlat"},
+		extra = {slot = 17, variant = "flat", label = "chocoFlat", icon = "img@1a27b2a845c"},
 
 		-- variant "flat": lying under the player (the extra key)
 		fnc = function(player, key, down, x, y, vx, vy, variant)
