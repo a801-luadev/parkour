@@ -1,3 +1,4 @@
+-- the room's limit: a staff join's relock and review mode closing go back to it
 room_max_players = 12
 
 onEvent("PacketReceived", function(channel, id, packet)
@@ -13,6 +14,7 @@ onEvent("PacketReceived", function(channel, id, packet)
 		if roomName == room.shortName then
 			limit = tonumber(limit)
 			if not limit then return end
+			room_max_players = limit
 			tfm.exec.setRoomMaxPlayers(limit)
 		end
 	end
@@ -20,6 +22,7 @@ end)
 
 onEvent("Loop", function()
 	if relock_ts and os.time() > relock_ts then
+		relock_ts = nil
 		tfm.exec.setRoomMaxPlayers(room_max_players)
 	end
 end)
