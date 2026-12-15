@@ -23,7 +23,8 @@ stats_room = tfm_mode ~= "village" and not is_tribe and submode ~= "smol"
 local stats_enabled = DEBUG.always_stats
 
 nohelp_room = string.find(room.lowerName, 'nohelp', 1, true) and true
-local disable_powers = nohelp_room or maps.polls_only
+local disable_powers_default = nohelp_room or maps.polls_only or submode == "smol"
+local disable_powers = disable_powers_default
 
 local less_time = false
 local victory = {_last_level = {}}
@@ -876,11 +877,6 @@ newCmd({ name = "review",
 			return tfm.exec.chatMessage("<v>[#] <r>You can't toggle review mode in this room.", player)
 		end
 
-		if review_mode and disable_powers then
-			disable_powers = false
-			TR.chat("powers_enabled")
-		end
-
 		count_stats = false
 		review_mode = not review_mode
 		cooldownMultiplier = 1
@@ -891,6 +887,17 @@ newCmd({ name = "review",
 			TR.chat("review_disabled")
 			tfm.exec.setRoomMaxPlayers(room_max_players)
 			tfm.exec.chatMessage("<v>[#] <d>Room limit is restored to " .. room_max_players, player)
+
+			if disable_powers ~= disable_powers_default then
+				disable_powers = disable_powers_default
+				if disable_powers then
+					-- each power's key is unbound on its first press
+					TR.chat("powers_disabled")
+				else
+					powersEnabled()
+					TR.chat("powers_enabled")
+				end
+			end
 		end
 
 		updateStatsCount()

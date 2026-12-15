@@ -2,6 +2,8 @@
 TR.style{
 	golem_around = "<CH>",
 	kill_minutes = "<R>",
+	power_off_map = "<R>",
+	power_chair = "<R>",
 }
 
 local keyboard
@@ -32,6 +34,8 @@ local keybindings = {}
 local cooldownSlots = {}
 local booster = {}
 local golem_message_ts = 0
+-- player -> the win (its victory time) they were told about the chair for
+local chair_told = {}
 -- players with space bound: those who haven't won, while a golem is around
 local space_bound = {}
 
@@ -320,6 +324,7 @@ powers = {
 		cond = function(player, key, down, x, y)
 			return not isAieMap
 		end,
+		condMessage = "power_off_map",
 
 		fnc = function(player, key, down, x, y)
 			local right = facing[player]
@@ -1100,7 +1105,8 @@ function bindNecessary(player)
 		if power and not powerUnlocked(player, power) then
 			power = nil
 		end
-		if power and (power.isVisual or submode ~= "smol") then
+		-- bound with powers disabled too: the first press says so
+		if power then
 			code = keyOf(player, id)
 			if power.click then
 				system.bindMouse(player, true)
@@ -1166,9 +1172,30 @@ local function addTracklist(power, player, x, y, id)
 	end
 end
 
-do
-local function usePower(player, power, key, down, x, y, chairCd, onlyVisual, vx, vy, variant)
+-- powers enabled again: binds the keys unbound on a press again
+function powersEnabled()
+	-- unbind takes them out of triggers: not inside its next loop
+	local bound, count = {}, 0
+	for player in next, keys.triggers do
+		count = count + 1
+		bound[count] = player
+	end
+	for index = 1, count do
+		unbind(bound[index])
+		bindNecessary(bound[index])
+	end
+end
 
+do
+-- a pressed key whose power can't fire this map, once the player is told why.
+-- The trigger goes first, so a press already on its way finds none.
+local function unbindPressed(player, key)
+	keys.triggers[player][key] = nil
+	bindKeyboard(player, key, true, false)
+end
+
+-- window: one is open, so only visual powers fire
+local function usePower(player, power, key, down, x, y, window, vx, vy, variant)
 	if key == -1 then -- mouse click
 		if power.click and not power.click[player] and keys.held[player] then
 			return
@@ -1181,9 +1208,31 @@ local function usePower(player, power, key, down, x, y, chairCd, onlyVisual, vx,
 	end
 
 	if not down then return end
-	if onlyVisual and not power.isVisual then return end
-	if chairCd and not power.isVisual and not power.noChairCooldown then return end
-	if power.cond and not power.cond(player, key, down, x, y) then return end
+	if (disable_powers or window) and not power.isVisual then
+		-- powers disabled, not only a window open (clicks are only teleport)
+		if disable_powers and key ~= -1 then
+			TR.chat("powers_disabled", player)
+			unbindPressed(player, key)
+		end
+		return
+	end
+	if not power.isVisual and not power.noChairCooldown and victory[player] > os.time()
+		and chair_pos and ((x - chair_pos[1]) ^ 2 + (y - chair_pos[2]) ^ 2) <= 10000 then
+		-- the key stays bound, as it works again soon: told once a win
+		if chair_told[player] ~= victory[player] then
+			chair_told[player] = victory[player]
+			TR.chat("power_chair", player)
+		end
+		return
+	end
+	if power.cond and not power.cond(player, key, down, x, y) then
+		-- a cond with a message is the map's (snowball on AIE maps)
+		if power.condMessage then
+			TR.chat(power.condMessage, player, TR.get(power.name, player))
+			unbindPressed(player, key)
+		end
+		return
+	end
 
 	if power.cooldown and not checkCooldown(
 		player, power.name, power.cooldown * cooldownMultiplier,
@@ -1272,10 +1321,7 @@ onEvent("Keyboard", function(player, key, down, x, y, vx, vy)
 	-- only visual powers while a window is open, none on Esc (it closes the windows)
 	local window = Window.anyOpen(player)
 	if trigger and not (window and key == 27) then
-		local chairCd = victory[player] > os.time() and
-			chair_pos and ((x - chair_pos[1]) ^ 2 + (y - chair_pos[2]) ^ 2) <= 10000
-		local onlyVisual = disable_powers or submode == "smol" or window
-		usePower(player, trigger[1], key, down, x, y, chairCd, onlyVisual, vx, vy, trigger[2])
+		usePower(player, trigger[1], key, down, x, y, window, vx, vy, trigger[2])
 	end
 end)
 
@@ -1284,11 +1330,8 @@ onEvent("Mouse", function(player, x, y)
 	if mapIsAboutToChange or Window.anyOpen(player) then return end
 
 	local power = powers.teleport
-	local chairCd = victory[player] > os.time() and
-		chair_pos and ((x - chair_pos[1]) ^ 2 + (y - chair_pos[2]) ^ 2) <= 10000
-	local onlyVisual = disable_powers or submode == "smol"
 	if powerUnlocked(player, power) then
-		usePower(player, power, -1, true, x, y, chairCd, onlyVisual)
+		usePower(player, power, -1, true, x, y)
 	end
 end)
 end
@@ -1319,6 +1362,7 @@ end)
 onEvent("PlayerLeft", function(player)
 	keys.triggers[player] = nil
 	keys.held[player] = nil
+	chair_told[player] = nil
 	keybindings[player] = nil
 	powers.teleport.click[player] = nil
 	ghost[player] = nil
@@ -1540,6 +1584,7 @@ newCmd({ name = "enablepowers",
 			return tfm.exec.chatMessage("<v>[#] <r>Powers are already enabled.", player) 
 		end
 		disable_powers = false
+		powersEnabled()
 		TR.chat("powers_enabled")
 		chatlogCmd(cmd, player, args, ranks.mapper)
 	end })

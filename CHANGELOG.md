@@ -2,6 +2,10 @@
 
 ## 2026
 
+### Upcoming
+
+- A power key that does nothing now tells you why: powers disabled in the room, near the chair right after you finish, or the snowball on a map where it's off.
+
 ### `2026-12-14+0e448065ae96`
 
 - Fixed the report window's 4th player being cut off.
