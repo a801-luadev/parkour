@@ -489,6 +489,16 @@ onEvent("Keyboard", function(player, key)
 	end
 end)
 
+-- player (nil: nobody) becomes the smol room leader, who can use !map
+function setSmolLeader(player)
+	smol_completions._maxName = player
+
+	if player then
+		TR.chat("smol_best", nil, player, smol_completions._max)
+		tfm.exec.chatMessage("<v>[#] <d>You're the room leader: you can skip the map with <b>!map</b>, or pick its difficulty with <b>!map d1</b>, <b>d2</b> or <b>d3</b>.", player)
+	end
+end
+
 onEvent("PlayerLeft", function(player)
 	lastUniquePlayerCount = room.uniquePlayers
 
@@ -498,18 +508,16 @@ onEvent("PlayerLeft", function(player)
 
 	if smol_completions and smol_completions._maxName == player then
 		smol_completions._max = 0
-		smol_completions._maxName = nil
+		local leader
 
 		for name, score in next, smol_completions do
 			if name ~= '_maxName' and score > smol_completions._max then
 				smol_completions._max = score
-				smol_completions._maxName = name
+				leader = name
 			end
 		end
 
-		if smol_completions._maxName then
-			TR.chat("smol_best", nil, smol_completions._maxName, smol_completions._max)
-		end
+		setSmolLeader(leader)
 	end
 
 	players_file[player] = nil
@@ -600,8 +608,7 @@ onEvent("PlayerCompleted", function(player, info, file)
 			smol_completions._max = smol_completions[player]
 
 			if smol_completions._maxName ~= player then
-				smol_completions._maxName = player
-				TR.chat("smol_best", nil, player, smol_completions._max)
+				setSmolLeader(player)
 			end
 		end
 	end

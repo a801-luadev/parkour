@@ -773,29 +773,41 @@ newCmd({ name = "map",
 		local smol_cond = smol_completions and smol_completions._maxName == player
 		if not tribe_cond and not normal_cond and not smol_cond then return end
 
+		local custom = tribe_cond or perms[player] and perms[player].load_custom_map
+		local difficulty
 		if args._len > 0 then
-			if not tribe_cond and not (perms[player] and perms[player].load_custom_map) then
-				return tfm.exec.chatMessage("<v>[#] <r>You can't load a custom map.", player)
-			end
-
 			if args[1]:sub(1, 1):lower() == 'd' then
-				local difficulty = tonumber(args[1]:sub(2))
+				difficulty = tonumber(args[1]:sub(2))
 				if not difficulty then
 					TR.chat("invalid_syntax", player)
 					return
 				end
 				difficulty = math.max(1, math.min(5, math.floor(difficulty)))
-				newMap(difficulty, difficulty, true)
+				-- the smol leader picks d1 to d3
+				if not custom and not (smol_cond and difficulty <= 3) then
+					return tfm.exec.chatMessage("<v>[#] <r>You can't load a custom map.", player)
+				end
 			else
+				if not custom then
+					return tfm.exec.chatMessage("<v>[#] <r>You can't load a custom map.", player)
+				end
 				local map = tonumber(args[1]) or tonumber(string.sub(args[1], 2))
 				if not map or map < 1000 then
 					TR.chat("invalid_syntax", player)
 					return
 				end
-				loadMap(args[1], args[2] and string.lower(args[2]) == "flipped", true)
 			end
-		elseif not review_mode and os.time() < last_newgame + 20000 then
-			tfm.exec.chatMessage("<v>[#] <r>You need to wait a few seconds before changing the map.", player)
+		end
+
+		-- every variant waits 20 s from the last load, admins never
+		if not ranks.admin[player] and not review_mode and os.time() < last_newgame + 20000 then
+			return tfm.exec.chatMessage("<v>[#] <r>You need to wait a few seconds before changing the map.", player)
+		end
+
+		if difficulty then
+			newMap(difficulty, difficulty, true)
+		elseif args._len > 0 then
+			loadMap(args[1], args[2] and string.lower(args[2]) == "flipped", true)
 		else
 			newMap()
 		end
