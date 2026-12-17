@@ -49,6 +49,9 @@ local checkpoints = {}
 review_mode = false
 local cp_available = {}
 local map_name
+-- the author shown (map name, name color): the xml's PKAUTHOR or the map's author
+-- xmlMapInfo.author stays the game's (#Module for an xml the module loaded)
+map_author = nil
 local map_gravity = 10
 cooldownMultiplier = 1
 
@@ -655,20 +658,23 @@ onEvent("NewGame", function()
   local xml = info and info.xml
   local code = room.currentMap
   local smolified = info and info.author == '#Module'
-	-- a plain find first: only smol maps have it, and a pattern searched over
+	-- a plain find first: only the events' maps have it, and a pattern searched over
 	-- the whole xml costs several times more in TFM
 	local original_author = xml and string.find(xml, 'PKAUTHOR="', 1, true)
 	original_author = original_author and xml:match('%s+PKAUTHOR="(.-)"%s*', original_author - 1)
 
 	if original_author and original_author ~= '#Module' then
-		info.author = original_author:gsub('<', ''):gsub('&', '')
+		map_author = original_author:gsub('<', ''):gsub('&', '')
+	-- a smol map keeps its full-size map's author
+	elseif not smolified then
+		map_author = info and info.author
 	end
 
   code = code:sub(1, 1) == '@' and code:sub(2) or code
 
   -- xmlMapInfo doesn't reset if the map doesn't have an xml
   if xml and tostring(info.mapCode) == code and not smolified then
-		map_name = ("<J>%s <BL>- %s"):format(info.author:gsub('#0000$', ''), room.currentMap)
+		map_name = ("<J>%s <BL>- %s"):format(map_author:gsub('#0000$', ''), room.currentMap)
 		-- most maps have no G: a plain find first, like PKAUTHOR
 		map_gravity = string.find(xml, 'G="', 1, true)
 		map_gravity = tonumber(map_gravity and xml:match('G=".-,(.-)"', map_gravity)) or 10

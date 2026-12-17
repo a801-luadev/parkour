@@ -1,7 +1,7 @@
-local in_room = {}
 local next_xml
-local map_code, map_author
 local chair_x, chair_y
+-- the halved map is playing with its chair
+local chair_shown
 local chair_prop = {
 	type = 14,
 	width = 32,
@@ -19,7 +19,7 @@ local function tinyfyPoints(prop, x, y)
 end
 
 onEvent("NewPlayer", function(player)
-	if chair_x and chair_y then
+	if chair_shown then
 		tfm.exec.addImage(
 			"176c51d7288.png", "_51",
 			chair_x - 18, chair_y - 31,
@@ -31,21 +31,15 @@ onEvent("NewPlayer", function(player)
 		-- has to be disabled, because size is already handled by normal parkour
 		tfm.exec.changePlayerSize(player, 0.5)
 	end
-	in_room[player] = true
-end)
-
-onEvent("PlayerLeft", function(player)
-	in_room[player] = nil
 end)
 
 onEvent("NewGame", function()
+	chair_shown = false
+
 	-- a map the module asked for (maps.lua's current_map): halve it
 	if current_map then
 		-- another map was asked for since (invalidMap): don't halve this one
 		if requested_map or queued_newgame then return end
-
-		map_author = room.xmlMapInfo.author
-		map_core = room.currentMap
 
 		next_xml = string.gsub(
 			room.xmlMapInfo.xml, '([XYLH])%s*=%s*"([^"]+)"', tinyfy
@@ -86,6 +80,7 @@ onEvent("NewGame", function()
 
 	-- the halved map: in smol rooms only the tinyfier loads an xml (#Module)
 	elseif chair_x and chair_y and room.xmlMapInfo and room.xmlMapInfo.author == "#Module" then
+		chair_shown = true
 		tfm.exec.addImage(
 			"176c51d7288.png", "_51",
 			chair_x - 18, chair_y - 31
