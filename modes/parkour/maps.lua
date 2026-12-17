@@ -77,11 +77,30 @@ end
 maps[2].odd_mult = 2
 maps[4].odd_mult = 2
 
-local is_invalid = false
 local count_stats = true
-map_change_cd = 0
 
+-- the map playing, its code without @, if the module asked for it (nil after /np or an xml)
 current_map = nil
+-- when loadMap last called tfm.exec.newGame
+-- the game refuses another call within 3 s, even after a map that doesn't load
+last_newgame = 0
+-- {code without @ or xml, stats} of the map asked for, until a NewGame
+requested_map = nil
+-- {code, reversed, no_stats} of the last map asked for within those 3 s, loaded from the Loop
+queued_newgame = nil
+
+-- loads a map, or queues it until 3.1 s after the last load (the last map asked for wins)
+-- no_stats: its round counts no stats (!map with a code or a difficulty)
+function loadMap(code, reversed, no_stats)
+	if os.time() < last_newgame + 3100 then
+		queued_newgame = {code, reversed, no_stats}
+		return
+	end
+	queued_newgame = nil
+	last_newgame = os.time()
+	requested_map = {(string.gsub(tostring(code), "^@", "")), not no_stats}
+	tfm.exec.newGame(code, reversed)
+end
 
 local chair_pos
 local levels
@@ -166,13 +185,9 @@ function selectMap(sections, list, count)
 	return list[map]
 end
 
-function newMap(difficulty, max_difficulty)
-	count_stats = not review_mode
-	map_change_cd = os.time() + 20000
-
+function newMap(difficulty, max_difficulty, no_stats)
 	if next_map then
-		current_map = next_map
-		tfm.exec.newGame(next_map)
+		loadMap(next_map)
 		next_map = nil
 		return
 	end
@@ -185,8 +200,7 @@ function newMap(difficulty, max_difficulty)
 		else
 			map = maps.no_polls_map
 		end
-		current_map = map
-		tfm.exec.newGame(map, math.random(3000000) <= 1000000)
+		loadMap(map, math.random(3000000) <= 1000000)
 		return
 	end
 
@@ -205,8 +219,7 @@ function newMap(difficulty, max_difficulty)
 
 	map = selectMap(maps[difficulty].sections, maps[difficulty].list, maps[difficulty].count)
 
-	current_map = map
-	tfm.exec.newGame(map, math.random(3000000) <= 1000000)
+	loadMap(map, math.random(3000000) <= 1000000, no_stats)
 end
 
 do
@@ -214,14 +227,17 @@ local firstCall = true
 invalidMap = function(arg)
 	levels = nil
 	if tfm_mode == "village" then return end
-	is_invalid = os.time() + 3000
 	if firstCall then
 		firstCall = nil
-		return
+	else
+		tfm.exec.chatMessage("<r>" .. room.currentMap)
+		TR.chat("corrupt_map")
+		TR.chat("corrupt_map_" .. arg)
 	end
-	tfm.exec.chatMessage("<r>" .. room.currentMap)
-	TR.chat("corrupt_map")
-	TR.chat("corrupt_map_" .. arg)
+	-- before the maps load, their load changes the map
+	if not review_mode and not first_data_load then
+		newMap()
+	end
 end
 end
 
@@ -422,7 +438,7 @@ onEvent("GameDataLoaded", function(data)
 
 		-- poll maps came: leave the map played while there were none
 		if (maps.polls_only and not first_data_load and not review_mode
-			and current_map == maps.no_polls_map and maps.polls._count > 0) then
+			and tonumber(current_map) == maps.no_polls_map and maps.polls._count > 0) then
 			newMap()
 		end
 	end
@@ -465,6 +481,14 @@ end
 onEvent("NewGame", function()
 	local map_code_num = tonumber(tostring(room.currentMap):sub(2))
 
+	-- the map loaded, if it's the one asked for
+	-- a map loaded from outside (/np) is nil and counts no stats
+	local requested = requested_map
+	requested_map = nil
+	current_map = string.gsub(room.currentMap, "^@", "")
+	current_map = requested and requested[1] == current_map and current_map or nil
+	count_stats = current_map and requested[2] and not review_mode or false
+
 	map_images = nil
 	map_features = {}
 	current_difficulty = 0
@@ -488,7 +512,6 @@ onEvent("NewGame", function()
 		-- and whatever its perm or XML
 		inreview_map = false
 		global_poll = false
-		is_invalid = false
 		return
 	end
 
@@ -678,7 +701,6 @@ onEvent("NewGame", function()
 		invalidMap("no_perm")
 		return
 	end
-	is_invalid = false
 
 	-- poll starts in modes/parkour/ui.lua
 	global_poll = polled
@@ -715,12 +737,19 @@ onEvent("NewGame", function()
 end)
 
 onEvent("Loop", function(elapsed, remaining)
+	local now = os.time()
+	if queued_newgame and now >= last_newgame + 3100 then
+		loadMap(queued_newgame[1], queued_newgame[2], queued_newgame[3])
+	end
+
 	if review_mode then return end
 
 	mapIsAboutToChange = remaining < 1500
 
-	-- Changes the map when needed
-	if (is_invalid and os.time() >= is_invalid) or remaining < 500 then
+	-- the time is up (once: the map asked for waits for its NewGame)
+	-- or the map asked for didn't load in 10 s
+	if (requested_map and now >= last_newgame + 10000
+		or remaining < 500 and not requested_map and not queued_newgame) then
 		newMap()
 	end
 end)
@@ -756,19 +785,16 @@ newCmd({ name = "map",
 					return
 				end
 				difficulty = math.max(1, math.min(5, math.floor(difficulty)))
-				count_stats = false
-				newMap(difficulty, difficulty)
+				newMap(difficulty, difficulty, true)
 			else
 				local map = tonumber(args[1]) or tonumber(string.sub(args[1], 2))
 				if not map or map < 1000 then
 					TR.chat("invalid_syntax", player)
 					return
 				end
-				count_stats = false
-				current_map = map
-				tfm.exec.newGame(args[1], args[2] and string.lower(args[2]) == "flipped")
+				loadMap(args[1], args[2] and string.lower(args[2]) == "flipped", true)
 			end
-		elseif os.time() < map_change_cd and not review_mode then
+		elseif not review_mode and os.time() < last_newgame + 20000 then
 			tfm.exec.chatMessage("<v>[#] <r>You need to wait a few seconds before changing the map.", player)
 		else
 			newMap()

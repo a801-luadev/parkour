@@ -94,7 +94,7 @@ do
       lemonade.state = TRADE
 
       newMap = function()
-        tfm.exec.newGame(xml)
+        loadMap(xml)
       end
     end
 

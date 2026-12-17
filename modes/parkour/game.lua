@@ -92,13 +92,6 @@ do
 end
 
 do
-	local newGame = tfm.exec.newGame
-	tfm.exec.newGame = function(code, reversed)
-		code = tostring(code)
-		lastOpenedMap = code:sub(1, 1) == '@' and code:sub(2) or code
-		newGame(code, reversed)
-	end
-
 	if tfm_mode ~= 'village' then
 		local respawnPlayer = tfm.exec.respawnPlayer
 		tfm.exec.respawnPlayer = function(player)
@@ -679,11 +672,6 @@ onEvent("NewGame", function()
 		-- most maps have no G: a plain find first, like PKAUTHOR
 		map_gravity = string.find(xml, 'G="', 1, true)
 		map_gravity = tonumber(map_gravity and xml:match('G=".-,(.-)"', map_gravity)) or 10
-	end
-
-	-- prevent /np abuse
-	if code ~= lastOpenedMap then
-		count_stats = false
 	end
 
 	less_time = false

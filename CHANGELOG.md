@@ -5,6 +5,9 @@
 ### Upcoming
 
 - A power key that does nothing now tells you why: powers disabled in the room, near the chair right after you finish, or the snowball on a map where it's off.
+- Fixed the specific-map quests sometimes checking the wrong map, and maps sometimes being skipped in the rotation.
+- Fixed some rounds not counting completions after the map changed, or after someone used !map during them.
+- Fixed smol rooms playing the map after a broken one at full size.
 
 ### `2026-12-14+0e448065ae96`
 

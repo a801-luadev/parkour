@@ -1,4 +1,5 @@
 tfm.exec.newGame = function() end
+loadMap = tfm.exec.newGame
 
 onEvent("NewPlayer", function(player, init)
   victory[player] = 0

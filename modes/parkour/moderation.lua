@@ -1105,7 +1105,7 @@ newCmd({ name = "skip",
 	perm = "skip_map",
 	min_args = 1,
 	fn = function(playerName, args, cmd)
-	if os.time() < map_change_cd and not review_mode then
+	if os.time() < last_newgame + 20000 and not review_mode then
 		tfm.exec.chatMessage("<v>[#] <r>You need to wait a few seconds before changing the map.", playerName)
 		return
 	end
