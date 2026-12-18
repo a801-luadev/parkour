@@ -327,150 +327,139 @@ newCmd({ name = "completequest",
 		end)
 	end })
 
-newCmd({ name = "give",
-	perm = "give_command",
-	min_args = 2,
-	fn = function(player, args, cmd)
-		local target = capitalize(args[1])
-		if not string.find(target, "#", 1, true) then
-			target = target .. "#0000"
+do
+	-- a whole number from a command argument
+	local function integer(arg)
+		local n = tonumber(arg)
+		return n and n % 1 == 0 and n
+	end
+
+	-- an event coin by its name or id (shop_currencies, coins aren't one): its name and id
+	local function eventCoin(arg)
+		local id = integer(arg)
+		arg = string.lower(arg)
+		for name, currency in next, shop_currencies do
+			if currency.id > 0 and (currency.id == id or name == arg) then
+				return name, currency.id
+			end
 		end
+	end
 
-		local file = players_file[target]
-		if not file or not room.playerList[target] then
-			return tfm.exec.chatMessage("<v>[#] <r>wtf u doin <b>" .. target .. "</b> is not here??¿¿¿", player)
-		end
+	local function colorText(color)
+		return color and string.format("<font color='#%06x'>#%06x</font>", color, color) or "none"
+	end
 
-		local thing = string.lower(args[2])
-		if thing == "maps" then
-			if args._len < 4 then
-				return tfm.exec.chatMessage("<v>[#] <r>u gotta specify an action and a quantity noob", player)
+	-- what !give <name> <thing> changes: {its arguments, fn}
+	-- fn returns what changed, false when nothing is to be saved,
+	-- or nil and why (nil alone: the usage line)
+	local give = {
+		coins = {"<amount>", function(player, target, file, args)
+			local amount = integer(args[3])
+			if not amount then return end
+			local old = file.coins
+			file.coins = old + amount
+			return string.format("coins %s → %s", old, file.coins)
+		end},
+
+		maps = {"[add|sub|set] <count>", function(player, target, file, args)
+			local action, count = args[3] and args[3]:lower(), integer(args[4])
+			-- just a count: added
+			if integer(args[3]) then
+				action, count = "add", integer(args[3])
 			end
+			if not count then return end
+			local old = file.c
+			if action == "add" then file.c = old + count
+			elseif action == "sub" then file.c = old - count
+			elseif action == "set" then file.c = count
+			else return end
+			return string.format("maps %s → %s", old, file.c)
+		end},
 
-			local action, quantity = string.lower(args[3]), tonumber(args[4])
-			if not quantity then
-				return tfm.exec.chatMessage("<v>[#] <r>" .. args[4] .. " doesnt look like a number; did u fail math?", player)
+		badge = {"<group> <badge>", function(player, target, file, args)
+			local group, badge = integer(args[3]), integer(args[4])
+			if not group or not badge then return end
+			local old = file.badges[group]
+			if giveBadge(file, target, group, badge) then
+				return string.format("badge %s: %s → %s", group, tostring(old), badge)
+			elseif old == badge then
+				return nil, "they already have that badge"
 			end
+			return nil, string.format("there's no badge %s in group %s", badge, group)
+		end},
 
-			if action == "add" then
-				file.c = file.c + quantity
-			elseif action == "sub" then
-				file.c = file.c - quantity
-			elseif action == "set" then
-				file.c = quantity
-			elseif action == "migrate" then
-				file.c = file.c + quantity
-				file.migrated = true
-			else
-				return tfm.exec.chatMessage("<v>[#] <r>" .. action .. " doesnt look like an action wtf", player)
+		ec = {"<name|id> <amount>", function(player, target, file, args)
+			local amount = integer(args[4])
+			if not amount then return end
+			local name, id = eventCoin(args[3])
+			if not name then
+				return nil, string.format("there's no event coin %s", args[3])
 			end
-
-			tfm.exec.chatMessage("<v>[#] <d>" .. target .. "'s new map count: " .. file.c, player)
-
-		elseif thing == "badge" then
-			if args._len < 4 then
-				return tfm.exec.chatMessage("<v>[#] <r>u gotta specify a badge group and badge id", player)
+			local old = file.ec[id] or 0
+			if not file:ecAdd(id, amount) then
+				return nil, string.format("%s stay %s", name, old)
 			end
+			return string.format("%s %s → %s", name, old, file.ec[id] or 0)
+		end},
 
-			local group, badge = tonumber(args[3]), tonumber(args[4])
-			if not group then
-				return tfm.exec.chatMessage("<v>[#] <r>" .. args[3] .. " doesnt look like a badge group?", player)
-			elseif not badge then
-				return tfm.exec.chatMessage("<v>[#] <r>" .. args[4] .. " doesnt look like a badge id?", player)
-			elseif not badges[group] then
-				return tfm.exec.chatMessage(
-					"<v>[#] <r>there are " .. #badges .. " badge groups but u want to give the n° " .. badge .. "?", player
-				)
-			elseif badge ~= 0 and not badges[group][badge] then
-				return tfm.exec.chatMessage(
-					"<v>[#] <r>that group has ids 0-" .. #badges[group] .. " but u want " .. badge .. "?", player
-				)
-			end
-
-			if not giveBadge(file, target, group, badge) then
-				return tfm.exec.chatMessage("<v>[#] <r>they already have that badge", player)
-			end
-			tfm.exec.chatMessage("<v>[#] <d>badge group " .. group .. " affected on player " .. target, player)
-
-		elseif thing == "migration" then
-			file.migrated = true
-			tfm.exec.chatMessage("<v>[#] <d>given migration flag to " .. target, player)
-
-		elseif thing == "coins" then
-			if args._len < 3 then
-				return TR.chat("invalid_syntax", player)
-			end
-
-			local coin_count = args[3]
-			if not tonumber(coin_count) then
-				tfm.exec.chatMessage("<v>[#] <d> doesnt look like a number", player)
-				return
-			end
-
-			file.coins = file.coins + coin_count
-			tfm.exec.chatMessage("<v>[#] <d>" .. target .. "'s new coin count: " .. file.coins, player)
-
-		elseif thing == "ec" then
-			if args._len < 4 then
-				return sendChatFmt("!give %s ec [index] [amount]", player, target)
-			end
-
-			local index = tonumber(args[3])
-			if not index or index < 1 then
-				return sendChatFmt("<r>index must be a positive integer", player)
-			end
-
-			local amount = tonumber(args[4])
-			if not amount then
-				return sendChatFmt("<r>amount must be an integer", player)
-			end
-
-			local old_value = file.ec[index] or 0
-			if file:ecAdd(index, amount) then
-				local new_value = file.ec[index]
-				sendChatFmt("%s.ec[%s] = %s + %s = %s", player, target, index, tostring(old_value), amount, tostring(new_value))
-			else
-				sendChatFmt("<r>failed to give event coin, make sure index is valid", player)
-			end
-
-		elseif thing == "namecolor" then
+		namecolor = {"[#rrggbb|nil]", function(player, target, file, args)
 			if not perms[player].set_name_color then
-				return tfm.exec.chatMessage("<v>[#] <r>u cant set a player's namecolor", player)
+				return nil, "you can't set a player's name color"
 			end
-
-			if args._len > 2 then
-				if string.lower(args[3]) == "nil" then
-					tfm.exec.chatMessage("<v>[#] <d>removed custom namecolor from " .. target, player)
-					file.namecolor = nil
-				else
-					local color = string.match(args[3], "^#?(%x%x%x%x%x%x)$")
-					color = color and tonumber(color, 16)
-					if not color then
-						return tfm.exec.chatMessage("<v>[#] <r>" .. args[3] .. " doesnt look like a color", player)
-					end
-
-					file.namecolor = color
-					tfm.exec.chatMessage(
-						string.format("<v>[#] <d>set name color of %s to <font color='#%06x'>#%06x</font>", target, color, color),
-						player
-					)
-				end
-
-				setNameColor(target)
-
-			else
+			if not args[3] then
 				ui.showColorPicker(room.playerList[target].id, player, file.namecolor, target .. "'s namecolor")
-				return
+				return false
 			end
 
-		else
-			return tfm.exec.chatMessage("<v>[#] <r>idk wtf is <b>" .. thing .. "</b>", player)
-		end
+			local old = file.namecolor
+			if args[3]:lower() == "nil" then
+				file.namecolor = nil
+			else
+				local color = args[3]:match("^#?(%x%x%x%x%x%x)$")
+				if not color then return end
+				file.namecolor = tonumber(color, 16)
+			end
+			setNameColor(target)
+			return "name color " .. colorText(old) .. " → " .. colorText(file.namecolor)
+		end},
+	}
 
-		savePlayerData(target)
-		chatlogCmd(cmd, player, args)
-		logCmd(cmd, player, args)
-	end })
+	-- a usage line for the chat: its <args> shown as text
+	local function usage(text, player)
+		sendChatFmt("<r>!give " .. string.gsub(text, "<", "&lt;"), player)
+	end
+
+	newCmd({ name = "give",
+		perm = "give_command",
+		min_args = 2,
+		fn = function(player, args, cmd)
+			local target = capitalize(args[1])
+			if not string.find(target, "#", 1, true) then
+				target = target .. "#0000"
+			end
+			local file = actionTarget(target)
+			if not file then
+				return sendChatFmt("<r>%s isn't here, or their data hasn't loaded", player, target)
+			end
+
+			local name = string.lower(args[2])
+			local thing = give[name]
+			if not thing then
+				return usage("<name> <coins|maps|badge|ec|namecolor> ...", player)
+			end
+			local changed, why = thing[2](player, target, file, args)
+			if changed == false then return end
+			if not changed then
+				if why then return sendChatFmt("<r>" .. why, player) end
+				return usage("<name> " .. name .. " " .. thing[1], player)
+			end
+
+			sendChatFmt("%s: %s", player, target, changed)
+			savePlayerData(target)
+			chatlogCmd(cmd, player, args)
+			logCmd(cmd, player, args)
+		end })
+end
 
 newCmd({ name = {"creators", "visitors"},
 	perm = "view_creators",
