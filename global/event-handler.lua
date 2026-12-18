@@ -339,7 +339,9 @@ do
 		return event
 	end
 
-	function onEvent(name, callback)
+	-- level: the stack level of the call to report the listener at, 2 (who
+	-- called onEvent) by default
+	function onEvent(name, callback, level)
 		local evt = events[name]
 
 		if not evt then
@@ -353,7 +355,7 @@ do
 		-- Register callback
 		evt._count = evt._count + 1
 		evt[ evt._count ] = callback
-		evt._lines[ evt._count ] = debug.traceback(nil, 2):match(':(%d+)') or "0"
+		evt._lines[ evt._count ] = debug.traceback(nil, level or 2):match(':(%d+)') or "0"
 		evt._runtime[ evt._count ] = 0
 		evt._calls[ evt._count ] = 0
 	end
