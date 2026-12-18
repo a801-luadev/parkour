@@ -17,8 +17,8 @@ do
 
 		-- where things are in the images (shop coordinates are from the shop's top left)
 		local G = {
-			bar_y = 373, -- at the bottom
-			shop_y = 32, -- under the game's top bar, over the currency bar
+			bar_y = 25, -- under the game's top bar
+			shop_y = 60, -- under the currency bar
 			menu_y = {5, 36, 66, 97, 127, 158, 188, 218, 249, 279, 310}, -- menu slots, x 5, 39x24
 			card_x = 57, card_dx = 82, card_y = {50, 174}, -- cards 78x120, 9 a row
 			page_x = {}, page_y = 302, -- page boxes 40x27, prev at 57 and next at 759 (32x27)
@@ -118,12 +118,9 @@ do
 		local confirming = newSessionTable() -- the cart total shows the confirmation text
 		local unsaved_equip = newSessionTable() -- an equip made with the shop open, saved when it closes
 		local last = newSessionTable() -- view * 1000 + page when the shop closed
+		-- the bar comes with the shop and with an NPC's page
 		local bar_open = newSessionTable()
 		local bar_seen = newSessionTable() -- the numbers the bar shows
-		-- the bar stays in villages and event rooms, elsewhere it comes with the shop
-		local bar_always = tfm_mode == "village"
-			or string.find(room.lowerName, "cauldron", 1, true)
-			or string.find(room.lowerName, "lemonade", 1, true)
 
 		-- the running event's currencies (names by id, for the bar) and the
 		-- currencies of the prizes view: the running event's, or every event's
@@ -620,8 +617,7 @@ do
 				seen[index] = file:ecGet(shop_currencies[names[index]].id)
 			end
 
-			-- see-through where it stays on screen
-			setImage(layer, player, "bar", IMG.bar, ":0", 0, y, nil, nil, nil, nil, bar_always and 0.3 or 1)
+			setImage(layer, player, "bar", IMG.bar, ":0", 0, y)
 			setImage(layer, player, "coins", shop_currencies.coins.img, ":0", 16, y + 16, nil, true)
 			-- one textarea from the coin icon (x 4), all of it one link to the
 			-- event coins view: the coins (in rose for owners and testers, who
@@ -661,6 +657,8 @@ do
 			local total
 			if confirming[player] then
 				total = TR.get("yes", player)
+			elseif cart._len == 0 then
+				total = "" -- the box stays a link to the cart view
 			else
 				total = 0
 				for index=1, cart._len do
@@ -790,9 +788,7 @@ do
 			confirming[player] = nil
 			lists[player] = nil
 
-			if not bar_always then
-				hideBar(player)
-			end
+			hideBar(player)
 		end)
 		ShopInterface.layer = shop_layer
 		-- [player] = {view, page}
@@ -809,9 +805,7 @@ do
 		end)
 
 		onEvent("PlayerDataParsed", function(player)
-			if bar_always then
-				showBar(player)
-			elseif bar_open[player] then
+			if bar_open[player] then
 				-- new data: the shop stays open
 				renderBar(player)
 			end
@@ -828,6 +822,16 @@ do
 			end
 		end
 		shop_state.barChanged = barChanged
+		-- an NPC's page opens or closes (interfaces/npc.lua), the shop is closed then
+		shop_state.npcBar = function(player, open)
+			if open then
+				if not bar_open[player] then
+					showBar(player)
+				end
+			elseif not ShopInterface.open[player] then
+				hideBar(player)
+			end
+		end
 		onEvent("PlayerDataUpdated", barChanged)
 
 		onEvent("RawTextAreaCallback", function(id, player, cb)

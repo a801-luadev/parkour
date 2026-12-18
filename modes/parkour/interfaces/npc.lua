@@ -2,8 +2,8 @@
 -- draw(player, page, message, confirm): confirm once the trade button was clicked once.
 -- It closes the open windows, Esc closes it.
 do
-	local X, Y = 170, 25 -- centered, under the 25px top bar
-	local BACKGROUND = "img@1a2775e17eb" -- 460x375
+	local X, Y = 170, 57 -- centered, under the currency bar (interfaces/shop.lua, 25-57)
+	local BACKGROUND = "img@1a28d1509e2" -- 460x340
 	local ids = {
 		name = allocateId("textarea"), close = allocateId("textarea"), message = allocateId("textarea"),
 		pay = allocateId("textarea"), get = allocateId("textarea"),
@@ -15,9 +15,9 @@ do
 
 	-- the close box is 423-446 x 17-40
 	local close_link = "<font size='22'><a href='event:npc:close'>   </a>"
-	-- the trade bar is 13-447 x 286-322, 43 spaces at 28 are ~430px
+	-- the trade bar is 13-447 x 251-287, 43 spaces at 28 are ~430px
 	local trade_link = "<font size='28'><a href='event:npc:trade'>" .. string.rep(" ", 43) .. "</a>"
-	-- the << and >> boxes start at x 13 and 367 (y 334-362), 8 spaces at 28 are ~80px
+	-- the << and >> boxes start at x 13 and 367 (y 299-327), 8 spaces at 28 are ~80px
 	local page_links = "<textformat tabstops='[351]'><font size='28'>"
 		.. "<a href='event:npc:prev'>        </a>\t<a href='event:npc:next'>        </a>"
 
@@ -30,9 +30,9 @@ do
 		state[player] = {page, confirm, message}
 		local layer = self.layer
 		layers.setImage(layer, player, 1, BACKGROUND, ":1", X, Y, 1)
-		-- the panels are 13-204 and 256-447 x 99-278
-		layers.setImage(layer, player, 2, page.left_image, ":2", X + 108, Y + 188, 1, true)
-		layers.setImage(layer, player, 3, page.right_image, ":3", X + 351, Y + 188, 1, true)
+		-- the panels are 13-204 and 256-447 x 100-243
+		layers.setImage(layer, player, 2, page.left_image, ":2", X + 108, Y + 171, 1, true)
+		layers.setImage(layer, player, 3, page.right_image, ":3", X + 351, Y + 171, 1, true)
 
 		layers.setText(layer, player, ids.name, "<font size='18' color='#F5C451'><b>" .. page.name, X + 14, Y + 16, 400, 30)
 		layers.setText(layer, player, ids.close, close_link, X + 422, Y + 13, 28, 32)
@@ -53,20 +53,21 @@ do
 			link = not page.right_disabled and trade_link or nil
 		end
 		-- the label sent again would cover the link
-		if layers.setText(layer, player, ids.trade, label, X + 13, Y + 293, 434, 24) then
-			layers.raise(layer, player, ids.trade_link, X + 14, Y + 285, 432, 38)
+		if layers.setText(layer, player, ids.trade, label, X + 13, Y + 258, 434, 24) then
+			layers.raise(layer, player, ids.trade_link, X + 14, Y + 250, 432, 38)
 		end
-		layers.setText(layer, player, ids.trade_link, link, X + 14, Y + 285, 432, 38)
+		layers.setText(layer, player, ids.trade_link, link, X + 14, Y + 250, 432, 38)
 
 		local number = page.count and page.count > 1 and page.index
 		layers.setText(
 			layer, player, ids.page,
 			number and "<p align='center'><font size='12' color='#A89878'>" .. number .. " / " .. page.count,
-			X + 100, Y + 339, 260, 20
+			X + 100, Y + 304, 260, 20
 		)
-		layers.setText(layer, player, ids.page_links, (page.prev or page.next) and page_links or nil, X + 14, Y + 330, 432, 36)
+		layers.setText(layer, player, ids.page_links, (page.prev or page.next) and page_links or nil, X + 14, Y + 295, 432, 36)
 	end, function(self, player)
 		state[player] = nil
+		shop_state.npcBar(player, false)
 	end)
 
 	-- another NPC while it's open replaces the page shown
@@ -77,6 +78,7 @@ do
 			-- another window's text areas would show through it
 			closeAllInterfaces(player)
 			Window.show(self, player, page, message)
+			shop_state.npcBar(player, true)
 		end
 	end
 
