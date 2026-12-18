@@ -690,12 +690,13 @@ do
 			)
 		end
 
-		local function render(player, view, page)
+		-- a page click (same_list) keeps the view's list: only the page changes
+		local function render(player, view, page, same_list)
 			local file = players_file[player]
 			if not file then return end
 			local layer, top = shop_layer, G.shop_y
 
-			local list = buildList(player, file, view)
+			local list = same_list and lists[player] or buildList(player, file, view)
 			lists[player] = list
 			local pages = math.max(1, math.ceil(list._len / 18))
 			page = math.max(1, math.min(page, pages))
@@ -773,7 +774,7 @@ do
 			end
 		end
 
-		ShopInterface = Window.new(function(self, player, view, page)
+		ShopInterface = Window.new(function(self, player, view, page, same_list)
 			if not view then
 				-- reopens where it was, the new items the first time
 				local saved = last[player]
@@ -790,7 +791,7 @@ do
 			if not bar_open[player] then
 				showBar(player)
 			end
-			render(player, view, page)
+			render(player, view, page, same_list)
 		end, function(self, player)
 			if unsaved_equip[player] then
 				savePlayerData(player)
@@ -894,13 +895,13 @@ do
 
 			elseif cb == "shop_prev" then
 				if page > 1 then
-					ShopInterface:update(player, view, page - 1)
+					ShopInterface:update(player, view, page - 1, true)
 				end
 
 			elseif cb == "shop_next" then
 				local list = lists[player]
 				if list and page * 18 < list._len then
-					ShopInterface:update(player, view, page + 1)
+					ShopInterface:update(player, view, page + 1, true)
 				end
 			end
 		end)
@@ -920,7 +921,7 @@ do
 
 			elseif action == "shop_page" then
 				if n == page then return end
-				ShopInterface:update(player, view, n)
+				ShopInterface:update(player, view, n, true)
 
 			elseif action == "shop_price" or action == "shop_label" then
 				local list = lists[player]
