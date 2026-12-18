@@ -112,7 +112,7 @@ do
 		local shop_layer, bar_layer = layers.new(), layers.new()
 		local setText, setImage, clearLayer = layers.setText, layers.setImage, layers.clear
 
-		local lists = newSessionTable() -- the shown view's items, list.tabs[i] the tab of each
+		local lists = newSessionTable() -- the shown view's items, read with at() (buildList)
 		local carts = newSessionTable() -- [i] = {item, tab, kind}, keys[tab * 1000000 + id] = entry
 		local CART_LIMIT = 100 -- a checkout's work stays small
 		local confirming = newSessionTable() -- the cart total shows the confirmation text
@@ -432,17 +432,33 @@ do
 					add(owned, hidden_list[index], hidden_list.tabs[index])
 				end
 			end
+			local public = shared.public
 			if not owned then
-				return shared.public
+				return public
 			end
 
-			local public = shared.public
-			local head = view <= TAB.powers and math.min(1, public._len) or 0
-			list = {_len = 0, tabs = {}}
-			for index=1, head do add(list, public[index], public.tabs[index]) end
-			for index=1, owned._len do add(list, owned[index], owned.tabs[index]) end
-			for index=head + 1, public._len do add(list, public[index], public.tabs[index]) end
-			return list
+			-- not copied: at() reads the owned ones after public's first head
+			return {
+				public = public, owned = owned,
+				head = view <= TAB.powers and math.min(1, public._len) or 0,
+				_len = public._len + owned._len,
+			}
+		end
+
+		-- a list's item and its tab by index, a merged list's (buildList) too
+		local function at(list, index)
+			local public = list.public
+			if not public then
+				return list[index], list.tabs[index]
+			end
+			local head, owned = list.head, list.owned
+			if index > head then
+				if index <= head + owned._len then
+					return owned[index - head], owned.tabs[index - head]
+				end
+				index = index - owned._len
+			end
+			return public[index], public.tabs[index]
 		end
 
 		local function fold(value, k_from, m_from, decimals)
@@ -702,11 +718,11 @@ do
 			setImage(layer, player, "menu", slot and IMG.menu, ":11", 5, top + G.menu_y[slot or 1] - 2)
 
 			-- cards
-			local first, item = (page - 1) * 18
+			local first, item, tab = (page - 1) * 18
 			for k=1, 18 do
-				item = list[first + k]
+				item, tab = at(list, first + k)
 				if item then
-					renderCard(player, file, ctx, k, item, list.tabs[first + k])
+					renderCard(player, file, ctx, k, item, tab)
 				else
 					clearCard(player, k)
 				end
@@ -748,11 +764,11 @@ do
 			if not file or not list then return end
 			local ctx = cardContext(player, file)
 			renderTotal(player, file, ctx.cart)
-			local first, item = (ShopInterface.args[player][2] - 1) * 18
+			local first, item, tab = (ShopInterface.args[player][2] - 1) * 18
 			for index=1, #slots do
-				item = list[first + slots[index]]
+				item, tab = at(list, first + slots[index])
 				if item then
-					renderCard(player, file, ctx, slots[index], item, list.tabs[first + slots[index]])
+					renderCard(player, file, ctx, slots[index], item, tab)
 				end
 			end
 		end
@@ -909,10 +925,10 @@ do
 			elseif action == "shop_price" or action == "shop_label" then
 				local list = lists[player]
 				local index = (page - 1) * 18 + n
-				local item = list and n >= 1 and n <= 18 and list[index]
+				if not list or n < 1 or n > 18 then return end
+				local item, tab = at(list, index)
 				if not item then return end
 
-				local tab = list.tabs[index]
 				if action == "shop_price" then
 					if not toggleCart(player, file, item, tab) then return end
 					confirming[player] = nil
