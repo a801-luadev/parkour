@@ -773,30 +773,22 @@ newCmd({ name = "map",
 		local smol_cond = smol_completions and smol_completions._maxName == player
 		if not tribe_cond and not normal_cond and not smol_cond then return end
 
+		-- !map, !map dN (a map of difficulty N) or !map <code> [flipped]
+		local difficulty = args[1] and args[1]:match("^[dD](.*)")
+		local code = not difficulty and args[1]
+		if difficulty then
+			difficulty = tonumber(difficulty)
+			if not difficulty then return TR.chat("invalid_syntax", player) end
+			difficulty = math.max(1, math.min(5, math.floor(difficulty)))
+		end
+
+		-- a difficulty or a code needs load_custom_map, the smol leader picks d1 to d3
 		local custom = tribe_cond or perms[player] and perms[player].load_custom_map
-		local difficulty
-		if args._len > 0 then
-			if args[1]:sub(1, 1):lower() == 'd' then
-				difficulty = tonumber(args[1]:sub(2))
-				if not difficulty then
-					TR.chat("invalid_syntax", player)
-					return
-				end
-				difficulty = math.max(1, math.min(5, math.floor(difficulty)))
-				-- the smol leader picks d1 to d3
-				if not custom and not (smol_cond and difficulty <= 3) then
-					return tfm.exec.chatMessage("<v>[#] <r>You can't load a custom map.", player)
-				end
-			else
-				if not custom then
-					return tfm.exec.chatMessage("<v>[#] <r>You can't load a custom map.", player)
-				end
-				local map = tonumber(args[1]) or tonumber(string.sub(args[1], 2))
-				if not map or map < 1000 then
-					TR.chat("invalid_syntax", player)
-					return
-				end
-			end
+		if args[1] and not custom and not (smol_cond and difficulty and difficulty <= 3) then
+			return tfm.exec.chatMessage("<v>[#] <r>You can't load a custom map.", player)
+		end
+		if code and (tonumber(code) or tonumber(code:sub(2)) or 0) < 1000 then
+			return TR.chat("invalid_syntax", player)
 		end
 
 		-- every variant waits 20 s from the last load, admins never
@@ -806,20 +798,15 @@ newCmd({ name = "map",
 
 		if difficulty then
 			newMap(difficulty, difficulty, true)
-		elseif args._len > 0 then
-			loadMap(args[1], args[2] and string.lower(args[2]) == "flipped", true)
+		elseif code then
+			loadMap(code, args[2] and args[2]:lower() == "flipped", true)
 		else
 			newMap()
 		end
 
 		chatlogCmd(cmd, player, args, ranks.mapper)
-
-		if not tribe_cond and normal_cond then
-			-- logged when using staff powers
-			if review_mode and perms[player].enable_review then
-				-- legitimate review mode
-				return
-			end
+		-- staff powers are logged, except in review mode by who can enable it
+		if normal_cond and not tribe_cond and not (review_mode and perms[player].enable_review) then
 			logCmd(cmd, player, args)
 		end
 	end })
