@@ -11,6 +11,7 @@
 - Fixed smol rooms showing the chair to players joining before the map shrinks, and the map's author losing their name color once it shrinks.
 - The smol room leader is now told they can skip the map with !map, and can pick the next map's difficulty with !map d1, d2 or d3.
 - The currency bar is back above the shop, and in villages it shows only while an NPC's window is open. An empty cart no longer shows 0.
+- Window pages and tabs (shop, leaderboard, powers and others) change at most once a second, and wait a moment when the room is busy, so rooms freeze less.
 
 ### `2026-12-14+0e448065ae96`
 

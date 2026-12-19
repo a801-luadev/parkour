@@ -221,6 +221,8 @@ do
 	end
 
 	local options = {window = PowerTracker}
+	-- the clicks that draw the rows again or move the window
+	local heavy = {window = PowerTracker, heavy = true}
 
 	onClick("track_close", function(player)
 		PowerTracker:remove(player)
@@ -230,7 +232,7 @@ do
 		if not pageIndex[player] then return end
 		pageIndex[player] = nil
 		draw(player)
-	end, options)
+	end, heavy)
 
 	for _, side in next, {"newer", "older"} do
 		onClick("track_" .. side, function(player)
@@ -243,7 +245,7 @@ do
 			if start == (pageIndex[player] or list._count) then return end
 			pageIndex[player] = start
 			draw(player)
-		end, options)
+		end, heavy)
 	end
 
 	for name, move in next, moves do
@@ -253,7 +255,7 @@ do
 			local new_y = clamp(y + move[2], min_y, max_y)
 			if new_x == x and new_y == y then return end
 			setPosition(player, new_x, new_y)
-		end, options)
+		end, heavy)
 	end
 
 	-- a place: the window's x snaps to it, y stays
@@ -263,7 +265,7 @@ do
 		local x, y = position(player)
 		if x == place then return end
 		setPosition(player, place, y)
-	end, {window = PowerTracker, number = true})
+	end, {window = PowerTracker, number = true, heavy = true})
 
 	-- the tracker's entry (its index in the list): the players that touched its object
 	onClick("track_show", function(player, index)

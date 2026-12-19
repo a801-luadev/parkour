@@ -194,11 +194,11 @@ do
 			return
 		end
 		LeaderboardInterface:update(player, tab, 1)
-	end, {window = LeaderboardInterface, number = true})
+	end, {window = LeaderboardInterface, number = true, heavy = true})
 
 	onClick("lb_page", function(player, page)
 		local state = shown[player]
 		if page == state[2] then return end
 		LeaderboardInterface:update(player, state[1], page)
-	end, {window = LeaderboardInterface, number = true})
+	end, {window = LeaderboardInterface, number = true, heavy = true})
 end

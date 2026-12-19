@@ -189,7 +189,7 @@ do
 
 	onClick("report_staff", function(player)
 		eventChatCommand(player, "staff")
-	end, {window = ReportInterface})
+	end, {window = ReportInterface, heavy = true})
 
 	onClick("report_send", function(player)
 		local current = state[player]
@@ -215,5 +215,5 @@ do
 		if page == current[3] then return end
 		-- a page change drops the picked player, who'd be off the page
 		ReportInterface:update(player, current[1], nil, page)
-	end, {window = ReportInterface, number = true})
+	end, {window = ReportInterface, number = true, heavy = true})
 end

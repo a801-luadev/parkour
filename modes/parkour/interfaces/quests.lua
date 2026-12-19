@@ -161,7 +161,7 @@ do
 		if not tab_keys[tab] or tab == state[player] then return end
 		if not checkCooldown(player, cooldowns[tab], 3000) then return end
 		QuestsInterface:update(player, tab, players_file[player])
-	end, {window = QuestsInterface, number = true})
+	end, {window = QuestsInterface, number = true, heavy = true})
 
 	onClick("quests_skip", function(player, index)
 		if not checkCooldown(player, "change_quest", 5000) then return end

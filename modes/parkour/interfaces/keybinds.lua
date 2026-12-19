@@ -337,6 +337,8 @@ do
 
 	local options = {window = KeybindsInterface}
 	local withNumber = {window = KeybindsInterface, number = true}
+	-- the clicks that change every cell
+	local heavy = {window = KeybindsInterface, heavy = true}
 
 	onClick("kb_close", function(player)
 		KeybindsInterface:remove(player)
@@ -358,7 +360,7 @@ do
 		if not lists[m] then return end
 		mode[player], selected[player], scroll[player] = m, 1, 0
 		KeybindsInterface:update(player)
-	end, withNumber)
+	end, {window = KeybindsInterface, number = true, heavy = true})
 
 	onClick("kb_cell", function(player, index)
 		local list = lists[mode[player] or 1]
@@ -372,7 +374,7 @@ do
 			local rows = math.ceil(#lists[mode[player] or 1] / CELLS)
 			scroll[player] = math.max(0, math.min(rows - 2, (scroll[player] or 0) + (side == "up" and -1 or 1)))
 			KeybindsInterface:update(player)
-		end, options)
+		end, heavy)
 	end
 
 	-- the selected slot's key: value 0 none, 1 default, else a key code

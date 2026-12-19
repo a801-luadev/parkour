@@ -853,6 +853,8 @@ do
 
 		onClick("shop_ec", function(player)
 			if ShopInterface.open[player] then
+				-- closed, the command opens it (a heavy action there)
+				if not heavyAction(player) then return end
 				confirming[player] = nil
 				ShopInterface:update(player, 0, 1)
 			else
@@ -863,6 +865,9 @@ do
 
 		local options = {window = ShopInterface}
 		local withNumber = {window = ShopInterface, number = true}
+		-- the clicks that draw most of the window
+		local heavy = {window = ShopInterface, heavy = true}
+		local heavyNumber = {window = ShopInterface, number = true, heavy = true}
 
 		onClick("shop_close", function(player)
 			ShopInterface:remove(player)
@@ -873,7 +878,7 @@ do
 			onClick("shop_" .. name, function(player)
 				confirming[player] = nil
 				ShopInterface:update(player, view, 1)
-			end, options)
+			end, heavy)
 		end
 
 		onClick("shop_confirm", function(player)
@@ -889,7 +894,7 @@ do
 				confirming[player] = true
 				refresh(player, {})
 			end
-		end, options)
+		end, heavy)
 
 		onClick("shop_settings", function(player)
 			local view = ShopInterface.args[player][1]
@@ -904,26 +909,26 @@ do
 			if args[2] > 1 then
 				ShopInterface:update(player, args[1], args[2] - 1, true)
 			end
-		end, options)
+		end, heavy)
 
 		onClick("shop_next", function(player)
 			local args, list = ShopInterface.args[player], lists[player]
 			if list and args[2] * 18 < list._len then
 				ShopInterface:update(player, args[1], args[2] + 1, true)
 			end
-		end, options)
+		end, heavy)
 
 		onClick("shop_view", function(player, n)
 			if n < 0 or n > G.EQUIPPED then return end
 			confirming[player] = nil
 			ShopInterface:update(player, n, 1)
-		end, withNumber)
+		end, heavyNumber)
 
 		onClick("shop_page", function(player, n)
 			local args = ShopInterface.args[player]
 			if n == args[2] then return end
 			ShopInterface:update(player, args[1], n, true)
-		end, withNumber)
+		end, heavyNumber)
 
 		-- a card's item, by its place on the page
 		local function cardItem(player, n)

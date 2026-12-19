@@ -174,7 +174,7 @@ do
 		if tabs[value] and value ~= tab[player] then
 			Staff:update(player, value)
 		end
-	end, {window = Staff, number = true})
+	end, {window = Staff, number = true, heavy = true})
 
 	Staff.sorted_members = {}
 end

@@ -107,6 +107,6 @@ do
 			else
 				NPCInterface:update(player, to)
 			end
-		end, {window = NPCInterface})
+		end, {window = NPCInterface, heavy = true})
 	end
 end

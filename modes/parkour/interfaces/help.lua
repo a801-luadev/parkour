@@ -132,5 +132,5 @@ do
 	onClick("help_page", function(player, index)
 		if not pages[index] then return end
 		HelpInterface:update(player, pages[index])
-	end, {window = HelpInterface, number = true})
+	end, {window = HelpInterface, number = true, heavy = true})
 end

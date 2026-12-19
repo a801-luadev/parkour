@@ -88,6 +88,7 @@ do
 	-- a player's profile (the name as typed), or with no name the player's own
 	function showProfile(player, name)
 		if not checkCooldown(player, "interfaceTrigger", 500) then return end
+		if not heavyAction(player, not Profile.open[player]) then return end
 		if not name then return showTo(player, player) end
 
 		local request = capitalize(name)
@@ -143,8 +144,8 @@ function toggleInterface(interface, player, arg1, arg2, arg3, arg4)
 	if not checkCooldown(player, "interfaceTrigger", 500) then return end
 
 	if not interface.open[player] then
-		-- opening redraws a whole window: spamming a key opens one at most every 1.5s
-		if not checkCooldown(player, "interfaceOpen", 1500) then return end
+		-- opening redraws a whole window
+		if not heavyAction(player, true) then return end
 		closeAllInterfaces(player)
 
 		interface:showDefault(player, arg1, arg2, arg3, arg4)
