@@ -1412,6 +1412,10 @@ do
 			if not actions[action] then
 				return sendChatFmt("Invalid action. Available: %s", player, actions_list)
 			end
+			-- tester mode is your own unless you name a player
+			if action == "tester" and not target then
+				target = player
+			end
 
 			if pactions[action] then
 				if not target then
