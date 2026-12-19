@@ -147,6 +147,13 @@ do
 		end
 	end
 
+	-- a tester's pick for a tab (the game draws it in place of the tab's
+	-- equipped skins), nil for none
+	function pdataFunctions.testerPick(file, tab)
+		local test = testskins[file]
+		return test and test[tab]
+	end
+
 	---------------------------------------------------------------- powers
 
 	-- the index of a bought power in powers / powuse
@@ -527,11 +534,6 @@ do
 		if not skin then return false end
 		local tab = skin.tab
 
-		local test = testskins[file]
-		if test and test[tab] then
-			return test[tab] == id
-		end
-
 		if #equippedOf(file)[tab] == 0 then
 			return defaultOf(file, tab) == id
 		end
@@ -553,17 +555,19 @@ do
 	end
 
 	-- equips an owned skin, next to its tab's others
+	-- a tester's is their pick, the file's skins left as they are
 	function pdataFunctions.skinEquip(file, id)
 		local skin = skinOf(id)
-		if not skin or file:skinIsEquipped(id) then return end
+		if not skin then return end
 
 		local test = testskins[file]
 		if test then
+			if test[skin.tab] == id then return end
 			test[skin.tab] = id
 			return true
 		end
 
-		if not file:skinOwns(id) then return end
+		if file:skinIsEquipped(id) or not file:skinOwns(id) then return end
 		-- the list as it was: built from the bit, it would have it already
 		local list = equippedOf(file)[skin.tab]
 		file.cskins = setBit(file.cskins, id, true)
@@ -572,12 +576,14 @@ do
 	end
 
 	-- a tab's default can't be unequipped while it's the only one
+	-- a tester only takes off their pick
 	function pdataFunctions.skinUnequip(file, id)
 		local skin = skinOf(id)
 		if not skin then return end
 
 		local test = testskins[file]
-		if test and test[skin.tab] == id then
+		if test then
+			if test[skin.tab] ~= id then return end
 			test[skin.tab] = nil
 			return true
 		end

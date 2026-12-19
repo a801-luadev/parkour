@@ -60,6 +60,13 @@ do
 			for _, key in next, view_title do
 				styles[key], texts.titles[key] = title, key
 			end
+			-- a tester's pick: the label in pink
+			texts.pick_equip = TR.derive("equip", function(text)
+				return "<rose>" .. text .. "</rose>"
+			end)
+			texts.pick_equipped = TR.derive("equipped", function(text)
+				return "<rose><font size='10'>" .. text .. "</font></rose>"
+			end)
 			TR.style(styles)
 			for tab = 0, #shop_tabs do
 				texts.titles[shop_tabs[tab]] = TR.derive(shop_tabs[tab], title)
@@ -308,12 +315,21 @@ do
 				eventChatCommand(player, "powers " .. item.power.id)
 				return
 			end
-			if isEquipped(file, item, tab) then
+			-- a tester's click picks or unpicks, the file's skins left as they are
+			local tester, on = file:testerOn()
+			if tester then
+				on = file:testerPick(tab) == item.id
+			else
+				on = isEquipped(file, item, tab)
+			end
+			if on then
 				file:skinUnequip(item.id)
 			else
 				file:skinEquip(item.id)
 			end
-			unsaved_equip[player] = true
+			if not tester then
+				unsaved_equip[player] = true
+			end
 			return true
 		end
 
@@ -513,12 +529,16 @@ do
 
 		-- what's the same for every card of a render
 		local function cardContext(player, file)
+			local tester = file:testerOn()
 			return {
 				cart = cartOf(player),
 				-- testers and owners see the ids
-				marked = file:testerOn() or file.ownshop,
+				marked = tester or file.ownshop,
+				tester = tester,
 				equip = TR.get("equip", player),
 				equipped = TR.get("equipped", player),
+				pick_equip = tester and TR.get(texts.pick_equip, player),
+				pick_equipped = tester and TR.get(texts.pick_equipped, player),
 			}
 		end
 
@@ -553,12 +573,14 @@ do
 			elseif owned then
 				-- equip / equipped: a click equips or unequips a skin, and
 				-- opens a power's keys
+				-- a tester's pick in pink, and a click picks any skin
+				local pick = ctx.tester and file:testerPick(tab) == item.id
 				if not isEquipped(file, item, tab) then
-					label, action = ctx.equip, true
+					label, action = pick and ctx.pick_equip or ctx.equip, true
 				else
-					label = ctx.equipped
+					label = pick and ctx.pick_equipped or ctx.equipped
 					-- not the tab's default when it's on as the tab has nothing else
-					action = tab == TAB.powers or not (#file:skinEquipped(tab) == 0 and default_skins_by_cat[tab] == item.id)
+					action = ctx.tester or tab == TAB.powers or not (#file:skinEquipped(tab) == 0 and default_skins_by_cat[tab] == item.id)
 				end
 				if action then
 					label = "<a href='event:shop_label:" .. k .. "'>" .. label .. "</a>"
@@ -780,13 +802,6 @@ do
 			setImage(layer, player, "page", IMG.page, ":11", G.page_x[page - from + 1] - 1, top + G.page_y)
 		end
 
-		-- After a click that changes only some cards (a cart click, an equip
-		-- click, the first tick): those cards and the cart total. The list
-		-- and the page stay; a click that changes them renders all.
-		local ALL_CARDS = {}
-		for k=1, 18 do
-			ALL_CARDS[k] = k
-		end
 		local function refresh(player, slots)
 			local file, list = players_file[player], lists[player]
 			if not file or not list then return end
@@ -990,16 +1005,21 @@ do
 
 		onClick("shop_label", function(player, n)
 			local item, tab = cardItem(player, n)
-			if not item or not clickLabel(player, players_file[player], item, tab) then return end
-			-- the page's cards (a tab's default, a tester's pick it replaced):
-			-- only the changed ones make game calls.
-			-- The equipped and owned views have no defaults.
-			local view = ShopInterface.args[player][1]
-			if (view == G.EQUIPPED or view == G.OWNED) and not players_file[player]:testerOn() then
-				refresh(player, {n})
-			else
-				refresh(player, ALL_CARDS)
+			if not item then return end
+			local file = players_file[player]
+			local tester = file:testerOn()
+			local before = tester and file:testerPick(tab)
+			if not clickLabel(player, file, item, tab) then return end
+			local slots, list, first = {n}, lists[player], (ShopInterface.args[player][2] - 1) * 18
+			local other, other_tab
+			for k=1, 18 do
+				other, other_tab = at(list, first + k)
+				if not other then break end
+				if k ~= n and other_tab == tab and (tester and other.id == before or not tester and (default_skins[other.id] or other.maps)) then
+					slots[#slots + 1] = k
+				end
 			end
+			refresh(player, slots)
 		end, withNumber)
 	end
 	init()
