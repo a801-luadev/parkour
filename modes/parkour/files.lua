@@ -562,6 +562,8 @@ local data_migrations = {
 	end,
 }
 
+slow_save_logs = 0 -- debug_log packets sent about slow saves, at most 3 a room
+
 function savePlayerData(player, immediate)
 	if not players_file[player] then return end
 	if not immediate then
@@ -571,11 +573,26 @@ function savePlayerData(player, immediate)
 		return
 	end
 
+	-- each step timed: a save sometimes stalls for ~40 ms, report which step
+	local started = os.time()
 	eventPlayerDataUpdated(player, players_file[player])
-	system.savePlayerData(
-		player,
-		json.flat_encode(players_file[player])
-	)
+	local encoding = os.time()
+	local raw = json.flat_encode(players_file[player])
+	local saving = os.time()
+	system.savePlayerData(player, raw)
+	local now = os.time()
+
+	if now - started >= 10 and slow_save_logs < 3 then
+		slow_save_logs = slow_save_logs + 1
+		sendPacket(
+			"common", packets.rooms.debug_log,
+			room.shortName .. "\000" ..
+			"slow save: " .. player .. ", updated " .. (encoding - started) ..
+			" ms, encode " .. (saving - encoding) ..
+			" ms, savePlayerData " .. (now - saving) ..
+			" ms, " .. #raw .. " bytes, unique " .. (room.uniquePlayers or 0)
+		)
+	end
 end
 
 local function updateData(player, data)
