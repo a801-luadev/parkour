@@ -41,6 +41,9 @@ do
 	local pausedAt = "" -- event name and listener line that hit the limit
 	local childTime = 0 -- time spent in nested events inside the running listener
 	local scheduled = {_count = 0, _pointer = 1}
+	-- the first traceback onEvent found no line in, sent once with a pause report
+	-- (its first 1000 characters: the packet buffer holds about 5000)
+	local missingTrace
 
 	-- eventAfter runs after a direct event only when something asked for it
 	-- during one (queueAfter, e.g. savePlayerData's queue), not after every
@@ -204,6 +207,14 @@ do
 
 			if n ~= 0 then
 				local sendOrRecv = room.starting == "@#" and eventPacketReceived or sendPacket
+				if missingTrace then
+					sendOrRecv(
+						"common", packets.rooms.debug_log,
+						room.shortName .. "\000" ..
+						"no line in a listener's traceback\n" .. string.sub(missingTrace, 1, 1000)
+					)
+					missingTrace = false -- once a room
+				end
 				sendOrRecv(
 					"common", packets.rooms.paused_events,
 					room.shortName .. "\000" ..
@@ -355,7 +366,16 @@ do
 		-- Register callback
 		evt._count = evt._count + 1
 		evt[ evt._count ] = callback
-		evt._lines[ evt._count ] = debug.traceback(nil, level or 2):match(':(%d+)') or "0"
+		-- the listener's line in the build, else the event and its index
+		local trace = debug.traceback(nil, level or 2)
+		local line = trace and string.match(trace, ':(%d+)')
+		if not line then
+			line = name .. "#" .. evt._count
+			if missingTrace == nil then
+				missingTrace = tostring(trace)
+			end
+		end
+		evt._lines[ evt._count ] = line
 		evt._runtime[ evt._count ] = 0
 		evt._calls[ evt._count ] = 0
 	end

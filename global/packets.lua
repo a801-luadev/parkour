@@ -22,6 +22,7 @@ packets.rooms = {
   christmas_gift = 21,
   player_list = 22,
   creators = 23,
+  debug_log = 24,
 }
 
 packets.bots = {
