@@ -305,6 +305,7 @@ translations.tr = {
 	shop_event_coins = "Etkinlik Coinleri",
 	shop_cart = "Sepet",
 	shop_equipped = "Kullanılan Eşyalar",
+	shop_owned = "Eşyaların",
 	shop_cart_full = "Sepet dolu. Alışverişinizi tamamlayın ya da bazı ürünleri sepetten çıkarın.",
 	new_image = "Görünüşünüz değiştirildi. Normal haline döndürmek için !image yazabilirsiniz.",
 	smol_best = "Yeni smol oda lideri: %s, %s harita tamamladı!",

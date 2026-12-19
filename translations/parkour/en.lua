@@ -315,6 +315,7 @@ translations.en = {
 	shop_event_coins = "Event Coins",
 	shop_cart = "Cart",
 	shop_equipped = "Equipped Items",
+	shop_owned = "Owned Items",
 	shop_cart_full = "The cart is full. Check it out or take some out.",
 	new_image = "Your appearance has been changed. You can turn it back to normal by typing !image",
 	smol_best = "New smol mode room leader: <v>%s</v> with <vp>%s</vp> map completions!",

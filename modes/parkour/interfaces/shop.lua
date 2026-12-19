@@ -23,7 +23,7 @@ do
 			card_x = 57, card_dx = 82, card_y = {50, 174}, -- cards 78x120, 9 a row
 			page_x = {}, page_y = 302, -- page boxes 40x27, prev at 57 and next at 759 (32x27)
 			-- views: 1-9 the shop tabs, 0 the event coins (from the bar)
-			NEW = 10, PRIZES = 11, CART = 12, EQUIPPED = 13,
+			NEW = 10, PRIZES = 11, CART = 12, EQUIPPED = 13, OWNED = 14,
 			REFUND = 0.7,
 			-- a 100x~15 image turned 45 degrees is ~81 across: 0.72 fits it in 60
 			DIAGONAL = math.pi / 4, DIAGONAL_SCALE = 0.72,
@@ -39,8 +39,8 @@ do
 
 		-- the menu, top to bottom: new items, event prizes, the tabs
 		local menu = {G.NEW, G.PRIZES, 1, 2, 3, 4, 5, 6, 7, TAB.powers, TAB.snowball}
-		local menu_slot = {[0] = 2} -- the event coins under the prizes; the cart and equipped items have none
-		local view_title = {[0] = "shop_event_coins", [G.NEW] = "shop_new", [G.PRIZES] = "shop_prizes", [G.CART] = "shop_cart", [G.EQUIPPED] = "shop_equipped"}
+		local menu_slot = {[0] = 2} -- the event coins under the prizes
+		local view_title = {[0] = "shop_event_coins", [G.NEW] = "shop_new", [G.PRIZES] = "shop_prizes", [G.CART] = "shop_cart", [G.EQUIPPED] = "shop_equipped", [G.OWNED] = "shop_owned"}
 
 		local texts = {titles = {}}
 		do
@@ -367,40 +367,67 @@ do
 			return item and item.tab == tab and item or nil
 		end
 
+		-- the file's skins the equipped and owned views list: not defaults or
+		-- map count skins
+		local function listedSkin(id)
+			local skin = shop_skins[id] or file_skins[id] or room_skins[id]
+			if skin and not skin.maps and not default_skins[id] then
+				return skin
+			end
+		end
+
+		-- The equipped view's list: the equipped skins by tab (each tab's in
+		-- equip order). The owned view shows it with the other owned skins
+		-- after it (addOwned), so both views share one list: _len is
+		-- equipped (the equipped part) or owned.
+		local function equippedList(file)
+			local list, ids, item = {_len = 0, tabs = {}}
+			for tab=1, SKIN_TABS do
+				ids = file:skinEquipped(tab)
+				for index=1, #ids do
+					item = listedSkin(ids[index])
+					if item then
+						add(list, item, tab)
+					end
+				end
+			end
+			list.equipped = list._len
+			return list
+		end
+
+		-- the other bought skins by tab and id, after the equipped part
+		local function addOwned(file, list)
+			local shown = {}
+			for index=1, list.equipped do
+				shown[list[index]] = true
+			end
+			list._len = list.equipped
+			-- the ids come in order, so each tab's do too
+			local by_tab, ids, item = {}, pdataFunctions.skinIds(file.skins)
+			for tab=1, SKIN_TABS do
+				by_tab[tab] = {}
+			end
+			for index=1, #ids do
+				item = listedSkin(ids[index])
+				if item and not shown[item] then
+					by_tab[item.tab][#by_tab[item.tab] + 1] = item
+				end
+			end
+			for tab=1, SKIN_TABS do
+				for index=1, #by_tab[tab] do
+					add(list, by_tab[tab][index], tab)
+				end
+			end
+			list.owned = list._len
+		end
+
 		local function buildList(player, file, view)
 			local list
 
-			if view == G.EQUIPPED then
-				-- from the data: each tab's equipped skins by id (the default
-				-- when none), the power, a tester's pick
-				list = {_len = 0, tabs = {}}
-				local ids, seen, item, equipped
-				for tab=1, TAB.powers do
-					ids, seen = {}, {}
-					equipped = tab ~= TAB.powers and file:skinEquipped(tab)
-					if tab == TAB.powers then
-						for index=1, shop_items[tab]._len do
-							ids[index] = shop_items[tab][index].id
-						end
-					elseif #equipped == 0 then
-						ids[1] = default_skins_by_cat[tab]
-					else
-						for index=1, #equipped do
-							ids[index] = equipped[index]
-						end
-						table.sort(ids)
-					end
-					if tab ~= TAB.powers and file:testerOn() then
-						ids[#ids + 1] = file:skinPick(tab)
-					end
-					for index=1, #ids do
-						item = not seen[ids[index]] and itemOf(tab, ids[index])
-						seen[ids[index]] = true
-						-- isEquipped: a tester's pick replaces the rest
-						if item and isEquipped(file, item, tab) then
-							add(list, item, tab)
-						end
-					end
+			if view == G.EQUIPPED or view == G.OWNED then
+				list = equippedList(file)
+				if view == G.OWNED then
+					addOwned(file, list)
 				end
 				return list
 			end
@@ -873,13 +900,28 @@ do
 			ShopInterface:remove(player)
 		end, options)
 
-		for _, name in next, {"cart", "equipped"} do
-			local view = name == "cart" and G.CART or G.EQUIPPED
-			onClick("shop_" .. name, function(player)
-				confirming[player] = nil
-				ShopInterface:update(player, view, 1)
-			end, heavy)
-		end
+		onClick("shop_cart", function(player)
+			confirming[player] = nil
+			ShopInterface:update(player, G.CART, 1)
+		end, heavy)
+
+		-- the equipped view, then the owned view and back: one list
+		onClick("shop_equipped", function(player)
+			confirming[player] = nil
+			local view, list = ShopInterface.args[player][1], lists[player]
+			if view == G.EQUIPPED and list then
+				if not list.owned then
+					addOwned(players_file[player], list)
+				end
+				list._len = list.owned
+				ShopInterface:update(player, G.OWNED, 1, true)
+			elseif view == G.OWNED and list then
+				list._len = list.equipped
+				ShopInterface:update(player, G.EQUIPPED, 1, true)
+			else
+				ShopInterface:update(player, G.EQUIPPED, 1)
+			end
+		end, heavy)
 
 		onClick("shop_confirm", function(player)
 			local file = players_file[player]
@@ -919,7 +961,7 @@ do
 		end, heavy)
 
 		onClick("shop_view", function(player, n)
-			if n < 0 or n > G.EQUIPPED then return end
+			if n < 0 or n > G.OWNED then return end
 			confirming[player] = nil
 			ShopInterface:update(player, n, 1)
 		end, heavyNumber)
@@ -941,27 +983,23 @@ do
 			local item, tab = cardItem(player, n)
 			if not item or not toggleCart(player, players_file[player], item, tab) then return end
 			confirming[player] = nil
-			-- the cart view's list changes; elsewhere only this card
-			local args = ShopInterface.args[player]
-			if args[1] == G.CART then
-				ShopInterface:update(player, args[1], args[2])
-			else
-				refresh(player, {n})
-			end
+			-- only this card and the total: the list stays, so an item taken
+			-- out in the cart view can go back in
+			refresh(player, {n})
 		end, withNumber)
 
 		onClick("shop_label", function(player, n)
 			local item, tab = cardItem(player, n)
 			if not item or not clickLabel(player, players_file[player], item, tab) then return end
-			-- the equipped view's list changes; elsewhere the page's cards
-			-- (the power equipped before, a tab's default, a tester's
-			-- pick it replaced): only the changed ones make game calls
-			local args = ShopInterface.args[player]
-			if args[1] == G.EQUIPPED then
-				ShopInterface:update(player, args[1], args[2])
-				return
+			-- the page's cards (a tab's default, a tester's pick it replaced):
+			-- only the changed ones make game calls.
+			-- The equipped and owned views have no defaults.
+			local view = ShopInterface.args[player][1]
+			if (view == G.EQUIPPED or view == G.OWNED) and not players_file[player]:testerOn() then
+				refresh(player, {n})
+			else
+				refresh(player, ALL_CARDS)
 			end
-			refresh(player, ALL_CARDS)
 		end, withNumber)
 	end
 	init()

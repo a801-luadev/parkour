@@ -12,6 +12,7 @@
 - The smol room leader is now told they can skip the map with !map, and can pick the next map's difficulty with !map d1, d2 or d3.
 - The currency bar is back above the shop, and in villages it shows only while an NPC's window is open. An empty cart no longer shows 0.
 - Window pages and tabs (shop, leaderboard, powers and others) change at most once a second, and wait a moment when the room is busy, so rooms freeze less.
+- The shop's equipped button, clicked again, shows every skin you bought (Owned Items), equipped first. Items you take out of the cart or unequip stay on the page, so you can put them back.
 
 ### `2026-12-14+0e448065ae96`
 
