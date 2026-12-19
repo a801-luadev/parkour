@@ -183,7 +183,7 @@ do
 
         for kind, ta in next, lemonade.buttonTA do
           ui.addTextArea(
-            ta[7], "<a href='event:lemonade_" .. kind .. "'><font size='50'>  ",
+            ta[7], "<a href='event:lemonade:" .. kind .. "'><font size='50'>  ",
             target, ta[3], ta[4], ta[5], ta[6], 0, 0, 0, false
           )
         end
@@ -305,16 +305,11 @@ do
       end
     end)
 
-    onEvent("TextAreaCallback", function(id, player, event)
+    onClick("lemonade", function(player, param, id)
       if lemonade.state ~= TRADE or review_mode then return end
-      if event:sub(1, 9) ~= "lemonade_" then return end
-      if not checkCooldown(player, "lemonadeta", 500) then return end
-      local param = event:sub(10)
-
       local file = players_file[player]
-      if not file then return end
 
-      local btn = lemonade.buttonTA[param]
+      local btn = param and lemonade.buttonTA[param]
       local p = tfm.get.room.playerList[player]
       if not btn or not p or btn[7] ~= id then return end
 

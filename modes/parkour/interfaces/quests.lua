@@ -29,7 +29,7 @@ do
 		-- the title, then a link over the close box (417-440 x 11-34)
 		local function title(text)
 			return "<textformat tabstops='[402]'><font size='16' color='#F5C451'><b>" .. text
-				.. "</b></font><font size='22'>\t<a href='event:quests:close'>   </a>"
+				.. "</b></font><font size='22'>\t<a href='event:quests_close'>   </a>"
 		end
 		TR.style{
 			daily_quests = title, weekly_quests = title, milestone_quests = title,
@@ -54,7 +54,7 @@ do
 	-- Some standalones draw spaces ~12% wider, and a link past a stop skips it: 18 put weekly's link on milestones.
 	local tab_links = {}
 	for index = 1, #tab_keys do
-		tab_links[index] = "<a href='event:quests:tab:" .. index .. "'>" .. string.rep(" ", 15) .. "</a>"
+		tab_links[index] = "<a href='event:quests_tab:" .. index .. "'>" .. string.rep(" ", 15) .. "</a>"
 	end
 	tab_links = "<textformat tabstops='[143,286]'><font size='22'>" .. table.concat(tab_links, "\t")
 
@@ -112,7 +112,7 @@ do
 					image = SKIPPED
 				else
 					image = SKIP
-					links[row] = "<a href='event:change_quest:" .. index .. "'>   </a>"
+					links[row] = "<a href='event:quests_skip:" .. index .. "'>   </a>"
 					any_link = true
 				end
 			end
@@ -153,16 +153,21 @@ do
 		state[player] = nil
 	end)
 
-	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-		if action ~= "quests" or not state[player] then return end
+	onClick("quests_close", function(player)
+		QuestsInterface:remove(player)
+	end, {window = QuestsInterface})
 
-		if args == "close" then
-			QuestsInterface:remove(player)
-			return
-		end
-		local tab = tonumber(string.match(args, "^tab:(%d)$"))
-		if not tab or not tab_keys[tab] or tab == state[player] then return end
+	onClick("quests_tab", function(player, tab)
+		if not tab_keys[tab] or tab == state[player] then return end
 		if not checkCooldown(player, cooldowns[tab], 3000) then return end
 		QuestsInterface:update(player, tab, players_file[player])
-	end)
+	end, {window = QuestsInterface, number = true})
+
+	onClick("quests_skip", function(player, index)
+		if not checkCooldown(player, "change_quest", 5000) then return end
+		local data = players_file[player]
+		if Quests.skip(player, data, index) then
+			QuestsInterface:update(player, index > 4 and 2 or 1, data)
+		end
+	end, {window = QuestsInterface, number = true})
 end

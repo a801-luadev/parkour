@@ -81,10 +81,10 @@ do
 
 	-- 27px apart from x 12; 3 spaces at 22 are ~23px
 	local tab_links = "<textformat tabstops='[27,54,81]'><font size='22'>"
-		.. "<a href='event:lb:tab:1'>   </a>\t"
-		.. "<a href='event:lb:tab:2'>   </a>\t"
-		.. "<a href='event:lb:tab:3'>   </a>\t"
-		.. "<a href='event:lb:tab:4'>   </a>"
+		.. "<a href='event:lb_tab:1'>   </a>\t"
+		.. "<a href='event:lb_tab:2'>   </a>\t"
+		.. "<a href='event:lb_tab:3'>   </a>\t"
+		.. "<a href='event:lb_tab:4'>   </a>"
 
 	-- prev, the circles and next, 30px apart from x 88.
 	-- A link wider than 30px skips the next stop, and some players draw spaces wider.
@@ -96,7 +96,7 @@ do
 
 	local function pagesText(page, count)
 		local parts = {
-			page > 1 and "<a href='event:lb:page:" .. (page - 1) .. "'>    </a>" or "",
+			page > 1 and "<a href='event:lb_page:" .. (page - 1) .. "'>    </a>" or "",
 		}
 		for index = 1, MAX_PAGES do
 			if index > count then
@@ -104,10 +104,10 @@ do
 			elseif index == page then
 				parts[index + 1] = "  <font color='#F5C451'><b>" .. index .. "</b></font>"
 			else
-				parts[index + 1] = "<a href='event:lb:page:" .. index .. "'>  <font color='#C8D8DA'>" .. index .. "</font> </a>"
+				parts[index + 1] = "<a href='event:lb_page:" .. index .. "'>  <font color='#C8D8DA'>" .. index .. "</font> </a>"
 			end
 		end
-		parts[MAX_PAGES + 2] = page < count and "<a href='event:lb:page:" .. (page + 1) .. "'>    </a>" or ""
+		parts[MAX_PAGES + 2] = page < count and "<a href='event:lb_page:" .. (page + 1) .. "'>    </a>" or ""
 		return page_stops .. table.concat(parts, "\t")
 	end
 
@@ -131,7 +131,7 @@ do
 		layers.setText(layer, player, ids.tabs, tab_links, X + 10, Y + 8, 112, 30)
 		-- profile 438-460, close 466-488 (y 12-34)
 		layers.setText(layer, player, ids.buttons, "<textformat tabstops='[28]'><font size='22'>"
-			.. "<a href='event:profile:" .. player .. "'>   </a>\t<a href='event:lb:close'>   </a>", X + 436, Y + 8, 60, 30)
+			.. "<a href='event:profile'>   </a>\t<a href='event:lb_close'>   </a>", X + 436, Y + 8, 60, 30)
 
 		layers.setText(layer, player, ids.position_header, TR.get("position", player), X + 6, Y + 38, 68, 20)
 		layers.setText(layer, player, ids.name_header, TR.get("username", player), X + 75, Y + 38, 222, 20)
@@ -183,26 +183,22 @@ do
 		shown[player] = nil
 	end)
 
-	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-		if action ~= "lb" or not LeaderboardInterface.open[player] then return end
-		local state = shown[player]
-		if args == "close" then
-			LeaderboardInterface:remove(player)
+	onClick("lb_close", function(player)
+		LeaderboardInterface:remove(player)
+	end, {window = LeaderboardInterface})
+
+	onClick("lb_tab", function(player, tab)
+		if not tabs[tab] or tab == shown[player][1] then return end
+		if tab ~= ROOM and not loaded_leaderboard then
+			TR.chat("leaderboard_not_loaded", player)
 			return
 		end
+		LeaderboardInterface:update(player, tab, 1)
+	end, {window = LeaderboardInterface, number = true})
 
-		local kind, value = string.match(args, "^(%a+):(%d+)$")
-		value = tonumber(value)
-		if kind == "tab" and tabs[value] then
-			if value == state[1] then return end
-			if value ~= ROOM and not loaded_leaderboard then
-				TR.chat("leaderboard_not_loaded", player)
-				return
-			end
-			LeaderboardInterface:update(player, value, 1)
-		elseif kind == "page" and value then
-			if value == state[2] then return end
-			LeaderboardInterface:update(player, state[1], value)
-		end
-	end)
+	onClick("lb_page", function(player, page)
+		local state = shown[player]
+		if page == state[2] then return end
+		LeaderboardInterface:update(player, state[1], page)
+	end, {window = LeaderboardInterface, number = true})
 end

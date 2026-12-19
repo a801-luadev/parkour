@@ -65,7 +65,7 @@ do
 	local linkCache = {}
 	local function nameLink(name)
 		if not linkCache[name] then
-			linkCache[name] = "<a href='event:staff:w:" .. string.gsub(name, "([Hh])[Tt][Tt]([Pp])", "%1$%2") .. "'>" .. formatName(name) .. "</a>"
+			linkCache[name] = "<a href='event:staff_w:" .. string.gsub(name, "([Hh])[Tt][Tt]([Pp])", "%1$%2") .. "'>" .. formatName(name) .. "</a>"
 		end
 		return linkCache[name]
 	end
@@ -77,10 +77,10 @@ do
 		-- The longest title is ~160px, short of the first stop.
 		local links = {}
 		for index = 1, #tabs do
-			links[index] = "<a href='event:staff:tab:" .. index .. "'>   </a>"
+			links[index] = "<a href='event:staff_tab:" .. index .. "'>   </a>"
 		end
 		links = "</b></font><font size='22'>\t" .. table.concat(links, "\t")
-			.. "\t<a href='event:staff:report'>   </a>\t<a href='event:staff:close'>   </a>"
+			.. "\t<a href='event:staff_report'>   </a>\t<a href='event:staff_close'>   </a>"
 		for index = 1, #tabs do
 			texts.headers[index] = TR.derive(tabs[index].label, function(text)
 				return "<textformat tabstops='[367,394,421,448,482,512]'><font size='17' color='#F5C451'><b>" .. text .. links
@@ -155,29 +155,26 @@ do
 		end
 	end)
 
-	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-		if action ~= "staff" or not Staff.open[player] then return end
-		if args == "close" then
-			Staff:remove(player)
-			return
-		elseif args == "report" then
-			-- as the menu's report button: !report stops in tribe houses and for new accounts
-			toggleInterface(ReportInterface, player)
-			return
-		end
+	onClick("staff_close", function(player)
+		Staff:remove(player)
+	end, {window = Staff})
 
-		local name = string.match(args, "^w:([%w_+#*$]+)$")
-		if name then
-			-- the whisper command to copy, "http" broken by <-> as in the names
-			tfm.exec.chatMessage("<j>/w " .. string.gsub(name, "%$", "t<->t"), player)
-			return
-		end
+	-- as the menu's report button: !report stops in tribe houses and for new accounts
+	onClick("staff_report", function(player)
+		toggleInterface(ReportInterface, player)
+	end, {window = Staff})
 
-		local value = tonumber(string.match(args, "^tab:(%d+)$"))
-		if value and tabs[value] and value ~= tab[player] then
+	onClick("staff_w", function(player, name)
+		if not name or not string.find(name, "^[%w_+#*$]+$") then return end
+		-- the whisper command to copy, "http" broken by <-> as in the names
+		tfm.exec.chatMessage("<j>/w " .. string.gsub(name, "%$", "t<->t"), player)
+	end, {window = Staff})
+
+	onClick("staff_tab", function(player, value)
+		if tabs[value] and value ~= tab[player] then
 			Staff:update(player, value)
 		end
-	end)
+	end, {window = Staff, number = true})
 
 	Staff.sorted_members = {}
 end

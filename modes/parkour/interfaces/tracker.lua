@@ -39,19 +39,19 @@ do
 	-- (411-436), all 14-40; tabstops from the text's start, 2px in. 3 spaces
 	-- at 21 are ~22px: a link wider than its box would skip the next stop
 	local header = "<textformat tabstops='[25,49,73,102,127,150,181]'><font size='21'>"
-		.. "<a href='event:track:left'>   </a>\t"
-		.. "<a href='event:track:up'>   </a>\t"
-		.. "<a href='event:track:down'>   </a>\t"
-		.. "<a href='event:track:right'>   </a>\t"
-		.. "<a href='event:track:1'>   </a>\t"
-		.. "<a href='event:track:2'>   </a>\t"
-		.. "<a href='event:track:3'>   </a>\t"
-		.. "<a href='event:track:close'>   </a>"
+		.. "<a href='event:track_left'>   </a>\t"
+		.. "<a href='event:track_up'>   </a>\t"
+		.. "<a href='event:track_down'>   </a>\t"
+		.. "<a href='event:track_right'>   </a>\t"
+		.. "<a href='event:track_place:1'>   </a>\t"
+		.. "<a href='event:track_place:2'>   </a>\t"
+		.. "<a href='event:track_place:3'>   </a>\t"
+		.. "<a href='event:track_close'>   </a>"
 	-- First page, newer, older: 334-364, 370-400, 406-436 (335-361)
 	local footer = "<textformat tabstops='[36,72]'><font size='27'>"
-		.. "<a href='event:track:first'>   </a>\t"
-		.. "<a href='event:track:newer'>   </a>\t"
-		.. "<a href='event:track:older'>   </a>"
+		.. "<a href='event:track_first'>   </a>\t"
+		.. "<a href='event:track_newer'>   </a>\t"
+		.. "<a href='event:track_older'>   </a>"
 
 	local nameCache = {}
 	local function formatName(name)
@@ -85,8 +85,8 @@ do
 			else
 				names[count] = formatName(power[1])
 				items[count] = string.format(
-					"<a href='event:showpow:%s:%s:%s:%s:%s'>%s%s</a>",
-					power[3], power[4], power[5], power[6], power[2], power[2],
+					"<a href='event:track_show:%d'>%s%s</a>",
+					index, power[2],
 					power[5] ~= 0 and " #" .. power[5] or ""
 				)
 			end
@@ -213,18 +213,29 @@ do
 		end
 	end
 
-	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-		if action ~= "track" then return end
-		if not PowerTracker.open[player] then return end
-		if args == "close" then
-			PowerTracker:remove(player)
-		elseif args == "first" then
-			if not pageIndex[player] then return end
-			pageIndex[player] = nil
-			draw(player)
-		elseif args == "newer" or args == "older" then
+	-- an entry of the list shown, by its index (track_show's argument):
+	-- {name, power, x, y, id, pcid}, nil for a round's separator
+	function PowerTracker.entry(index)
+		local entry = list and list[index]
+		return type(entry) == "table" and entry or nil
+	end
+
+	local options = {window = PowerTracker}
+
+	onClick("track_close", function(player)
+		PowerTracker:remove(player)
+	end, options)
+
+	onClick("track_first", function(player)
+		if not pageIndex[player] then return end
+		pageIndex[player] = nil
+		draw(player)
+	end, options)
+
+	for _, side in next, {"newer", "older"} do
+		onClick("track_" .. side, function(player)
 			local start = pageIndex[player] or list._count
-			if args == "newer" then
+			if side == "newer" then
 				start = math.min(start + rows, list._count)
 			else
 				start = math.max(start - rows, math.min(rows, list._count))
@@ -232,19 +243,54 @@ do
 			if start == (pageIndex[player] or list._count) then return end
 			pageIndex[player] = start
 			draw(player)
-		elseif moves[args] then
+		end, options)
+	end
+
+	for name, move in next, moves do
+		onClick("track_" .. name, function(player)
 			local x, y = position(player)
-			local new_x = clamp(x + moves[args][1], min_x, max_x)
-			local new_y = clamp(y + moves[args][2], min_y, max_y)
+			local new_x = clamp(x + move[1], min_x, max_x)
+			local new_y = clamp(y + move[2], min_y, max_y)
 			if new_x == x and new_y == y then return end
 			setPosition(player, new_x, new_y)
-		else
-			-- a place: the window's x snaps to it, y stays
-			local place = places[tonumber(args)]
-			if not place then return end
-			local x, y = position(player)
-			if x == place then return end
-			setPosition(player, place, y)
-		end
-	end)
+		end, options)
+	end
+
+	-- a place: the window's x snaps to it, y stays
+	onClick("track_place", function(player, index)
+		local place = places[index]
+		if not place then return end
+		local x, y = position(player)
+		if x == place then return end
+		setPosition(player, place, y)
+	end, {window = PowerTracker, number = true})
+
+	-- the tracker's entry (its index in the list): the players that touched its object
+	onClick("track_show", function(player, index)
+		local entry = PowerTracker.entry(index)
+		if entry then showPowerTouches(player, entry) end
+	end, {window = PowerTracker, number = true})
+
+	newCmd({ name = "track",
+		perm = "use_tracker",
+		fn = function(player, args)
+			if args[1] == "reset" then
+				PowerTracker:place(player)
+				return
+			end
+			local x, y = tonumber(args[1]), tonumber(args[2])
+			if x and y and x == x and y == y then -- not nan
+				PowerTracker:place(player, x, y)
+				return
+			end
+
+			if PowerTracker.open[player] then
+				-- moved off screen: the command closes it
+				PowerTracker:remove(player)
+				return
+			end
+
+			closeAllInterfaces(player)
+			PowerTracker:show(player, used_powers)
+		end })
 end

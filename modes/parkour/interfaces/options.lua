@@ -18,21 +18,20 @@ do
 
 	local texts = {}
 	do
-		-- the title, then the header buttons (profile, keybinds, close) over the drawn ones.
-		-- The profile link takes the player's name.
+		-- the title, then the header buttons (profile, keybinds, close) over the drawn ones
 		TR.style{options = function(text)
 			return "<textformat tabstops='[273,303,333]'><font size='18'><b>"
-				.. string.gsub(text, "%%", "%%%%") .. "</b></font><font size='16'>"
-				.. "\t<a href='event:profile:%s'>    </a>"
-				.. "\t<a href='event:hotkeys'>    </a>"
-				.. "\t<a href='event:option:close'>    </a></font></textformat>"
+				.. text .. "</b></font><font size='16'>"
+				.. "\t<a href='event:profile'>    </a>"
+				.. "\t<a href='event:option_hotkeys'>    </a>"
+				.. "\t<a href='event:option_close'>    </a></font></textformat>"
 		end}
 		-- The rows' links, the switch then the label from x 66.
 		-- 12px lines with leading 24 match the 38.6px rows (bigger fonts are drawn bigger in some clients).
 		texts.labels = TR.derive(labels, function(...)
 			local lines = {}
 			for row = 1, #labels do
-				lines[row] = "<a href='event:option:" .. row .. "'>\t" .. select(row, ...) .. string.rep(" ", 20) .. "</a>"
+				lines[row] = "<a href='event:option_toggle:" .. row .. "'>\t" .. select(row, ...) .. string.rep(" ", 20) .. "</a>"
 			end
 			-- a click below the last line goes to it, so the empty row gets a line with no link
 			lines[#labels + 1] = " "
@@ -45,7 +44,7 @@ do
 		if not file then return end
 		local layer = self.layer
 		layers.setImage(layer, player, 1, BACKGROUND, ":1", X, Y, 1)
-		layers.setText(layer, player, ids.header, TR.get("options", player, player), X + 10, Y + 7, 360, 30)
+		layers.setText(layer, player, ids.header, TR.get("options", player), X + 10, Y + 7, 360, 30)
 		layers.setText(layer, player, ids.labels, TR.get(texts.labels, player), X + 21, Y + 57, 345, 310)
 		-- knobs 2px inside the switches, 38.6px apart
 		for row = 1, #labels do
@@ -80,24 +79,19 @@ do
 		end,
 	}
 
-	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-		if not OptionsInterface.open[player] then return end
+	onClick("option_close", function(player)
+		OptionsInterface:remove(player)
+	end, {window = OptionsInterface})
 
-		if action ~= "option" then return end
-		if args == "close" then
-			OptionsInterface:remove(player)
-			return
-		end
-
-		local row = tonumber(args)
+	onClick("option_toggle", function(player, row)
 		local file = players_file[player]
-		if not row or not labels[row] or not file then return end
+		if not labels[row] then return end
 
 		local on = not isOn(file, row)
 		if row == SET.qwerty then
 			setLayout(player, on)
 		elseif row == 7 then
-			eventParsedTextAreaCallback(0, player, "prof_maps", on and "private" or "public")
+			Profile.privateMaps(player, on)
 		else
 			file.settings[row] = on and 1 or 0
 			if effects[row] then
@@ -105,5 +99,5 @@ do
 			end
 		end
 		OptionsInterface:update(player)
-	end)
+	end, {window = OptionsInterface, number = true})
 end

@@ -612,40 +612,44 @@ do
       end
     end)
 
-    onEvent("TextAreaCallback", function(id, player, event)
-      -- a client can send these at any time: only while the ritual's UI is up
-      if halloween.state ~= DEPOSIT or not halloween.cauldron.active then return end
-      if not halloween_cauldron.isOpen(player) then return end
+    -- a client can send these at any time: only while the ritual's UI is up
+    local function cauldronOpen(player)
+      return halloween.state == DEPOSIT and halloween.cauldron.active and halloween_cauldron.isOpen(player)
+    end
 
-      if event == "cauldron_clear_all" then
-        halloween_cauldron.clearAll(player)
+    onClick("cauldron_clear_all", function(player)
+      if not cauldronOpen(player) then return end
+      halloween_cauldron.clearAll(player)
+    end)
+
+    onClick("cauldron_add_all", function(player)
+      if not cauldronOpen(player) then return end
+      halloween_cauldron.addAll(player)
+    end)
+
+    onClick("cauldron_ready", function(player)
+      if not cauldronOpen(player) then return end
+      if not checkCooldown(player, "cauldron_ready", 1000) then return end
+      if not halloween_cauldron.hasDeposits(player) then
         return
-      elseif event == "cauldron_add_all" then
-        halloween_cauldron.addAll(player)
-        return
-      elseif event == "cauldron_ready" then
-        if not checkCooldown(player, "cauldron_ready", 1000) then return end
-        if not halloween_cauldron.hasDeposits(player) then
-          return
-        end
-        
-        if halloween.cauldron.ready[player] then
-          halloween.cauldron.ready[player] = nil
-          halloween.cauldron.readyCount = halloween.cauldron.readyCount - 1
-          halloween_cauldron.updateReadyButton(player)
-          return
-        end
-        
-        halloween.cauldron.ready[player] = true
-        halloween.cauldron.readyCount = halloween.cauldron.readyCount + 1
+      end
+      
+      if halloween.cauldron.ready[player] then
+        halloween.cauldron.ready[player] = nil
+        halloween.cauldron.readyCount = halloween.cauldron.readyCount - 1
         halloween_cauldron.updateReadyButton(player)
-        
-        if halloween.cauldron.depositCount > 0 and halloween.cauldron.readyCount == halloween.cauldron.depositCount then
-          local remaining = halloween.cauldron.endTime - os.time()
-          if math.floor(remaining / 1000) > 15 then
-            halloween.cauldron.endTime = os.time() + 15000
-            tfm.exec.setGameTime(15)
-          end
+        return
+      end
+      
+      halloween.cauldron.ready[player] = true
+      halloween.cauldron.readyCount = halloween.cauldron.readyCount + 1
+      halloween_cauldron.updateReadyButton(player)
+      
+      if halloween.cauldron.depositCount > 0 and halloween.cauldron.readyCount == halloween.cauldron.depositCount then
+        local remaining = halloween.cauldron.endTime - os.time()
+        if math.floor(remaining / 1000) > 15 then
+          halloween.cauldron.endTime = os.time() + 15000
+          tfm.exec.setGameTime(15)
         end
       end
     end)

@@ -14,12 +14,12 @@ do
 	local state = newSessionTable()
 
 	-- the close box is 423-446 x 17-40
-	local close_link = "<font size='22'><a href='event:npc:close'>   </a>"
+	local close_link = "<font size='22'><a href='event:npc_close'>   </a>"
 	-- the trade bar is 13-447 x 251-287, 43 spaces at 28 are ~430px
-	local trade_link = "<font size='28'><a href='event:npc:trade'>" .. string.rep(" ", 43) .. "</a>"
+	local trade_link = "<font size='28'><a href='event:npc_trade'>" .. string.rep(" ", 43) .. "</a>"
 	-- the << and >> boxes start at x 13 and 367 (y 299-327), 8 spaces at 28 are ~80px
 	local page_links = "<textformat tabstops='[351]'><font size='28'>"
-		.. "<a href='event:npc:prev'>        </a>\t<a href='event:npc:next'>        </a>"
+		.. "<a href='event:npc_prev'>        </a>\t<a href='event:npc_next'>        </a>"
 
 	-- a panel's amount, at its top right
 	local function amount(value, color)
@@ -82,22 +82,24 @@ do
 		end
 	end
 
-	onEvent("ParsedTextAreaCallback", function(id, player, action, cb)
-		if action ~= "npc" or not state[player] then return end
-		local page, confirm, message = state[player][1], state[player][2], state[player][3]
+	onClick("npc_close", function(player)
+		NPCInterface:remove(player)
+	end, {window = NPCInterface})
 
-		if cb == "close" then
-			NPCInterface:remove(player)
-		elseif cb == "trade" then
-			if not page.right_button or page.right_disabled then return end
-			-- the first click asks to confirm, the message stays
-			if not confirm then
-				NPCInterface:update(player, page, message, true)
-			elseif eventTradeNPC then
-				eventTradeNPC(player, page)
-			end
-		elseif cb == "prev" or cb == "next" then
-			local to = page[cb]
+	onClick("npc_trade", function(player)
+		local page, confirm, message = state[player][1], state[player][2], state[player][3]
+		if not page.right_button or page.right_disabled then return end
+		-- the first click asks to confirm, the message stays
+		if not confirm then
+			NPCInterface:update(player, page, message, true)
+		elseif eventTradeNPC then
+			eventTradeNPC(player, page)
+		end
+	end, {window = NPCInterface})
+
+	for _, side in next, {"prev", "next"} do
+		onClick("npc_" .. side, function(player)
+			local to = state[player][1][side]
 			if not to then return end
 			-- pick: the player's own page (a badge group's next step)
 			if to.pick then
@@ -105,6 +107,6 @@ do
 			else
 				NPCInterface:update(player, to)
 			end
-		end
-	end)
+		end, {window = NPCInterface})
+	end
 end

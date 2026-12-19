@@ -22,7 +22,7 @@ do
 	-- the Discord and GitHub boxes start at x 16 and 60 (y 238-273)
 	-- 3 spaces at 28 are ~30px and a line ~34px
 	local links = "<textformat tabstops='[44]'><font size='28'>"
-		.. "<a href='event:discord'>   </a>\t<a href='event:github'>   </a>"
+		.. "<a href='event:link:discord'>   </a>\t<a href='event:link:github'>   </a>"
 
 	AfkInterface = Window.new(function(self, player)
 		layers.setImage(self.layer, player, 1, BACKGROUND, ":1", X, Y, 1)

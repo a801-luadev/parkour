@@ -851,108 +851,113 @@ do
 		end
 		onEvent("PlayerDataUpdated", barChanged)
 
-		onEvent("RawTextAreaCallback", function(id, player, cb)
-			if cb == "shop_ec" then
-				if ShopInterface.open[player] then
-					confirming[player] = nil
-					ShopInterface:update(player, 0, 1)
-				else
-					last[player] = 1 -- view 0, page 1
-					eventChatCommand(player, "shop")
-				end
+		onClick("shop_ec", function(player)
+			if ShopInterface.open[player] then
+				confirming[player] = nil
+				ShopInterface:update(player, 0, 1)
+			else
+				last[player] = 1 -- view 0, page 1
+				eventChatCommand(player, "shop")
+			end
+		end)
+
+		local options = {window = ShopInterface}
+		local withNumber = {window = ShopInterface, number = true}
+
+		onClick("shop_close", function(player)
+			ShopInterface:remove(player)
+		end, options)
+
+		for _, name in next, {"cart", "equipped"} do
+			local view = name == "cart" and G.CART or G.EQUIPPED
+			onClick("shop_" .. name, function(player)
+				confirming[player] = nil
+				ShopInterface:update(player, view, 1)
+			end, options)
+		end
+
+		onClick("shop_confirm", function(player)
+			local file = players_file[player]
+			if cartOf(player)._len == 0 then return end
+			if confirming[player] then
+				local args = ShopInterface.args[player]
+				checkout(player, file)
+				renderBar(player)
+				ShopInterface:update(player, args[1], args[2])
+			else
+				-- only the cart total changes
+				confirming[player] = true
+				refresh(player, {})
+			end
+		end, options)
+
+		onClick("shop_settings", function(player)
+			local view = ShopInterface.args[player][1]
+			local power = view >= 1 and view <= TAB.powers and shop_tab_to_power[view]
+			if power then
+				eventChatCommand(player, "powers " .. power)
+			end
+		end, options)
+
+		onClick("shop_prev", function(player)
+			local args = ShopInterface.args[player]
+			if args[2] > 1 then
+				ShopInterface:update(player, args[1], args[2] - 1, true)
+			end
+		end, options)
+
+		onClick("shop_next", function(player)
+			local args, list = ShopInterface.args[player], lists[player]
+			if list and args[2] * 18 < list._len then
+				ShopInterface:update(player, args[1], args[2] + 1, true)
+			end
+		end, options)
+
+		onClick("shop_view", function(player, n)
+			if n < 0 or n > G.EQUIPPED then return end
+			confirming[player] = nil
+			ShopInterface:update(player, n, 1)
+		end, withNumber)
+
+		onClick("shop_page", function(player, n)
+			local args = ShopInterface.args[player]
+			if n == args[2] then return end
+			ShopInterface:update(player, args[1], n, true)
+		end, withNumber)
+
+		-- a card's item, by its place on the page
+		local function cardItem(player, n)
+			local page, list = ShopInterface.args[player][2], lists[player]
+			if not list or n < 1 or n > 18 then return end
+			return at(list, (page - 1) * 18 + n)
+		end
+
+		onClick("shop_price", function(player, n)
+			local item, tab = cardItem(player, n)
+			if not item or not toggleCart(player, players_file[player], item, tab) then return end
+			confirming[player] = nil
+			-- the cart view's list changes; elsewhere only this card
+			local args = ShopInterface.args[player]
+			if args[1] == G.CART then
+				ShopInterface:update(player, args[1], args[2])
+			else
+				refresh(player, {n})
+			end
+		end, withNumber)
+
+		onClick("shop_label", function(player, n)
+			local item, tab = cardItem(player, n)
+			if not item or not clickLabel(player, players_file[player], item, tab) then return end
+			-- the equipped view's list changes; elsewhere the page's cards
+			-- (the power equipped before, a tab's default, a tester's
+			-- pick it replaced): only the changed ones make game calls
+			local args = ShopInterface.args[player]
+			if args[1] == G.EQUIPPED then
+				ShopInterface:update(player, args[1], args[2])
 				return
 			end
-
-			if not ShopInterface.open[player] then return end
-			local args = ShopInterface.args[player]
-			local view, page = args[1], args[2]
-
-			if cb == "shop_close" then
-				ShopInterface:remove(player)
-
-			elseif cb == "shop_cart" or cb == "shop_equipped" then
-				confirming[player] = nil
-				ShopInterface:update(player, cb == "shop_cart" and G.CART or G.EQUIPPED, 1)
-
-			elseif cb == "shop_confirm" then
-				local file = players_file[player]
-				if not file or cartOf(player)._len == 0 then return end
-				if confirming[player] then
-					checkout(player, file)
-					renderBar(player)
-					ShopInterface:update(player, view, page)
-				else
-					-- only the cart total changes
-					confirming[player] = true
-					refresh(player, {})
-				end
-
-			elseif cb == "shop_settings" then
-				local power = view >= 1 and view <= TAB.powers and shop_tab_to_power[view]
-				if power then
-					eventChatCommand(player, "powers " .. power)
-				end
-
-			elseif cb == "shop_prev" then
-				if page > 1 then
-					ShopInterface:update(player, view, page - 1, true)
-				end
-
-			elseif cb == "shop_next" then
-				local list = lists[player]
-				if list and page * 18 < list._len then
-					ShopInterface:update(player, view, page + 1, true)
-				end
-			end
-		end)
-
-		onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-			if string.sub(action, 1, 5) ~= "shop_" or not ShopInterface.open[player] then return end
-			local file = players_file[player]
-			local n = tonumber(args)
-			if not file or not n or n % 1 ~= 0 then return end
-			local state = ShopInterface.args[player]
-			local view, page = state[1], state[2]
-
-			if action == "shop_view" then
-				if n < 0 or n > G.EQUIPPED then return end
-				confirming[player] = nil
-				ShopInterface:update(player, n, 1)
-
-			elseif action == "shop_page" then
-				if n == page then return end
-				ShopInterface:update(player, view, n, true)
-
-			elseif action == "shop_price" or action == "shop_label" then
-				local list = lists[player]
-				local index = (page - 1) * 18 + n
-				if not list or n < 1 or n > 18 then return end
-				local item, tab = at(list, index)
-				if not item then return end
-
-				if action == "shop_price" then
-					if not toggleCart(player, file, item, tab) then return end
-					confirming[player] = nil
-					-- the cart view's list changes; elsewhere only this card
-					if view == G.CART then
-						ShopInterface:update(player, view, page)
-					else
-						refresh(player, {n})
-					end
-					return
-				end
-
-				if not clickLabel(player, file, item, tab) then return end
-				-- the equipped view's list changes; elsewhere the page's cards
-				-- (the power equipped before, a tab's default, a tester's
-				-- pick it replaced): only the changed ones make game calls
-				if view == G.EQUIPPED then
-					ShopInterface:update(player, view, page)
-					return
-				end
-				refresh(player, ALL_CARDS)
-			end
-		end)
+			refresh(player, ALL_CARDS)
+		end, withNumber)
 	end
 	init()
 end

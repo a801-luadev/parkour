@@ -33,7 +33,6 @@ hotkeys = {
 	},
 }
 interfaces_ordered = {_count = 0}
-profile_request = {}
 update_at = 0
 online_staff = {
 	next_request = 0,
@@ -73,19 +72,70 @@ function anyInterfaceOpen(player)
 	return Window.anyOpen(player)
 end
 
-function checkProfileRequest(player, data)
-	local requesters = profile_request[player]
-	if not requesters then return end
-	profile_request[player] = nil
+do
+	-- player -> who asked for their profile while it loads
+	local requests = {}
 
-	for requester in next, requesters do
-		if Profile.open[requester] then
-			Profile:update(requester, player, data)
+	local function showTo(player, profile, data)
+		if Profile.open[player] then
+			Profile:update(player, profile, data)
 		else
-			closeAllInterfaces(requester)
-			Profile:show(requester, player, data)
+			closeAllInterfaces(player)
+			Profile:show(player, profile, data)
 		end
 	end
+
+	-- a player's profile (the name as typed), or with no name the player's own
+	function showProfile(player, name)
+		if not checkCooldown(player, "interfaceTrigger", 500) then return end
+		if not name then return showTo(player, player) end
+
+		local request = capitalize(name)
+		if not string.find(request, "#", 1, true) then
+			request = request .. "#0000"
+		end
+
+		if channels[request] then
+			return TR.chat("cant_load_bot_profile", player)
+		end
+
+		if players_file[request] then
+			showTo(player, request)
+		else
+			if not requests[request] then
+				requests[request] = {}
+			end
+			requests[request][player] = true
+			requestPlayerData(request, PDATA_FULL)
+		end
+	end
+
+	onEvent("OutPlayerDataParsed", function(player, data)
+		local requesters = requests[player]
+		if not requesters then return end
+		requests[player] = nil
+
+		for requester in next, requesters do
+			showTo(requester, player, data)
+		end
+	end)
+
+	onEvent("PlayerDataTimeout", function(player, kind)
+		if kind ~= PDATA_FULL then return end
+
+		local requesters = requests[player]
+		if not requesters then return end
+		requests[player] = nil
+
+		for requester in next, requesters do
+			TR.chat("cant_load_profile", requester, player)
+		end
+	end)
+
+	newCmd({ name = {"profile", "p"},
+		fn = function(player, args)
+			showProfile(player, args[1])
+		end })
 end
 
 function toggleInterface(interface, player, arg1, arg2, arg3, arg4)
@@ -203,20 +253,6 @@ onEvent("Keyboard", function(player, key, down, x, y)
 		toggleInterface(hotkey.interface, player)
 	else
 		hotkey.fn(player)
-	end
-end)
-
-onEvent("TextAreaCallback", function(id, player, callback)
-	if not checkCooldown(player, "tacallback", 500) then return end
-
-	if not players_file[player] then return end
-
-	local position = string.find(callback, ":", 1, true)
-	local action, args
-	if not position then
-		eventRawTextAreaCallback(id, player, callback)
-	else
-		eventParsedTextAreaCallback(id, player, string.sub(callback, 1, position - 1), string.sub(callback, position + 1))
 	end
 end)
 
@@ -355,68 +391,6 @@ newCmd({ name = "hide",
 		savePlayerData(player)
 	end })
 
-newCmd({ name = "track",
-	perm = "use_tracker",
-	fn = function(player, args)
-		if args[1] == "reset" then
-			PowerTracker:place(player)
-			return
-		end
-		local x, y = tonumber(args[1]), tonumber(args[2])
-		if x and y and x == x and y == y then -- not nan
-			PowerTracker:place(player, x, y)
-			return
-		end
-
-		if PowerTracker.open[player] then
-			-- moved off screen: the command closes it
-			PowerTracker:remove(player)
-			return
-		end
-
-		closeAllInterfaces(player)
-		PowerTracker:show(player, used_powers)
-	end })
-
-newCmd({ name = {"profile", "p"},
-	fn = function(player, args)
-		if not checkCooldown(player, "interfaceTrigger", 500) then return end
-
-		if args._len == 0 then
-			if Profile.open[player] then
-				Profile:update(player, player)
-			else
-				closeAllInterfaces(player)
-				Profile:show(player, player)
-			end
-
-		else
-			local request = capitalize(args[1])
-			if not string.find(request, "#", 1, true) then
-				request = request .. "#0000"
-			end
-
-			if channels[request] then
-				return TR.chat("cant_load_bot_profile", player)
-			end
-
-			if players_file[request] then
-				if Profile.open[player] then
-					Profile:update(player, request)
-				else
-					closeAllInterfaces(player)
-					Profile:show(player, request)
-				end
-			else
-				if not profile_request[request] then
-					profile_request[request] = {}
-				end
-				profile_request[request][player] = true
-				requestPlayerData(request, PDATA_FULL)
-			end
-		end
-	end })
-
 onEvent("GameStart", function()
 	tfm.exec.disableMinimalistMode(true)
 end)
@@ -450,86 +424,16 @@ onEvent("PollVote", function(player, button)
 	end
 end)
 
-onEvent("RawTextAreaCallback", function(id, player, callback)
-	if callback == "settings" then
-		toggleInterface(OptionsInterface, player)
-	elseif callback == "help_button" then
-		toggleInterface(HelpInterface, player)
-	elseif callback == "powers" then
-		toggleInterface(KeybindsInterface, player)
-	elseif callback == "hotkeys" then
-		toggleInterface(KeybindsInterface, player, "hotkeys")
-	elseif callback == "hideprofile" then
-		Profile:remove(player)
-	elseif callback == "shop_button" then
-		toggleInterface(ShopInterface, player)
-	elseif callback == "quests_button" then
-		toggleInterface(QuestsInterface, player)
-	elseif callback == "leaderboard_button" then
-		toggleInterface(LeaderboardInterface, player)
-	elseif callback == "report_button" then
-		toggleInterface(ReportInterface, player)
-	elseif callback == "freeze" then
-		if not victory[player] then return end
-		tfm.exec.freezePlayer(player, true, true)
-	end
-end)
+-- the top buttons (interfaces/game.lua)
+onClick("menu_options", function(player) toggleInterface(OptionsInterface, player) end)
+onClick("menu_help", function(player) toggleInterface(HelpInterface, player) end)
+onClick("menu_powers", function(player) toggleInterface(KeybindsInterface, player) end)
+onClick("menu_shop", function(player) toggleInterface(ShopInterface, player) end)
+onClick("menu_quests", function(player) toggleInterface(QuestsInterface, player) end)
+onClick("menu_report", function(player) toggleInterface(ReportInterface, player) end)
 
-onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-	if action == "emote" then
-		local emote = tonumber(args)
-		if not emote then return end
-
-		tfm.exec.playEmote(player, emote)
-	elseif action == "profile" then
-		if not checkCooldown(player, "clickprofile", 2000) then return end
-		eventChatCommand(player, "profile " .. args)
-	elseif action == "showpow" then
-		if perms[player] and perms[player].use_tracker then
-			if not checkCooldown(player, "showpow", 500) then return end
-			local x, y, id, pcid, power = args:match("(%d+):(%d+):(%d+):(%d+):([%w_]+)")
-			id = tonumber(id)
-			pcid = tonumber(pcid)
-			if not x or not y or not id or not pcid then return end
-			addNewTimer(
-				1000,
-				tfm.exec.removeImage,
-				tfm.exec.addImage("img@19aea039025", "!9999", x, y, player, 1, 1, 0, 1, 0.5, 0.5),
-				true
-			)
-			local cols = power_users[power]
-			if cols then
-				cols = cols[id]
-			else
-				cols = power_collisions[id]
-			end
-			if power_collisions._id == pcid and cols then
-				PowerTracker:showTouched(player, cols)
-				local list, len = {}, 0
-				for name, nohelp in next, cols do
-					len = 1 + len
-					list[len] = nohelp == true and name or ('<R>' .. name .. '</R>')
-				end
-				if len > 0 then
-					sendChatFmt("Players that touched %s #%s:", player, power, id)
-					printList(list, 10, len, player)
-				else
-					sendChatFmt("No players has touched %s #%s", player, power, id)
-				end
-			end
-		end
-	elseif action == "change_quest" then
-		if not checkCooldown(player, "change_quest", 5000) then return end
-
-		local data = players_file[player]
-		if not data then return end
-
-		local index = math.floor(tonumber(args) or 0)
-
-		if Quests.skip(player, data, index) then
-			QuestsInterface:update(player, index > 4 and 2 or 1, data)
-		end
-	end
+onClick("option_hotkeys", function(player)
+	toggleInterface(KeybindsInterface, player, "hotkeys")
 end)
 
 onEvent("NewPlayer", function(player)
@@ -596,20 +500,6 @@ onEvent("PlayerDataParsed", function(player, data)
 
 	if data.settings[SET.buttons] == 1 then
 		GameInterface:show(player)
-	end
-end)
-
-onEvent("OutPlayerDataParsed", checkProfileRequest)
-
-onEvent("PlayerDataTimeout", function(player, kind)
-	if kind ~= PDATA_FULL then return end
-
-	local requesters = profile_request[player]
-	if not requesters then return end
-	profile_request[player] = nil
-
-	for requester in next, requesters do
-		TR.chat("cant_load_profile", requester, player)
 	end
 end)
 

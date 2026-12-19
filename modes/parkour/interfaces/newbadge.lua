@@ -20,7 +20,7 @@ do
 
 	-- spaces in a big font, over the whole window: the link is the click area
 	local line = string.rep(" ", 16) .. "\n"
-	local close_text = "<a href='event:close_badge'><font size='40'>" .. string.rep(line, 5) .. "</font></a>"
+	local close_text = "<a href='event:badge_close'><font size='40'>" .. string.rep(line, 5) .. "</font></a>"
 
 	function NewBadgeInterface:draw(player, group, badge)
 		layers.setImage(layer, player, 1, BACKGROUND, ":1", X, Y, 1)
@@ -45,9 +45,7 @@ do
 		end
 	end
 
-	onEvent("RawTextAreaCallback", function(id, player, cb)
-		if cb == "close_badge" then
-			NewBadgeInterface:remove(player)
-		end
-	end)
+	onClick("badge_close", function(player)
+		NewBadgeInterface:remove(player)
+	end, {window = NewBadgeInterface})
 end

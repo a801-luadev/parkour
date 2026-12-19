@@ -33,7 +33,7 @@ do
 		TR.style{
 			report_title = function(text)
 				return "<textformat tabstops='[482,512]'><font size='17' color='#F5C451'><b>" .. text
-					.. "</b></font><font size='22'>\t<a href='event:report:staff'>   </a>\t<a href='event:report:close'>   </a>"
+					.. "</b></font><font size='22'>\t<a href='event:report_staff'>   </a>\t<a href='event:report_close'>   </a>"
 			end,
 			report_window = function(text)
 				return "<font size='11' color='#D8C8B8'>" .. text
@@ -72,7 +72,7 @@ do
 	-- the boxes are 134px apart from x 12, and 14 spaces at 22 are ~108px
 	local tab_links = {}
 	for index = 1, #reasons do
-		tab_links[index] = "<a href='event:report:reason:" .. reasons[index] .. "'>              </a>"
+		tab_links[index] = "<a href='event:report_reason:" .. index .. "'>              </a>"
 	end
 	tab_links = "<textformat tabstops='[134,268,402]'><font size='22'>" .. table.concat(tab_links, "\t")
 
@@ -146,7 +146,7 @@ do
 				row = index
 				names[index] = "<font color='#4EC990'><b>" .. name .. "</b></font>"
 			else
-				names[index] = "<a href='event:report:player:" .. name .. "'>" .. name .. "</a>"
+				names[index] = "<a href='event:report_player:" .. name .. "'>" .. name .. "</a>"
 			end
 		end
 		layers.setImage(layer, player, "player", row and PLAYER_HIGHLIGHT, ":2", X + 18, Y + 165 + 25 * ((row or 1) - 1), 1)
@@ -160,9 +160,9 @@ do
 		local page_text = page .. "/" .. pages
 		local middle = math.floor(129.5 - 3.5 * #page_text + 0.5)
 		if not layers.setText(layer, player, ids.pages, "<textformat tabstops='[" .. middle .. ",241]'><font size='18'>"
-			.. (page > 1 and "<a href='event:report:page:" .. (page - 1) .. "'>   </a>" or "")
+			.. (page > 1 and "<a href='event:report_page:" .. (page - 1) .. "'>   </a>" or "")
 			.. "\t<font size='12' color='#D8C8B8'><b>" .. page_text .. "</b></font>\t"
-			.. (page < pages and "<a href='event:report:page:" .. (page + 1) .. "'>   </a>" or ""),
+			.. (page < pages and "<a href='event:report_page:" .. (page + 1) .. "'>   </a>" or ""),
 			X + 12, Y + 271, 268, 26) and sent then
 			layers.raise(layer, player, ids.pages, X + 12, Y + 271, 268, 26)
 		end
@@ -175,7 +175,7 @@ do
 		local ready = reason and selected
 		sent = layers.setText(layer, player, ids.send, TR.get(ready and texts.send or texts.send_off, player),
 			X + 370, Y + 311, 178, 24)
-		if not layers.setText(layer, player, ids.send_link, ready and "<font size='24'><a href='event:report:send'>                         </a>" or nil,
+		if not layers.setText(layer, player, ids.send_link, ready and "<font size='24'><a href='event:report_send'>                         </a>" or nil,
 			X + 368, Y + 303, 182, 36) and sent then
 			layers.raise(layer, player, ids.send_link, X + 368, Y + 303, 182, 36)
 		end
@@ -183,31 +183,37 @@ do
 		state[player] = nil
 	end)
 
-	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-		if action ~= "report" or not ReportInterface.open[player] then return end
-		local current = state[player]
-		local kind, value = string.match(args, "^(%a+):(.+)$")
-		kind = kind or args
+	onClick("report_close", function(player)
+		ReportInterface:remove(player)
+	end, {window = ReportInterface})
 
-		if kind == "close" then
-			ReportInterface:remove(player)
-		elseif kind == "staff" then
-			eventChatCommand(player, "staff")
-		elseif kind == "send" then
-			if not current[1] or not current[2] then return end
-			eventChatCommand(player, "report " .. current[2] .. " " .. current[1])
-			ReportInterface:remove(player)
-		elseif kind == "reason" then
-			if not ReportValidReasons[value] or value == current[1] then return end
-			ReportInterface:update(player, value, current[2], current[3])
-		elseif kind == "player" then
-			if not reportable(player, value) or value == current[2] then return end
-			ReportInterface:update(player, current[1], value, current[3])
-		elseif kind == "page" then
-			value = tonumber(value)
-			if not value or value == current[3] then return end
-			-- a page change drops the picked player, who'd be off the page
-			ReportInterface:update(player, current[1], nil, value)
-		end
-	end)
+	onClick("report_staff", function(player)
+		eventChatCommand(player, "staff")
+	end, {window = ReportInterface})
+
+	onClick("report_send", function(player)
+		local current = state[player]
+		if not current[1] or not current[2] then return end
+		eventChatCommand(player, "report " .. current[2] .. " " .. current[1])
+		ReportInterface:remove(player)
+	end, {window = ReportInterface})
+
+	onClick("report_reason", function(player, index)
+		local current, reason = state[player], reasons[index]
+		if not reason or reason == current[1] then return end
+		ReportInterface:update(player, reason, current[2], current[3])
+	end, {window = ReportInterface, number = true})
+
+	onClick("report_player", function(player, name)
+		local current = state[player]
+		if not name or not reportable(player, name) or name == current[2] then return end
+		ReportInterface:update(player, current[1], name, current[3])
+	end, {window = ReportInterface})
+
+	onClick("report_page", function(player, page)
+		local current = state[player]
+		if page == current[3] then return end
+		-- a page change drops the picked player, who'd be off the page
+		ReportInterface:update(player, current[1], nil, page)
+	end, {window = ReportInterface, number = true})
 end

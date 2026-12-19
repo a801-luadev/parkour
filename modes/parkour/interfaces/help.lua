@@ -21,11 +21,18 @@ do
 		{"rules5", "tab_ban"},
 	}
 	local rows = {} -- [page] = {menu or sub, index}
+	local pages = {} -- every page, numbered: help_page's argument
 	for index = 1, #menu do
 		rows[menu[index][1]] = {menu, index}
+		pages[#pages + 1] = menu[index][1]
 	end
 	for index = 1, #sub do
 		rows[sub[index][1]] = {sub, index}
+		pages[#pages + 1] = sub[index][1]
+	end
+	local pageNumber = {}
+	for index = 1, #pages do
+		pageNumber[pages[index]] = index
 	end
 
 	-- builder.py replaces the placeholder with the build's version
@@ -49,8 +56,8 @@ do
 			end
 			-- the tab before the label makes the icon part of the link, the spaces after it the rest of the row
 			lines[index] = string.format(
-				"<a href='event:help_page:%s'>\t<font color='%s'>%s</font>%s</a>",
-				list[index][1],
+				"<a href='event:help_page:%d'>\t<font color='%s'>%s</font>%s</a>",
+				pageNumber[list[index][1]],
 				list[index][1] == page and "#FFFFFF" or "#BDB3D6",
 				label,
 				string.rep(" ", 12)
@@ -115,18 +122,15 @@ do
 		-- Its margin keeps the lines left of the X's notch.
 		layers.setText(layer, player, ids.page, TR.get(texts.page[page], player), X + 150, Y + 12, 612, 352)
 		-- the X box is 767-790, 9-33
-		layers.setText(layer, player, ids.close, "<a href='event:close_help'><font size='18'>     </font></a>", X + 765, Y + 8, 28, 26)
+		layers.setText(layer, player, ids.close, "<a href='event:help_close'><font size='18'>     </font></a>", X + 765, Y + 8, 28, 26)
 	end)
 
-	onEvent("RawTextAreaCallback", function(id, player, cb)
-		if cb == "close_help" then
-			if not checkCooldown(player, "close_help", 500) then return end
-			HelpInterface:remove(player)
-		end
-	end)
+	onClick("help_close", function(player)
+		HelpInterface:remove(player)
+	end, {window = HelpInterface})
 
-	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-		if action ~= "help_page" or not rows[args] then return end
-		HelpInterface:update(player, args)
-	end)
+	onClick("help_page", function(player, index)
+		if not pages[index] then return end
+		HelpInterface:update(player, pages[index])
+	end, {window = HelpInterface, number = true})
 end

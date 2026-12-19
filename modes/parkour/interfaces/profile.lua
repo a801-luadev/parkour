@@ -1,6 +1,6 @@
 -- the map count's line: colour and help link
 TR.style{
-	private_maps = {"<bl>", " <a href='event:_help:private_maps'><j>[?]</j></a></bl>\n"},
+	private_maps = {"<bl>", " <a href='event:profile_help:private_maps'><j>[?]</j></a></bl>\n"},
 }
 
 do
@@ -68,7 +68,7 @@ do
 	-- the stats and your own map count's switch
 	local function switch(to)
 		return function(text)
-			return "<a href='event:prof_maps:" .. to .. "'><j>[" .. text .. "]</j></a>"
+			return "<a href='event:profile_maps:" .. to .. "'><j>[" .. text .. "]</j></a>"
 		end
 	end
 	TR.style{
@@ -106,7 +106,7 @@ do
 		for index = 1, #badges do
 			if hasBadge(file, index) then
 				count = count + 1
-				line[#line + 1] = "<a href='event:big_badge:" .. index .. "'>   </a>"
+				line[#line + 1] = "<a href='event:profile_badge:" .. index .. "'>   </a>"
 				if count % columns == 0 then
 					lines[#lines + 1] = table.concat(line, "\t")
 					line = {}
@@ -213,7 +213,7 @@ do
 		-- the described badge's help text, left of its big image
 		layers.setText(layer, player, ids.info, infoText(player, profile, data, group), X + 175, Y + 261, 205, 100)
 		-- the X box is 459-486, 13-40
-		layers.setText(layer, player, ids.close, "<a href='event:hideprofile'><font size='50'>   </font></a>", X + 454, Y + 8, 37, 37)
+		layers.setText(layer, player, ids.close, "<a href='event:profile_close'><font size='50'>   </font></a>", X + 454, Y + 8, 37, 37)
 	end, function(self, player)
 		shown[player] = nil
 		if unsaved[player] then
@@ -240,46 +240,50 @@ do
 		end
 	end
 
-	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-		if action == "big_badge" then
-			if not Profile.open[player] then return end
-			if not checkCooldown(player, "big_badge", 500) then return end
-			local group = tonumber(args)
-			local profile, data = shown[player][1], shown[player][2]
-			if not group or not hasBadge(data or players_file[profile], group) then
-				return
-			end
-
-			-- own profile: the clicked badge is shown with F2, the chosen one
-			-- clicked again goes back to random
-			if profile == player and players_file[player] then
-				local file = players_file[player]
-				if emoteBadge(player) == group then
-					file.be = nil
-				else
-					file.be = group
-				end
-				unsaved[player] = true
-			end
-			-- the layer sends only what changed: the info, big badge and highlighter
-			Profile:draw(player, profile, data, group)
-		elseif action == "prof_maps" then
-			if not checkCooldown(player, "mapsToggle", 500) then return end
-			if not players_file[player] then return end
-
-			if args == "public" then
-				players_file[player].private_maps = nil
-			else
-				players_file[player].private_maps = true
-			end
-
-			savePlayerData(player)
-
-			-- only the stats change: the layer sends only them
-			local args = Profile.open[player] and shown[player]
-			if args and args[1] == player then
-				Profile:draw(player, args[1], args[2], args[3])
-			end
+	onClick("profile_badge", function(player, group)
+		local profile, data = shown[player][1], shown[player][2]
+		if not hasBadge(data or players_file[profile], group) then
+			return
 		end
+
+		-- own profile: the clicked badge is shown with F2, the chosen one
+		-- clicked again goes back to random
+		if profile == player and players_file[player] then
+			local file = players_file[player]
+			if emoteBadge(player) == group then
+				file.be = nil
+			else
+				file.be = group
+			end
+			unsaved[player] = true
+		end
+		-- the layer sends only what changed: the info, big badge and highlighter
+		Profile:draw(player, profile, data, group)
+	end, {window = Profile, number = true})
+
+	-- the player's map count hidden from others (the profile's switch, options)
+	function Profile.privateMaps(player, private)
+		players_file[player].private_maps = private or nil
+		savePlayerData(player)
+
+		-- only the stats change: the layer sends only them
+		local args = Profile.open[player] and shown[player]
+		if args and args[1] == player then
+			Profile:draw(player, args[1], args[2], args[3])
+		end
+	end
+
+	onClick("profile_maps", function(player, to)
+		Profile.privateMaps(player, to ~= "public")
+	end)
+
+	onClick("profile_close", function(player)
+		Profile:remove(player)
+	end)
+
+	-- a player's profile, or with no name the clicker's own
+	onClick("profile", function(player, name)
+		if not checkCooldown(player, "clickprofile", 2000) then return end
+		showProfile(player, name)
 	end)
 end

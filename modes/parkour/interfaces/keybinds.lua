@@ -27,6 +27,15 @@ do
 		ids.rows[row] = allocateId("textarea")
 	end
 
+	-- every key drawn, numbered across the rows: kb_key's argument
+	local keyList, firstKey = {}, {}
+	for row = 1, #keyboard.rows do
+		firstKey[row] = #keyList
+		for index = 1, #keyboard.rows[row] do
+			keyList[#keyList + 1] = keyboard.rows[row][index]
+		end
+	end
+
 	-- the slots each mode lists (1 powers, with their extras, 2 hotkeys)
 	local lists = {{}, {}}
 	-- [layout][code] = the key, to find a slot's key in the window
@@ -94,7 +103,7 @@ do
 			stops[index] = key[1] - KEYS_X + 1
 			cells[index] = {
 				code,
-				"\t" .. (code and "<a href='event:kb:key:" .. row .. ":" .. index .. "'>" or "") .. "<font size='" .. size .. "' color='",
+				"\t" .. (code and "<a href='event:kb_key:" .. (firstKey[row] + index) .. "'>" or "") .. "<font size='" .. size .. "' color='",
 				"'>" .. label .. (code and "</a>" or ""),
 			}
 		end
@@ -122,22 +131,20 @@ do
 			return "<font color='" .. (layout == this and "#ffffff" or "#6b7a90") .. "'>" .. text .. "</font>"
 		end
 		return "<textformat tabstops='[4,58,113,143]'><font size='16'>"
-			.. "\t<a href='event:kb:qwerty'><font size='9'><b>" .. name("QWERTY", 1) .. "</b></font></a>"
-			.. "\t<a href='event:kb:azerty'><font size='9'><b>" .. name("AZERTY", 2) .. "</b></font></a>"
-			.. "\t<a href='event:kb:none'>    </a>\t<a href='event:kb:default'>    </a>"
+			.. "\t<a href='event:kb_qwerty'><font size='9'><b>" .. name("QWERTY", 1) .. "</b></font></a>"
+			.. "\t<a href='event:kb_azerty'><font size='9'><b>" .. name("AZERTY", 2) .. "</b></font></a>"
+			.. "\t<a href='event:kb_none'>    </a>\t<a href='event:kb_default'>    </a>"
 			.. "</font></textformat>"
 	end
 
-	local function buttonsText(player)
-		return "<textformat tabstops='[30,60]'><font size='16'>"
-			.. "<a href='event:profile:" .. player .. "'>    </a>"
-			.. "\t<a href='event:kb:options'>    </a>\t<a href='event:kb:close'>    </a>"
-			.. "</font></textformat>"
-	end
+	local BUTTONS_TEXT = "<textformat tabstops='[30,60]'><font size='16'>"
+		.. "<a href='event:profile'>    </a>"
+		.. "\t<a href='event:kb_options'>    </a>\t<a href='event:kb_close'>    </a>"
+		.. "</font></textformat>"
 
 	-- the mode switch (23px lines) and the scroll buttons (about 50px)
-	local SIDE_TEXT = "<font size='19'><a href='event:kb:mode:1'>    </a>\n<a href='event:kb:mode:2'>    </a></font>\n"
-		.. "<font size='46'><a href='event:kb:up'>  </a></font>\n<font size='41'><a href='event:kb:down'>  </a></font>"
+	local SIDE_TEXT = "<font size='19'><a href='event:kb_mode:1'>    </a>\n<a href='event:kb_mode:2'>    </a></font>\n"
+		.. "<font size='46'><a href='event:kb_up'>  </a></font>\n<font size='41'><a href='event:kb_down'>  </a></font>"
 
 	-- 2 rows of 9 cells, 83px apart, 71px rows (56px lines and leading 3)
 	local function gridText(count, first)
@@ -147,7 +154,7 @@ do
 			for cell = 1, CELLS do
 				local index = first + row * CELLS + cell
 				parts[cell] = (cell > 1 and "\t" or "")
-					.. (index <= count and "<a href='event:kb:cell:" .. index .. "'>    </a>" or "    ")
+					.. (index <= count and "<a href='event:kb_cell:" .. index .. "'>    </a>" or "    ")
 			end
 			lines[row + 1] = table.concat(parts)
 		end
@@ -302,7 +309,7 @@ do
 		setText(layer, player, ids.stats, statsText(player, file), X + 16, Y + 144, 240, 60)
 
 		setText(layer, player, ids.toolbar, toolbarText(layout), X + KEYS_X - 2, Y + 14, 170, 24)
-		setText(layer, player, ids.buttons, buttonsText(player), X + 705, Y + 9, 90, 24)
+		setText(layer, player, ids.buttons, BUTTONS_TEXT, X + 705, Y + 9, 90, 24)
 		setText(layer, player, ids.status, status[player] and "<font size='10'>" .. status[player] .. "</font>" or nil,
 			X + 450, Y + 15, 250, 28)
 
@@ -328,69 +335,85 @@ do
 		return key and keyboard.pick(key[3], layout) or tostring(code)
 	end
 
-	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-		if action ~= "kb" or not KeybindsInterface.open[player] then return end
-		local file = players_file[player]
-		if not file then return end
+	local options = {window = KeybindsInterface}
+	local withNumber = {window = KeybindsInterface, number = true}
 
-		local m = mode[player] or 1
-		local list = lists[m]
-		local slot = list[selected[player] or 1]
-		local label = TR.get(keySlots[slot].label, player)
-		local layout = layoutOf(file)
-		local what, a, b = args:match("^(%a+):?(%d*):?(%d*)$")
+	onClick("kb_close", function(player)
+		KeybindsInterface:remove(player)
+	end, options)
 
-		if what == "close" then
-			KeybindsInterface:remove(player)
-			return
-		elseif what == "options" then
-			toggleInterface(OptionsInterface, player)
-			return
-		elseif what == "qwerty" or what == "azerty" then
-			setLayout(player, what == "qwerty")
+	onClick("kb_options", function(player)
+		toggleInterface(OptionsInterface, player)
+	end, options)
+
+	for _, name in next, {"qwerty", "azerty"} do
+		onClick("kb_" .. name, function(player)
+			setLayout(player, name == "qwerty")
 			changed[player] = true
-		elseif what == "mode" then
-			m = tonumber(a)
-			if not lists[m] then return end
-			mode[player], selected[player], scroll[player] = m, 1, 0
-		elseif what == "cell" then
-			local index = tonumber(a)
-			if not index or not list[index] then return end
-			choose(player, list, index)
-		elseif what == "up" or what == "down" then
-			local rows = math.ceil(#list / CELLS)
-			scroll[player] = math.max(0, math.min(rows - 2, (scroll[player] or 0) + (what == "up" and -1 or 1)))
-		elseif what == "none" or what == "default" or what == "key" then
-			local value
-			if what == "key" then
-				local key = keyboard.rows[tonumber(a)] and keyboard.rows[tonumber(a)][tonumber(b)]
-				value = key and keyboard.pick(key[4], layout)
-				if not value then return end
-				-- the slot's key again: no key
-				if keyOf(player, slot) == value then value = 0 end
-			else
-				value = what == "none" and 0 or 1
-			end
-			local done, holder = setKey(player, slot, value)
-			if not done then return end
-			changed[player] = true
-			local code = keyOf(player, slot)
-			local lines = {}
-			if holder then
-				lines[1] = TR.get("key_taken", player,
-					keyName(code, layout), TR.get(keySlots[holder].label, player))
-			end
-			if not code then
-				lines[#lines + 1] = TR.get("key_unset", player, label)
-			elseif value == 1 then
-				lines[#lines + 1] = TR.get("key_default", player, label, keyName(code, layout))
-			end
-			status[player] = lines[1] and table.concat(lines, "\n")
-		else
-			return
-		end
+			KeybindsInterface:update(player)
+		end, options)
+	end
+
+	onClick("kb_mode", function(player, m)
+		if not lists[m] then return end
+		mode[player], selected[player], scroll[player] = m, 1, 0
 		KeybindsInterface:update(player)
-	end)
+	end, withNumber)
+
+	onClick("kb_cell", function(player, index)
+		local list = lists[mode[player] or 1]
+		if not list[index] then return end
+		choose(player, list, index)
+		KeybindsInterface:update(player)
+	end, withNumber)
+
+	for _, side in next, {"up", "down"} do
+		onClick("kb_" .. side, function(player)
+			local rows = math.ceil(#lists[mode[player] or 1] / CELLS)
+			scroll[player] = math.max(0, math.min(rows - 2, (scroll[player] or 0) + (side == "up" and -1 or 1)))
+			KeybindsInterface:update(player)
+		end, options)
+	end
+
+	-- the selected slot's key: value 0 none, 1 default, else a key code
+	local function setSlotKey(player, value)
+		local slot = lists[mode[player] or 1][selected[player] or 1]
+		local label = TR.get(keySlots[slot].label, player)
+		local layout = layoutOf(players_file[player])
+		-- the slot's key again: no key
+		if value > 1 and keyOf(player, slot) == value then value = 0 end
+		local done, holder = setKey(player, slot, value)
+		if not done then return end
+		changed[player] = true
+		local code = keyOf(player, slot)
+		local lines = {}
+		if holder then
+			lines[1] = TR.get("key_taken", player,
+				keyName(code, layout), TR.get(keySlots[holder].label, player))
+		end
+		if not code then
+			lines[#lines + 1] = TR.get("key_unset", player, label)
+		elseif value == 1 then
+			lines[#lines + 1] = TR.get("key_default", player, label, keyName(code, layout))
+		end
+		status[player] = lines[1] and table.concat(lines, "\n")
+		KeybindsInterface:update(player)
+	end
+
+	onClick("kb_none", function(player)
+		setSlotKey(player, 0)
+	end, options)
+
+	onClick("kb_default", function(player)
+		setSlotKey(player, 1)
+	end, options)
+
+	onClick("kb_key", function(player, index)
+		local key = keyList[index]
+		local code = key and keyboard.pick(key[4], layoutOf(players_file[player]))
+		if not code then return end
+		setSlotKey(player, code)
+	end, withNumber)
 
 	onEvent("GameStart", function()
 		for id = 1, #powers do

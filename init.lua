@@ -30,7 +30,7 @@ local data_version = 15
 local room = tfm.get.room
 local links = {
 	-- keys here become commands (e.g. !donate)
-	-- and textarea callbacks (check chat-ui.lua)
+	-- and links, event:link:<key> (check chat-ui.lua)
 	donate = "https://a801-luadev.github.io/?redirect=parkour",
 	github = "https://github.com/a801-luadev/parkour",
 	discord = "https://discord.gg/eMmFyptwbs",

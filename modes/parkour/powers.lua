@@ -1273,6 +1273,49 @@ local function usePower(player, power, key, down, x, y, window, vx, vy, variant)
 	end
 end
 
+-- a used_powers entry (the tracker's): marks its object for the player and
+-- lists who touched it
+function showPowerTouches(player, entry)
+	if not perms[player] or not perms[player].use_tracker then return end
+	local power, x, y, id, pcid = entry[2], entry[3], entry[4], entry[5], entry[6]
+	addNewTimer(
+		1000,
+		tfm.exec.removeImage,
+		tfm.exec.addImage("img@19aea039025", "!9999", x, y, player, 1, 1, 0, 1, 0.5, 0.5),
+		true
+	)
+	local cols = power_users[power]
+	if cols then
+		cols = cols[id]
+	else
+		cols = power_collisions[id]
+	end
+	if power_collisions._id == pcid and cols then
+		PowerTracker:showTouched(player, cols)
+		local list, len = {}, 0
+		for name, nohelp in next, cols do
+			len = 1 + len
+			list[len] = nohelp == true and name or ('<R>' .. name .. '</R>')
+		end
+		if len > 0 then
+			sendChatFmt("Players that touched %s #%s:", player, power, id)
+			printList(list, 10, len, player)
+		else
+			sendChatFmt("No players has touched %s #%s", player, power, id)
+		end
+	end
+end
+
+-- snowman power
+onClick("freeze", function(player)
+	if not victory[player] then return end
+	tfm.exec.freezePlayer(player, true, true)
+end)
+
+onClick("emote", function(player, emote)
+	tfm.exec.playEmote(player, emote)
+end, {number = true})
+
 onEvent("ContactListener", function(player, id, pos)
 	local col = power_collisions[id]
 	if col and not col[player] then

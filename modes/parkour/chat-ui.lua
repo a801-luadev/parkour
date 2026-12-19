@@ -233,10 +233,11 @@ do
 		newCmd({ name = name, fn = fn })
 	end
 
-	onEvent("RawTextAreaCallback", function(id, player, callback)
-		if links[callback] then
-			tfm.exec.chatMessage("<rose>" .. links[callback], player)
-		end
+	-- event:link:<name>
+	onClick("link", function(player, name)
+		local link = name and links[name]
+		if not link then return end
+		tfm.exec.chatMessage("<rose>" .. link, player)
 	end)
 end
 
@@ -633,17 +634,10 @@ for key in next, translations.en do
 	end
 end
 
-onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-	if action == "_help" then
-		if help_lines[args] then
-			TR.chat(help_lines[args], player)
-		end
-	elseif action == "room" then
-		if args == "nohelp" then
-			tfm.exec.chatMessage("<v>[#] <d>*#parkour0nohelp", player)
-		else
-			tfm.exec.chatMessage("<v>[#] <d>" .. room.name, player)
-		end
+-- the profile's [?] links, in the translations
+onClick("profile_help", function(player, key)
+	if key and help_lines[key] then
+		TR.chat(help_lines[key], player)
 	end
 end)
 

@@ -3,12 +3,12 @@
 do
 	-- right to left: icon, its x and y, the link's x and callback
 	local buttons = {
-		{"1713705576b.png", 772, 32, 767, "settings"},
-		{"18b597a932a.png", 744, 32, 739, "shop_button"},
-		{"18c3b94e9a4.png", 714, 32, 709, "quests_button"},
-		{"17136ef539e.png", 684, 32, 679, "powers"},
-		{"17136f9eefd.png", 654, 32, 649, "help_button"},
-		{"img@1996c1e72c9", 629, 35, 624, "report_button"},
+		{"1713705576b.png", 772, 32, 767, "menu_options"},
+		{"18b597a932a.png", 744, 32, 739, "menu_shop"},
+		{"18c3b94e9a4.png", 714, 32, 709, "menu_quests"},
+		{"17136ef539e.png", 684, 32, 679, "menu_powers"},
+		{"17136f9eefd.png", 654, 32, 649, "menu_help"},
+		{"img@1996c1e72c9", 629, 35, 624, "menu_report"},
 	}
 	for index = 1, #buttons do
 		local button = buttons[index]

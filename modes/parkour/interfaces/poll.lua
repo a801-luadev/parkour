@@ -11,7 +11,7 @@ do
 	TR.style{
 		like_map = function(text)
 			return "<textformat tabstops='[370]'><font size='16' color='#F5C451'><b>" .. text
-				.. "</b></font><font size='22'>\t<a href='event:poll:close'>   </a>"
+				.. "</b></font><font size='22'>\t<a href='event:poll_close'>   </a>"
 		end,
 	}
 
@@ -21,7 +21,7 @@ do
 	-- 44 spaces at 22 are ~340px.
 	local links = {}
 	for index = 1, #buttons do
-		links[index] = "<a href='event:poll:vote:" .. index .. "'>" .. string.rep(" ", 44) .. "</a>"
+		links[index] = "<a href='event:poll_vote:" .. index .. "'>" .. string.rep(" ", 44) .. "</a>"
 	end
 	links = "<textformat leading='13'><font size='22'>" .. table.concat(links, "\n")
 
@@ -57,16 +57,13 @@ do
 		end
 	end)
 
-	onEvent("ParsedTextAreaCallback", function(id, player, action, args)
-		if action ~= "poll" or not PollInterface.open[player] then return end
+	onClick("poll_close", function(player)
+		PollInterface:remove(player)
+	end, {window = PollInterface})
 
-		if args == "close" then
-			PollInterface:remove(player)
-			return
-		end
-		local button = tonumber(string.match(args, "^vote:(%d)$"))
+	onClick("poll_vote", function(player, button)
 		if buttons[button] then
 			eventPollVote(player, button)
 		end
-	end)
+	end, {window = PollInterface, number = true})
 end
