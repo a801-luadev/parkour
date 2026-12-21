@@ -35,8 +35,9 @@ local players_level = {}
 local times = {
 	map_start = 0,
 	generated = {},
-	checkpoint = {},
-	movement = {}
+	level_start = {},
+	movement = {},
+	checkpoints = {}, -- [player] = {[checkpoint] = ms}
 }
 local cp_img = {
 	[true] = "17797d878fa.png", -- soulmate
@@ -480,7 +481,7 @@ onEvent("Keyboard", function(player, key)
 		local now = os.time()
 		if players_level[player] == 1 and not times.generated[player] then
 			times.generated[player] = now
-			times.checkpoint[player] = now
+			times.level_start[player] = now
 		end
 		times.movement[player] = now
 
@@ -658,6 +659,9 @@ onEvent("NewGame", function()
 	victory = {_last_level = {}}
 	players_level = {}
 	times.generated = {}
+	-- a checkpoint taken without a move first counts from the map's start
+	times.level_start = {}
+	times.checkpoints = {}
 	times.map_start = os.time()
 	bonusOffset = bonusOffset == 0 and 500 or 0
 
@@ -818,9 +822,20 @@ onEvent("PlayerBonusGrabbed", function(player, bonus)
 	if checkpointIndex ~= players_level[player] + 1 then return end
 	if os.time() < cp_available[player] then return tfm.exec.addBonus(0, level.x, level.y, bonus, 0, false, player) end
 
-	local taken = (os.time() - (times.checkpoint[player] or times.map_start)) / 1000
-	times.checkpoint[player] = os.time()
+	local now = os.time()
+	local ms = now - (times.level_start[player] or times.map_start)
+	local taken = ms / 1000
+	times.level_start[player] = now
 	players_level[player] = checkpointIndex
+
+	local checkpoint, done = checkpointIndex - 1, times.checkpoints[player]
+	if not done then
+		done = {}
+		times.checkpoints[player] = done
+	end
+	if not done[checkpoint] then
+		done[checkpoint] = ms
+	end
 
 	if level.size ~= levels[ checkpointIndex - 1 ].size then
 		-- need to change the size
@@ -937,7 +952,7 @@ newCmd({ name = "cp",
 		cp_available[player] = os.time() + 750
 		players_level[player] = checkpoint
 		changePlayerSize(player, levels[checkpoint].size)
-		times.checkpoint[player] = os.time()
+		times.level_start[player] = os.time()
 		if checkpoint == 1 and not times.generated[player] then
 			moveKeys.bind(player)
 		end
@@ -1026,7 +1041,7 @@ newCmd({ name = "redo",
 		players_level[player] = 1
 		changePlayerSize(player, levels[1].size)
 		times.generated[player] = nil
-		times.checkpoint[player] = nil
+		times.level_start[player] = nil
 		moveKeys.bind(player)
 
 		if victory[player] then
