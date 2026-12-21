@@ -773,9 +773,10 @@ newCmd({ name = "map",
 		local smol_cond = smol_completions and smol_completions._maxName == player
 		if not tribe_cond and not normal_cond and not smol_cond then return end
 
-		-- !map, !map dN (a map of difficulty N) or !map <code> [flipped]
-		local difficulty = args[1] and args[1]:match("^[dD](.*)")
-		local code = not difficulty and args[1]
+		-- !map, !map dN (a map of difficulty N), !map poll (a poll map) or !map <code> [flipped]
+		local poll = args[1] and args[1]:lower() == "poll"
+		local difficulty = not poll and args[1] and args[1]:match("^[dD](.*)")
+		local code = not difficulty and not poll and args[1]
 		if difficulty then
 			difficulty = tonumber(difficulty)
 			if not difficulty then return TR.chat("invalid_syntax", player) end
@@ -790,16 +791,23 @@ newCmd({ name = "map",
 		if code and (tonumber(code) or tonumber(code:sub(2)) or 0) < 1000 then
 			return TR.chat("invalid_syntax", player)
 		end
+		if poll and maps.polls._count == 0 then
+			return tfm.exec.chatMessage("<v>[#] <r>There are no poll maps.", player)
+		end
 
 		-- every variant waits 20 s from the last load, admins never
 		if not ranks.admin[player] and not review_mode and os.time() < last_newgame + 20000 then
 			return tfm.exec.chatMessage("<v>[#] <r>You need to wait a few seconds before changing the map.", player)
 		end
 
+		local mirrored = args[2] and args[2]:lower() == "flipped"
+
 		if difficulty then
 			newMap(difficulty, difficulty, true)
+		elseif poll then
+			loadMap(selectMap(maps.poll_sections, maps.polls, maps.polls._count), mirrored, true)
 		elseif code then
-			loadMap(code, args[2] and args[2]:lower() == "flipped", true)
+			loadMap(code, mirrored, true)
 		else
 			newMap()
 		end
