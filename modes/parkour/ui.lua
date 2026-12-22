@@ -182,27 +182,34 @@ function setNameColor(player)
     )
 end
 
-function showPoll(player)
+-- the window on that page (interfaces/poll.lua), and its button
+function showPoll(player, page)
 	if not current_poll then return end
 
+	PollButton:show(player)
 	if PollInterface.open[player] then
-		PollInterface:update(player)
+		PollInterface:update(player, page)
 	else
-		PollInterface:show(player)
+		PollInterface:show(player, page)
 	end
 end
 
+-- auto: a poll map's, sent to the bot. With checkpoints, each one is rated too.
+-- count: reviews sent, sums: [checkpoint] = their stars' sums, for staff
+local function startPoll(auto, checkpoints)
+	current_poll = {
+		auto = auto, map = room.currentMap,
+		checkpoints = checkpoints and levels and #levels - 1 or 0,
+		count = 0, sums = {},
+	}
+	for checkpoint = 0, current_poll.checkpoints do
+		current_poll.sums[checkpoint] = {0, 0, 0}
+	end
+end
+
+-- a poll map's review won but not sent stays for the next map (pollEnded)
 local function endPoll()
-	local to_remove, count = {}, 0
-	for player in next, PollInterface.open do
-		count = count + 1
-		to_remove[count] = player
-	end
-
-	for index = 1, count do
-		PollInterface:remove(to_remove[index])
-	end
-
+	pollEnded()
 	current_poll = nil
 end
 
@@ -299,16 +306,16 @@ newCmd({ name = "poll",
 				)
 			end
 
-			current_poll = {
-				voters = {},
-				results = {total = 0, [1] = 0, [2] = 0, [3] = 0}
-			}
+			-- !poll start cp: each checkpoint too
+			startPoll(false, args[2] and string.lower(args[2]) == "cp")
 			-- only those who completed the map vote, staff included
 			for player in next, in_room do
-				if victory[player] then
+				if victory[player] and players_file[player] then
 					showPoll(player)
 				end
 			end
+			tfm.exec.chatMessage("<v>[#] <d>Poll started" .. (current_poll.checkpoints > 0 and ", checkpoints too" or "")
+				.. ": who completed the map can vote. Use <b>!poll see</b> to see the results.", player)
 
 		elseif action == "see" then
 			if not current_poll then
@@ -333,6 +340,7 @@ newCmd({ name = "poll",
 			end
 
 			endPoll()
+			tfm.exec.chatMessage("<v>[#] <d>Poll stopped.", player)
 
 		else
 			return tfm.exec.chatMessage("<v>[#] <r>Unknown action: <b>" .. action .. "</b>.", player)
@@ -396,35 +404,6 @@ onEvent("GameStart", function()
 	tfm.exec.disableMinimalistMode(true)
 end)
 
-onEvent("PollVote", function(player, button)
-	if not current_poll or current_poll.voters[player] or not victory[player] then return end
-
-	if global_poll and count_stats then
-		local info = room.playerList[player]
-		local file = players_file[player]
-		if info and file then
-			sendPacket("common", packets.rooms.poll_answer,
-				info.id .. "\000" ..
-				math.min(300, math.floor(file.c / 100)) .. "\000" .. -- map count buckets up to 30k
-				room.currentMap .. "\000" ..
-				tostring(button) -- 1 = yes, 2 = no, 3 = idk
-			)
-		end
-	end
-
-	current_poll.voters[player] = true
-	current_poll.results.total = current_poll.results.total + 1
-	current_poll.results[button] = current_poll.results[button] + 1
-
-	-- players close it on voting, staff keep watching the results
-	if not (perms[player] and perms[player].start_round_poll) then
-		PollInterface:remove(player)
-	end
-	for viewer in next, PollInterface.open do
-		PollInterface:update(viewer)
-	end
-end)
-
 -- the top buttons (interfaces/game.lua)
 onClick("menu_options", function(player) toggleInterface(OptionsInterface, player) end)
 onClick("menu_help", function(player) toggleInterface(HelpInterface, player) end)
@@ -445,16 +424,12 @@ onEvent("NewPlayer", function(player)
 	for _player in next, in_room do
 		setNameColor(_player)
 	end
-
-	if current_poll and not current_poll.voters[player] and victory[player] then
-		showPoll(player)
-	end
 end)
 
 onEvent("PlayerWon", function(player)
 	-- a win that didn't count can't vote, the Loop retries it
-	if current_poll and not current_poll.voters[player] and victory[player] then
-		showPoll(player)
+	if current_poll and victory[player] then
+		pollWon(player)
 	end
 	
 	if QuestsInterface.open[player] then
@@ -479,9 +454,10 @@ onEvent("NewGame", function(player)
 		endPoll()
 	end
 
+	-- a P42 (in review) poll map's checkpoints are rated too.
+	-- In review mode it's a !poll start one.
 	if global_poll then
-		-- execute as bot as it has all the permissions
-		eventChatCommand("Parkour#0568", "poll start")
+		startPoll(not review_mode, room.xmlMapInfo and room.xmlMapInfo.permCode == 42)
 	end
 
 	for player in next, in_room do
@@ -502,6 +478,8 @@ onEvent("PlayerDataParsed", function(player, data)
 	if data.settings[SET.buttons] == 1 then
 		GameInterface:show(player)
 	end
+
+	pollJoined(player)
 end)
 
 onEvent("StaffDataLoaded", function(player, commu, isHidden)

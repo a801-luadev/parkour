@@ -577,6 +577,7 @@ onEvent("PlayerDied", function(player)
 	tfm.exec.linkMice(player, player, false)
 
 	if not spec_mode[player] then
+		if pollHolds(player) then return end
 		cp_available[player] = os.time() + 750
 		tfm.exec.respawnPlayer(player)
 		if level then
@@ -630,6 +631,7 @@ onEvent("PlayerRespawn", function(player)
 
 	if not room.playerList[player] then return end
 	if bans[room.playerList[player].id] then return tfm.exec.killPlayer(player) end
+	if pollOwes(player) then return killPlayer(player, true) end
 	if (not levels) or (not players_level[player]) then return end
 
 	tfm.exec.linkMice(player, player, false)
@@ -820,7 +822,9 @@ onEvent("PlayerBonusGrabbed", function(player, bonus)
 	if not level then return end
 	if not players_level[player] then return end
 	if checkpointIndex ~= players_level[player] + 1 then return end
-	if os.time() < cp_available[player] then return tfm.exec.addBonus(0, level.x, level.y, bonus, 0, false, player) end
+	if os.time() < cp_available[player] or pollOwes(player) then
+		return tfm.exec.addBonus(0, level.x, level.y, bonus, 0, false, player)
+	end
 
 	local now = os.time()
 	local ms = now - (times.level_start[player] or times.map_start)
@@ -835,6 +839,7 @@ onEvent("PlayerBonusGrabbed", function(player, bonus)
 	end
 	if not done[checkpoint] then
 		done[checkpoint] = ms
+		pollPassed(player, checkpoint)
 	end
 
 	if level.size ~= levels[ checkpointIndex - 1 ].size then
@@ -899,6 +904,7 @@ newCmd({ name = "review",
 
 		if review_mode then
 			TR.chat("review_enabled")
+			pollReview()
 		else
 			TR.chat("review_disabled")
 			tfm.exec.setRoomMaxPlayers(room_max_players)

@@ -13,6 +13,7 @@
 - The currency bar is back above the shop, and in villages it shows only while an NPC's window is open. An empty cart no longer shows 0.
 - Window pages and tabs (shop, leaderboard, powers and others) change at most once a second, and wait a moment when the room is busy, so rooms freeze less.
 - The shop's equipped button, clicked again, shows every skin you bought (Owned Items), equipped first. Items you take out of the cart or unequip stay on the page, so you can put them back.
+- A new map poll replaces "Do you like this map?": rate the map you finished from 1 to 5 stars on fun, creativity and balance. In review rooms you also rate each checkpoint as you pass it, on difficulty, smoothness and fairness, before you can go on, and the button at the bottom right opens it again.
 
 ### `2026-12-14+0e448065ae96`
 
