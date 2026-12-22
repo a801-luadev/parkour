@@ -10,6 +10,7 @@
 --   skin    skins: skins (bought) and cskins (equipped), bitfields
 --   tester  tester mode: every item owned, equips kept apart, never saved
 --   hour    maps completed in the last hour: hour, hour_r
+--   poll    the poll maps reviewed: poll41, poll42
 --   quest   daily and weekly quests: quests
 --   key     key slots: keys, a char per slot
 pdataFunctions = {}
@@ -673,6 +674,70 @@ do
 	-- drops the completions over an hour old (less for hourCount to skip)
 	function pdataFunctions.hourClean(file, now)
 		file.hour = sub(file.hour, firstKept(file, now))
+	end
+
+	---------------------------------------------------------------- poll
+
+	-- The poll maps reviewed: poll42 those reviewed with checkpoints, poll41
+	-- without (nil for none). 2 chars per map, its code mod 8100 in base90.
+	-- The bot keeps the poll list's codes apart mod 8100: two that share chars
+	-- count as one.
+	local function pollKey(code)
+		code = code % 8100
+		return digit[floor(code / 90)] .. digit[code % 90]
+	end
+
+	-- field: "poll41" or "poll42"
+	function pdataFunctions.pollReviewed(file, field, code)
+		local polled = file[field]
+		if not polled then return false end
+		local key, at = pollKey(code), 1
+		while true do
+			at = find(polled, key, at, true)
+			if not at then return false end
+			-- a key starts at an odd index, else it's the end of one and the start of the next
+			if at % 2 == 1 then return true end
+			at = at + 1
+		end
+	end
+
+	function pdataFunctions.pollAdd(file, field, code)
+		if not file:pollReviewed(field, code) then
+			file[field] = (file[field] or "") .. pollKey(code)
+		end
+	end
+
+	-- the poll list's keys, as a set
+	function pdataFunctions.pollKeys(polls)
+		local keys = {}
+		for index = 1, polls._count do
+			keys[pollKey(polls[index])] = true
+		end
+		return keys
+	end
+
+	local clean_keys
+
+	local function dropKey(key)
+		if not clean_keys[key] then return "" end
+	end
+
+	-- gsub goes through the keys 2 chars at a time
+	local function keptKeys(polled)
+		polled = string.gsub(polled, "..", dropKey)
+		return polled ~= "" and polled or nil
+	end
+
+	-- drops the maps not in keys (pollKeys of the poll list)
+	function pdataFunctions.pollClean(file, keys)
+		if not file.poll41 and not file.poll42 then return end
+		if not next(keys) then
+			file.poll41, file.poll42 = nil, nil
+			return
+		end
+		clean_keys = keys
+		file.poll41 = file.poll41 and keptKeys(file.poll41)
+		file.poll42 = file.poll42 and keptKeys(file.poll42)
 	end
 
 	---------------------------------------------------------------- quests

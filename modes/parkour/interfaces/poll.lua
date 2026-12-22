@@ -37,6 +37,24 @@ do
 	-- A review is of the room's poll, or carried from the last map's.
 	-- It stays while the player is away, so who comes back can still vote, and only once.
 	local reviews = {}
+	-- the poll list's keys (pdata.lua's pollKeys), nil until the init file loads
+	local poll_keys
+
+	-- after maps.lua's listener, which sets maps.polls
+	onEvent("GameDataLoaded", function(data)
+		if data.map_polls then
+			poll_keys = pdataFunctions.pollKeys(maps.polls)
+		end
+	end)
+
+	-- who sent a poll map's review isn't asked again.
+	-- The bot replaces a review without checkpoints with one that has them, so poll41 holds back only those without.
+	local function reviewedBefore(player, poll)
+		local file = players_file[player]
+		if not file then return false end
+		local code = tonumber(string.sub(poll.map, 2))
+		return file:pollReviewed("poll42", code) or poll.checkpoints == 0 and file:pollReviewed("poll41", code)
+	end
 
 	local function reviewOf(player)
 		local review = reviews[player]
@@ -44,7 +62,8 @@ do
 			return review
 		end
 		if not current_poll then return end
-		review = {current_poll, passed = 0, picks = {}, rated = 0}
+		review = {current_poll, passed = 0, picks = {}, rated = 0,
+			sent = current_poll.auto and reviewedBefore(player, current_poll) or nil}
 		-- the checkpoints passed before the poll started
 		local done = times.checkpoints[player]
 		if done then
@@ -350,6 +369,9 @@ do
 
 	-- a player's file loaded (ui.lua's PlayerDataParsed): the button while they can still vote
 	function pollJoined(player)
+		if poll_keys then
+			players_file[player]:pollClean(poll_keys)
+		end
 		local review = reviews[player]
 		if review and review.carried or current_poll and (victory[player] or review and review[1] == current_poll) then
 			if not reviewOf(player).sent then
@@ -458,6 +480,9 @@ do
 				poll.map .. "\000" ..
 				table.concat(fields, "\000")
 			)
+
+			file:pollAdd(poll.checkpoints > 0 and "poll42" or "poll41", tonumber(string.sub(poll.map, 2)))
+			savePlayerData(player)
 		end
 
 		PollButton:remove(player)

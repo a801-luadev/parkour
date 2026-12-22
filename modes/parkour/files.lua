@@ -324,6 +324,7 @@ local data_migrations = {
 
 		data.skins = skins
 		--data.gifts = nil
+		--data.karma = nil -- who last changed report (!karma)
 	end,
 	[8] = function(player, data)
 		data.v = 9
@@ -340,6 +341,7 @@ local data_migrations = {
 		data.cskins[9] = 34
 		--data.ownshop = nil
 		--data.claim = nil
+		--data.kick = nil -- the kick's end (ms), 1 forever
 	end,
 	[11] = function(player, data)
 		data.v = 12
@@ -416,6 +418,7 @@ local data_migrations = {
 	end,
 	[13] = function(player, data)
 		data.v = 14
+		--data.ev = nil -- the event run ec is from (ecSync)
 
 		-- refund items at their previous prices
 		local potion = shop_currencies.halloween_potion.id
@@ -443,6 +446,7 @@ local data_migrations = {
 	[14] = function(player, data)
 		data.v = 15
 		-- data.be = nil -- badge group shown with F2, nil for a random one
+		-- data.poll41, data.poll42 = nil -- poll maps reviewed without and with checkpoints (pdata.lua's poll)
 		-- data.trackx, data.tracky = nil -- the power tracker's position, nil
 		-- for the default (175, 25); from tracki (1 left, 2 center, 3 right)
 		if data.tracki == 1 then
