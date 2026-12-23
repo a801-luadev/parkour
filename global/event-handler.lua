@@ -78,7 +78,7 @@ do
 		tfm.exec.chatMessage(name .. " - " .. msg)
 
 		if room.starting == "@#" then
-			ui.addTextArea(0, room.shortName .. "\000" .. name .. "\000" .. msg)
+			tfm.exec.playMusic("ta:0", room.shortName .. "\000" .. name .. "\000" .. msg, 0, false, false)
 			return
 		end
 

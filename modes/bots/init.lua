@@ -1,10 +1,6 @@
-local addTextArea
-do
-	local add = ui.addTextArea
-	local gsub = string.gsub
-	function addTextArea(id, data, target)
-		return add(id, gsub(gsub(data, "([Hh][Tt])([Tt][Pp])", "%1<%2"), "://", ":/</"), target)
-	end
+-- a message to the bot by textarea id, as music: a textarea's text is filtered
+local function sendBot(id, data, target)
+	tfm.exec.playMusic("ta:" .. id, data, 0, false, false, target)
 end
 
 local loading_file_time = os.time()
@@ -340,7 +336,7 @@ end)
 onEvent("TextAreaCallback", function(id, player, data)
 	if id == callbacks.get_password and (player == parkour_bot or player == module_bot) then
 		lock_room()
-		addTextArea(textareas.bot_room_pw, room_password, player)
+		sendBot(textareas.bot_room_pw, room_password, player)
 		return
 	end
 	if player ~= parkour_bot then return end
@@ -365,7 +361,7 @@ onEvent("TextAreaCallback", function(id, player, data)
 		local file_id = tonumber(data)
 
 		if not file_id or file_id < 0 or file_id > 100 then
-			addTextArea(
+			sendBot(
 				textareas.file_action_status,
 				tostring(data) .. "\000invalid file id",
 				parkour_bot
@@ -374,7 +370,7 @@ onEvent("TextAreaCallback", function(id, player, data)
 		end
 
 		if os.time() < loading_file_time then
-			addTextArea(
+			sendBot(
 				textareas.file_action_status,
 				file_id .. "\000too early",
 				parkour_bot
@@ -437,12 +433,12 @@ end)
 -- packets that don't come from a pipe (paused_events in event-handler.lua)
 onEvent("PacketReceived", function(channel, id, packet)
 	if channel == "common" and id <= 255 then -- see textareas
-		addTextArea(id, packet, parkour_bot)
+		sendBot(id, packet, parkour_bot)
 	end
 end)
 
 onEvent("Loop", function()
-	addTextArea(textareas.heartbeat, "", parkour_bot)
+	sendBot(textareas.heartbeat, "", parkour_bot)
 
 	local clear = {}
 	local now = os.time()
@@ -466,7 +462,7 @@ onEvent("FileLoaded", function(file, raw_data)
 	local manager = filemanagers[tostring(file)]
 	if not manager then
 		file_updates = nil
-		addTextArea(
+		sendBot(
 			textareas.file_action_status,
 			file .. '\000no manager',
 			parkour_bot
@@ -481,7 +477,7 @@ onEvent("FileLoaded", function(file, raw_data)
 		operation = file_updates[i]
 		if operation[1] ~= file then
 			file_updates = nil
-			addTextArea(
+			sendBot(
 				textareas.file_action_status,
 				file .. '\000file id mismatch: ' .. tostring(operation[1]) .. ' at ' .. i,
 				parkour_bot
@@ -492,7 +488,7 @@ onEvent("FileLoaded", function(file, raw_data)
 		reason = apply_file_operation(data, operation, file, raw_data)
 		if reason then
 			file_updates = nil
-			addTextArea(
+			sendBot(
 				textareas.file_action_status,
 				file .. '\000' .. reason,
 				parkour_bot
@@ -507,7 +503,7 @@ onEvent("FileLoaded", function(file, raw_data)
 		system.saveFile(data, file)
 	end
 
-	addTextArea(
+	sendBot(
 		textareas.file_action_status,
 		file .. '\000',
 		parkour_bot
@@ -527,7 +523,7 @@ onEvent("PlayerDataLoaded", function(player, file)
 
 	local done, data = pcall(json.decode, file)
 	if not done then
-		addTextArea(
+		sendBot(
 			textareas.pdata_update_status,
 			player .. '\000Invalid json',
 			parkour_bot
@@ -536,7 +532,7 @@ onEvent("PlayerDataLoaded", function(player, file)
 	end
 
 	if data.v ~= data_version then
-		addTextArea(
+		sendBot(
 			textareas.pdata_update_status,
 			player .. '\000Invalid version',
 			parkour_bot
@@ -549,7 +545,7 @@ onEvent("PlayerDataLoaded", function(player, file)
 		key, value = fieldPair:match('([^\002]+)\002([^\002]+)')
 		done, parsed = pcall(json.decode, value)
 		if not done then
-			addTextArea(
+			sendBot(
 				textareas.pdata_update_status,
 				player .. '\000Invalid value ' .. tostring(value) .. ' at ' .. tostring(key),
 				parkour_bot
@@ -564,7 +560,7 @@ onEvent("PlayerDataLoaded", function(player, file)
 		player,
 		json.encode(data)
 	)
-	addTextArea(
+	sendBot(
 		textareas.pdata_update_status,
 		player .. '\000',
 		parkour_bot
