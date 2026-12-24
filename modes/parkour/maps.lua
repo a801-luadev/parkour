@@ -561,6 +561,8 @@ onEvent("NewGame", function()
 		properties = getTagProperties(tag)
 
 		if properties.C == 22 then
+			-- checkpoint bonus ids alternate between two blocks of 500
+			if count > 400 then break end
 			count = count + 1
 			levels[count] = {
 				x = properties.X, y = properties.Y,
