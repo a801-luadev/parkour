@@ -134,7 +134,8 @@ do
 
 	-- tester mode (!skins tester, set, new): every skin and power owned, and
 	-- equips kept here ([tab] = id) instead of the data
-	local testskins = newSessionTable(players_file)
+	-- Keyed by file: file:forget() drops it.
+	local testskins = {}
 
 	function pdataFunctions.testerOn(file)
 		return testskins[file] ~= nil
@@ -423,7 +424,14 @@ do
 	-- with each equip. A skin never changes tab, so only lists that left out
 	-- a skin the shop didn't know yet (unknown, before its file loaded) are
 	-- dropped when the shop changes.
-	local equipped = newSessionTable(players_file)
+	-- Keyed by file: file:forget() drops it.
+	local equipped = {}
+
+	-- what's kept for a file outside its data, dropped by whatever drops the file
+	function pdataFunctions.forget(file)
+		testskins[file] = nil
+		equipped[file] = nil
+	end
 
 	local function equippedOf(file)
 		local tabs = equipped[file]

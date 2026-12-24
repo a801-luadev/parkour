@@ -521,6 +521,9 @@ onEvent("PlayerLeft", function(player)
 		setSmolLeader(leader)
 	end
 
+	if players_file[player] then
+		players_file[player]:forget()
+	end
 	players_file[player] = nil
 	times.movement[player] = nil
 	moveKeys.forget(player)

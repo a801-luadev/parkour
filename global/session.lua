@@ -1,23 +1,31 @@
-local newSessionTable
-
 do
-  local registered = { _len = 0 }
-  local index_tables = {}
+  local sessions = {}
+  local indexMap = {}
 
-  newSessionTable = function(index_tbl)
+  function newSessionTable()
     local tbl = {}
-    registered._len = registered._len + 1
-    registered[registered._len] = tbl
-    index_tables[tbl] = index_tbl
+    local index = 1 + #sessions
+    indexMap[tbl] = index
+    sessions[index] = tbl
     return tbl
   end
 
+  function clearSessionTable(tbl)
+    local index = indexMap[tbl]
+    if not index then
+      error("clearSessionTable received an invalid table")
+    end
+
+    local new = {}
+    indexMap[tbl] = nil
+    indexMap[new] = index
+    sessions[index] = new
+    return new
+  end
+
   onEvent("PlayerLeft", function(player)
-    local tbl, index_tbl
-    for i=1, registered._len do
-      tbl = registered[i]
-      index_tbl = index_tables[tbl]
-      tbl[index_tbl and index_tbl[player] or player] = nil
+    for i=1, #sessions do
+      sessions[i][player] = nil
     end
   end)
 end
