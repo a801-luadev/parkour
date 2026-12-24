@@ -707,6 +707,19 @@ do
 		end
 	end
 
+	-- whether the map was in the field
+	function pdataFunctions.pollRemove(file, field, code)
+		local polled = file[field]
+		if not polled then return false end
+		local key = pollKey(code)
+		-- gsub goes through the keys 2 chars at a time
+		local kept = string.gsub(polled, "..", function(at)
+			if at == key then return "" end
+		end)
+		file[field] = kept ~= "" and kept or nil
+		return kept ~= polled
+	end
+
 	-- the poll list's keys, as a set
 	function pdataFunctions.pollKeys(polls)
 		local keys = {}

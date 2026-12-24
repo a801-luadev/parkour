@@ -48,7 +48,7 @@ do
 	end)
 
 	-- who sent a poll map's review isn't asked again.
-	-- The bot replaces a review without checkpoints with one that has them, so poll41 holds back only those without.
+	-- A review with checkpoints adds what one without lacks, so poll41 holds back only those without.
 	local function reviewedBefore(player, poll)
 		local file = players_file[player]
 		if not file then return false end

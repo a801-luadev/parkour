@@ -347,6 +347,48 @@ newCmd({ name = "poll",
 		end
 	end })
 
+-- !clearpolls <name> [@code ...]: forgets the poll maps a player reviewed (all, or the codes'), so they're asked again
+newCmd({ name = "clearpolls",
+	rank = "admin",
+	min_args = 1,
+	fn = function(player, args, cmd)
+		local target = capitalize(args[1])
+		if not string.find(target, "#", 1, true) then
+			target = target .. "#0000"
+		end
+		local file = actionTarget(target)
+		if not file then
+			return sendChatFmt("<r>%s isn't here, or their data hasn't loaded", player, target)
+		end
+
+		local codes = {}
+		for index = 2, args._len do
+			codes[index - 1] = tonumber(string.match(args[index], "^@?(%d+)$"))
+			if not codes[index - 1] then
+				return sendChatFmt("<r>!clearpolls &lt;name> [@code ...]", player)
+			end
+		end
+
+		local count41, count42 = #(file.poll41 or "") / 2, #(file.poll42 or "") / 2
+		if #codes == 0 then
+			file.poll41, file.poll42 = nil, nil
+		else
+			for index = 1, #codes do
+				file:pollRemove("poll41", codes[index])
+				file:pollRemove("poll42", codes[index])
+			end
+		end
+
+		local left41, left42 = #(file.poll41 or "") / 2, #(file.poll42 or "") / 2
+		if left41 == count41 and left42 == count42 then
+			return sendChatFmt("%s: no poll maps to clear", player, target)
+		end
+		sendChatFmt("%s: poll41 %s → %s maps, poll42 %s → %s maps", player, target, count41, left41, count42, left42)
+		savePlayerData(target)
+		chatlogCmd(cmd, player, args)
+		logCmd(cmd, player, args)
+	end })
+
 newCmd({ name = "staff",
 	fn = function(player)
 		if Staff.open[player] then return end
