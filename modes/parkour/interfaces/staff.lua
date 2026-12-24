@@ -48,16 +48,6 @@ do
 		vk = "1651b3258b3.png"
 	}
 
-	local nameCache = {}
-	local function formatName(name)
-		if nameCache[name] then
-			return nameCache[name]
-		end
-
-		nameCache[name] = breakLinks(string.gsub(name, "(#%d%d%d%d)", "<font size='11'><g>%1</g></font>"))
-		return nameCache[name]
-	end
-
 	local linkCache = {}
 	local function nameLink(name)
 		if not linkCache[name] then

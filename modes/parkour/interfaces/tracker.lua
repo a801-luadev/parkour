@@ -53,16 +53,6 @@ do
 		.. "<a href='event:track_newer'>   </a>\t"
 		.. "<a href='event:track_older'>   </a>"
 
-	local nameCache = {}
-	local function formatName(name)
-		if nameCache[name] then
-			return nameCache[name]
-		end
-
-		nameCache[name] = breakLinks(string.gsub(name, "(#%d%d%d%d)", "<font size='10'><g>%1</g></font>"))
-		return nameCache[name]
-	end
-
 	-- the two columns' texts for a page, the last one built kept: every
 	-- player on the first page gets the same texts
 	local cache_powers, cache_count, cache_start, cache_names, cache_items

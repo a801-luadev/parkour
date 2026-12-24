@@ -154,7 +154,7 @@ do
 				if hide_names then
 					name = TR.get("hidden_player", player)
 				else
-					name = "<a href='event:profile:" .. row[2] .. "'>" .. row[2] .. "</a>"
+					name = "<a href='event:profile:" .. row[2] .. "'>" .. formatName(row[2]) .. "</a>"
 				end
 				if first + index == 1 then
 					name = "<cs>" .. name .. "</cs>"

@@ -137,22 +137,22 @@ do
 			layers.raise(layer, player, ids.tab_links, X + 10, Y + 123, 540, 32)
 		end
 
-		-- 25px lines (13px text, leading 9), one per highlighter row
+		-- 25px lines (12px text, leading 10), one per highlighter row
 		local names, name, row = {}, nil, nil
 		local first = ROWS * (page - 1)
 		for index = 1, math.min(ROWS, count - first) do
 			name = list[first + index]
 			if name == selected then
 				row = index
-				names[index] = "<font color='#4EC990'><b>" .. name .. "</b></font>"
+				names[index] = "<font color='#4EC990'><b>" .. formatName(name) .. "</b></font>"
 			else
-				names[index] = "<a href='event:report_player:" .. name .. "'>" .. name .. "</a>"
+				names[index] = "<a href='event:report_player:" .. name .. "'>" .. formatName(name) .. "</a>"
 			end
 		end
 		layers.setImage(layer, player, "player", row and PLAYER_HIGHLIGHT, ":2", X + 18, Y + 165 + 25 * ((row or 1) - 1), 1)
 		-- taller than its 4 rows, as some players draw lines taller and cut the 4th.
 		-- It reaches into the page row, whose links are sent again after it.
-		sent = layers.setSafeText(layer, player, ids.players, "<p align='center'><textformat leading='9'><font size='13' color='#D8C8B8'>"
+		sent = layers.setSafeText(layer, player, ids.players, "<p align='center'><textformat leading='10'><font size='12' color='#D8C8B8'>"
 			.. table.concat(names, "\n"), X + 18, Y + 168, 252, 125)
 		-- links over the drawn arrows (x 14-32 and 255-273), the page between them.
 		-- 3 spaces at 18 are ~19px.

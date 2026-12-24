@@ -10,16 +10,6 @@ do
 	-- badge panel: 3 columns of 40px cells, from 29, 69 (inside 14-164, 55-361)
 	local cell_x, cell_y, columns = 29, 69, 3
 
-	local nameCache = {}
-	local function formatName(name)
-		if nameCache[name] then
-			return nameCache[name]
-		end
-
-		nameCache[name] = breakLinks(string.gsub(name, "(#%d%d%d%d)", "<font size='15'><g>%1</g></font>"))
-		return nameCache[name]
-	end
-
 	local staff = {
 		{"admin", "172e0cf7ce5.png"},
 		{"bot", "172e0cf7ce5.png"},

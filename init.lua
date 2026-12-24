@@ -133,6 +133,17 @@ function breakLinks(text)
 	return text
 end
 
+-- a player's name for a textarea: its #tag 3 smaller than the text and grey, links broken
+do
+	local nameCache = {}
+	function formatName(name)
+		if not nameCache[name] then
+			nameCache[name] = breakLinks(string.gsub(name, "(#%d%d%d%d)", "<font size='-3'><g>%1</g></font>"))
+		end
+		return nameCache[name]
+	end
+end
+
 -- A textarea over 2000 characters (UTF-16 units: a 4-byte character is 2)
 -- isn't shown: an error in dev builds, cut live (with any tag the cut left open).
 -- Bytes are never fewer than characters, so most texts stop at the first check.
