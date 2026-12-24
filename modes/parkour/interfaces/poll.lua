@@ -32,6 +32,7 @@ do
 	--   auto = the checkpoint the window opened on as it was passed, until the player turns a page or opens it,
 	--   quiet = closed while auto: in a !poll start cp poll, a checkpoint passed shows only the button,
 	--   held = dead owing the last checkpoint's stars, respawned once they're in,
+	--   passing = killed by pollPassed, its death not come yet,
 	--   carried = won but not sent when its map ended,
 	-- }
 	-- A review is of the room's poll, or carried from the last map's.
@@ -299,6 +300,7 @@ do
 		-- the player waits dead for its stars, as banned
 		if owes(player, review) then
 			review.held = true
+			review.passing = true
 			killPlayer(player, true)
 		end
 	end
@@ -307,6 +309,11 @@ do
 	function pollHolds(player)
 		local review = reviews[player]
 		if not owes(player, review) then return false end
+		-- pollPassed's kill: its window is open on the checkpoint already
+		if review.passing then
+			review.passing = nil
+			return true
+		end
 		review.held = true
 		review.auto = review.passed
 		showPoll(player, review.passed)
@@ -373,6 +380,8 @@ do
 			players_file[player]:pollClean(poll_keys)
 		end
 		local review = reviews[player]
+		-- a kill whose death never came, as they left
+		if review then review.passing = nil end
 		if review and review.carried or current_poll and (victory[player] or review and review[1] == current_poll) then
 			if not reviewOf(player).sent then
 				PollButton:show(player)
