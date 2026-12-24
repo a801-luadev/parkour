@@ -4,8 +4,29 @@
 -- one again can't cover an image.
 layers = {}
 
-function layers.new()
-	return {texts = newSessionTable(), images = newSessionTable()}
+do
+	local map_layers = {}
+
+	-- map: textareas on the map (not fixed), which scroll with it.
+	-- A new map removes the map's images and textareas, so the layer forgets them.
+	function layers.new(map)
+		local layer = {texts = newSessionTable(), images = newSessionTable(), fixed = not map}
+		if map then
+			map_layers[#map_layers + 1] = layer
+		end
+		return layer
+	end
+
+	-- registered as uikit loads, so it runs before the NewGame listeners of
+	-- the interfaces and events that draw on the new map
+	onEvent("NewGame", function()
+		local layer
+		for index = 1, #map_layers do
+			layer = map_layers[index]
+			layer.texts = clearSessionTable(layer.texts)
+			layer.images = clearSessionTable(layer.images)
+		end
+	end)
 end
 
 -- adds, replaces or (text nil) removes a textarea.
@@ -20,7 +41,7 @@ function layers.setText(layer, player, id, text, x, y, width, height)
 	if texts[id] == text then return end
 	texts[id] = text
 	if text then
-		ui.addTextArea(id, text, player, x, y, width, height, 0, 0, 0, true)
+		ui.addTextArea(id, text, player, x, y, width, height, 0, 0, 0, layer.fixed)
 	else
 		ui.removeTextArea(id, player)
 	end
@@ -38,15 +59,16 @@ function layers.raise(layer, player, id, x, y, width, height)
 	local texts = layer.texts[player]
 	local text = texts and texts[id]
 	if text then
-		ui.addTextArea(id, text, player, x, y, width, height, 0, 0, 0, true)
+		ui.addTextArea(id, text, player, x, y, width, height, 0, 0, 0, layer.fixed)
 	end
 end
 
 -- adds, replaces or (image nil) removes the image of a slot.
 -- center: anchored at its center.
 -- scaleY: when it differs from scale.
--- shown: {image id, image, target, x, y, scale, rotation, scaleY}
-function layers.setImage(layer, player, slot, image, target, x, y, scale, center, rotation, scaleY, alpha)
+-- fadeIn: it fades in as it's added; fadeOut: out as it's replaced or removed.
+-- shown: {image id, image, target, x, y, scale, rotation, scaleY, alpha, fadeOut}
+function layers.setImage(layer, player, slot, image, target, x, y, scale, center, rotation, scaleY, alpha, fadeIn, fadeOut)
 	local images = layer.images[player]
 	if not images then
 		images = {}
@@ -59,14 +81,14 @@ function layers.setImage(layer, player, slot, image, target, x, y, scale, center
 		if old[2] == image and old[3] == target and old[4] == x and old[5] == y and old[6] == scale and old[7] == rotation and old[8] == scaleY and old[9] == alpha then
 			return
 		end
-		tfm.exec.removeImage(old[1])
+		tfm.exec.removeImage(old[1], old[10])
 		images[slot] = nil
 	end
 	if image then
 		local anchor = center and 0.5 or 0
 		images[slot] = {
-			tfm.exec.addImage(image, target, x, y, player, scale, scaleY, rotation or 0, alpha, anchor, anchor),
-			image, target, x, y, scale, rotation, scaleY, alpha,
+			tfm.exec.addImage(image, target, x, y, player, scale, scaleY, rotation or 0, alpha, anchor, anchor, fadeIn),
+			image, target, x, y, scale, rotation, scaleY, alpha, fadeOut,
 		}
 	end
 end
@@ -81,7 +103,7 @@ function layers.clear(layer, player)
 	end
 	if images then
 		for _, image in next, images do
-			tfm.exec.removeImage(image[1])
+			tfm.exec.removeImage(image[1], image[10])
 		end
 		layer.images[player] = nil
 	end
