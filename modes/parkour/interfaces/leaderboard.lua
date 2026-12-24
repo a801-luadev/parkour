@@ -175,7 +175,7 @@ do
 		-- They stop at the page circles so they can't cover their links.
 		local rows_font = "<p align='center'><textformat leading='4'><font size='12'>"
 		layers.setText(layer, player, ids.positions, rows_font .. "<font color='#8CC4C9'>" .. table.concat(positions, "\n"), X + 12, Y + 62, 57, 278)
-		layers.setText(layer, player, ids.names, rows_font .. "<t>" .. table.concat(names, "\n"), X + 76, Y + 62, 221, 278)
+		layers.setSafeText(layer, player, ids.names, rows_font .. "<t>" .. table.concat(names, "\n"), X + 76, Y + 62, 221, 278)
 		layers.setText(layer, player, ids.values, rows_font .. "<vp>" .. table.concat(values, "\n"), X + 382, Y + 62, 107, 278)
 
 		layers.setText(layer, player, ids.pages, pagesText(page, count), X + 84, Y + 341, 330, 24)

@@ -14,6 +14,7 @@
 - Window pages and tabs (shop, leaderboard, powers and others) change at most once a second, and wait a moment when the room is busy, so rooms freeze less.
 - The shop's equipped button, clicked again, shows every skin you bought (Owned Items), equipped first. Items you take out of the cart or unequip stay on the page, so you can put them back.
 - A new map poll replaces "Do you like this map?": rate the map you finished from 1 to 5 stars on fun, creativity and balance. In review rooms you also rate each checkpoint as you pass it, on difficulty, smoothness and fairness, before you can go on, and the button at the bottom right opens it again. Once you've sent a map's rating, you aren't asked to rate it again.
+- Fixed a player name with "http" in it hiding every name on its leaderboard page and in the report window.
 
 ### `2026-12-14+0e448065ae96`
 

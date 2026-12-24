@@ -59,10 +59,7 @@ do
 			return nameCache[name]
 		end
 
-		nameCache[name] = string.gsub(
-			string.gsub(name, "(#%d%d%d%d)", "<font size='10'><g>%1</g></font>"),
-			"([Hh]t)tp", "%1<->tp"
-		)
+		nameCache[name] = breakLinks(string.gsub(name, "(#%d%d%d%d)", "<font size='10'><g>%1</g></font>"))
 		return nameCache[name]
 	end
 

@@ -223,7 +223,7 @@ function showStats()
 
 	ui.setMapName(string.format(
 		"%s%s<g>   |   %s",
-		map_name:gsub('([Hh][Tt])([Tt][Pp])', '%1\226\128\139%2'),
+		breakLinks(map_name),
 		inreview_map and ' - <bv>In-Review' or
 		colortag and string.format(
 			' - <%s>%s',

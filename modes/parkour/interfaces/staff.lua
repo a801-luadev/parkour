@@ -54,18 +54,14 @@ do
 			return nameCache[name]
 		end
 
-		nameCache[name] = string.gsub(
-			string.gsub(name, "(#%d%d%d%d)", "<font size='11'><g>%1</g></font>"),
-			"([Hh]t)tp", "%1<->tp"
-		)
+		nameCache[name] = breakLinks(string.gsub(name, "(#%d%d%d%d)", "<font size='11'><g>%1</g></font>"))
 		return nameCache[name]
 	end
 
-	-- a textarea with "http" in it isn't shown, so a link has "H$p" for it
 	local linkCache = {}
 	local function nameLink(name)
 		if not linkCache[name] then
-			linkCache[name] = "<a href='event:staff_w:" .. string.gsub(name, "([Hh])[Tt][Tt]([Pp])", "%1$%2") .. "'>" .. formatName(name) .. "</a>"
+			linkCache[name] = "<a href='event:staff_w:" .. breakLinks(name) .. "'>" .. formatName(name) .. "</a>"
 		end
 		return linkCache[name]
 	end
@@ -165,9 +161,9 @@ do
 	end, {window = Staff})
 
 	onClick("staff_w", function(player, name)
-		if not name or not string.find(name, "^[%w_+#*$]+$") then return end
-		-- the whisper command to copy, "http" broken by <-> as in the names
-		tfm.exec.chatMessage("<j>/w " .. string.gsub(name, "%$", "t<->t"), player)
+		if not name or not string.find(name, "^[%w_+#*]+$") then return end
+		-- the whisper command to copy
+		tfm.exec.chatMessage("<j>/w " .. name, player)
 	end, {window = Staff})
 
 	onClick("staff_tab", function(player, value)

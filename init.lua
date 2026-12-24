@@ -120,6 +120,47 @@ local function printList(list, col, len, player)
 	end
 end
 
+-- A textarea with "http" (any case) or "://" in it isn't shown, so a zero
+-- width space goes in them.
+-- Links strip it from callbacks (clicks.lua).
+function breakLinks(text)
+	if string.find(text, "[Hh][Tt][Tt][Pp]") then
+		text = string.gsub(text, "([Hh][Tt])([Tt][Pp])", "%1\226\128\139%2")
+	end
+	if string.find(text, "://", 1, true) then
+		text = string.gsub(text, "://", ":\226\128\139//")
+	end
+	return text
+end
+
+-- A textarea over 2000 characters (UTF-16 units: a 4-byte character is 2)
+-- isn't shown: an error in dev builds, cut live (with any tag the cut left open).
+-- Bytes are never fewer than characters, so most texts stop at the first check.
+function limitText(text, id)
+	if #text <= 2000 then return text end
+	local length = #text - select(2, string.gsub(text, "[\128-\191]", "")) + select(2, string.gsub(text, "[\240-\247]", ""))
+	if length <= 2000 then return text end
+	if DEBUG.text_errors then
+		error("textarea " .. tostring(id) .. " is " .. length .. " characters, over 2000", 3)
+	end
+	local count, stop = 0, 0
+	for char in string.gmatch(text, "[%z\1-\127\192-\247][\128-\191]*") do
+		count = count + (#char == 4 and 2 or 1)
+		if count > 2000 then break end
+		stop = stop + #char
+	end
+	return (string.gsub(string.sub(text, 1, stop), "<[^>]*$", ""))
+end
+
+-- for text with outside data in it (names, room names, typed text)
+function safeTextArea(id, text, player, x, y, width, height, background, border, alpha, fixed)
+	return ui.addTextArea(id, limitText(breakLinks(text), id), player, x, y, width, height, background, border, alpha, fixed)
+end
+
+function safeUpdateTextArea(id, text, player)
+	return ui.updateTextArea(id, limitText(breakLinks(text), id), player)
+end
+
 local function sendChatFmt(msg, player, a, ...)
 	local message
 	if a == nil then

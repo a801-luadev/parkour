@@ -51,6 +51,10 @@ do
 
 		if not players_file[player] then return end
 
+		-- a link in a text breakLinks broke
+		if string.find(callback, "\226\128\139", 1, true) then
+			callback = string.gsub(callback, "\226\128\139", "")
+		end
 		local position = string.find(callback, ":", 1, true)
 		local click = clicks[position and string.sub(callback, 1, position - 1) or callback]
 		if not click then return end

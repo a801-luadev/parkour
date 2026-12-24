@@ -21,6 +21,9 @@ DEBUG = {
   -- "default" a player with data, "empty" a new player
   pdata = "default",
 
+  -- A safe textarea over 2000 characters is an error, not cut
+  text_errors = true,
+
   -- Prints
   print_pdata_loads = false,
   print_pdata_saves = false,

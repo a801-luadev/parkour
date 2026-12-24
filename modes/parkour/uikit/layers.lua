@@ -27,6 +27,12 @@ function layers.setText(layer, player, id, text, x, y, width, height)
 	return true
 end
 
+-- setText for a text with outside data in it (names, room names, typed text).
+-- It's kept as sent, so the same text again sends nothing.
+function layers.setSafeText(layer, player, id, text, x, y, width, height)
+	return layers.setText(layer, player, id, text and limitText(breakLinks(text), id), x, y, width, height)
+end
+
 -- sends a shown textarea again, so it's on top of those sent after it
 function layers.raise(layer, player, id, x, y, width, height)
 	local texts = layer.texts[player]

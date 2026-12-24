@@ -152,7 +152,7 @@ do
 		layers.setImage(layer, player, "player", row and PLAYER_HIGHLIGHT, ":2", X + 18, Y + 165 + 25 * ((row or 1) - 1), 1)
 		-- taller than its 4 rows, as some players draw lines taller and cut the 4th.
 		-- It reaches into the page row, whose links are sent again after it.
-		sent = layers.setText(layer, player, ids.players, "<p align='center'><textformat leading='9'><font size='13' color='#D8C8B8'>"
+		sent = layers.setSafeText(layer, player, ids.players, "<p align='center'><textformat leading='9'><font size='13' color='#D8C8B8'>"
 			.. table.concat(names, "\n"), X + 18, Y + 168, 252, 125)
 		-- links over the drawn arrows (x 14-32 and 255-273), the page between them.
 		-- 3 spaces at 18 are ~19px.
@@ -169,7 +169,7 @@ do
 
 		layers.setText(layer, player, ids.reason, TR.get(reason and texts.reasons[reason] or texts.reason, player),
 			X + 292, Y + 170, 250, 120)
-		layers.setText(layer, player, ids.room, TR.get("report_room", player, room.name), X + 14, Y + 311, 350, 22)
+		layers.setSafeText(layer, player, ids.room, TR.get("report_room", player, room.name), X + 14, Y + 311, 350, 22)
 
 		-- send 370-548 x 304-338, a link only once it can be sent
 		local ready = reason and selected
