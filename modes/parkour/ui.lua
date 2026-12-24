@@ -545,7 +545,7 @@ onEvent("Loop", function(elapsed)
 		local minutes = math.floor((update_at - now) / 60000)
 		local seconds = math.floor((update_at - now) / 1000) % 60
 		for player in next, in_room do
-			ui.addTextArea(-1, TR.get("module_update", player, minutes, seconds), player, 0, 380, 800, 20, 1, 1, 0.7, true)
+			ui.addTextArea(0, TR.get("module_update", player, minutes, seconds), player, 0, 380, 800, 20, 1, 1, 0.7, true)
 		end
 	end
 

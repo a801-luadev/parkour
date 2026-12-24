@@ -535,8 +535,8 @@ powers = {
 		crownImg = "17797e8de0d.png",
 
 		fnc = function(player, key, down, x, y)
-			local id1 = allocateId("ground", 1000, 10000)
-			local id2 = allocateId("ground", 1000, 10000)
+			local id1 = allocateId("ground")
+			local id2 = allocateId("ground")
 			local sprite = powers.pig.piggies[math.random(#powers.pig.piggies)]
 			local yScale = map_gravity <= 0 and -1 or 1
 			local img = tfm.exec.addImage(sprite, "_101", x + 5, y + 5, nil, 1, yScale, 0, 1, 0.5, 0.5 * yScale)
@@ -622,7 +622,7 @@ powers = {
 		default = "C",
 
 		fnc = function(player, key, down, x, y)
-			local id = allocateId("ground", 1000, 10000)
+			local id = allocateId("ground")
 			local img = tfm.exec.addImage("17426b19d76.png", "_101", x - 20, y - 10)
 			tfm.exec.addPhysicObject(id, x, y + 13, {
 				type = 14,
@@ -648,7 +648,7 @@ powers = {
 		default = ";",
 
 		fnc = function(player, key, down, x, y)
-			local id = allocateId("ground", 1000, 10000)
+			local id = allocateId("ground")
 			local img = tfm.exec.addImage("171cd3eddf1.png", "_101", x - 20, y - 20)
 			tfm.exec.addPhysicObject(id, x, y + 13, {
 				type = 14,
@@ -680,7 +680,7 @@ powers = {
 		default = {"'", "\\"},
 
 		fnc = function(player, key, down, x, y)
-			local id = allocateId("ground", 1000, 10000)
+			local id = allocateId("ground")
 			local img = tfm.exec.addImage("17426f98ce6.png", "!1", x - 48, y - 65)
 			tfm.exec.addPhysicObject(id, x, y + 13, {
 				type = 14,
@@ -713,7 +713,7 @@ powers = {
 		default = "J",
 
 		fnc = function(player, key, down, x, y)
-			local id = allocateId("ground", 1000, 10000)
+			local id = allocateId("ground")
 			tfm.exec.addPhysicObject(id, x, y, {
 				height = 100,
 				width = 30,
@@ -738,7 +738,7 @@ powers = {
 		default = "G",
 
 		fnc = function(player, key, down, x, y)
-			local id = allocateId("ground", 1000, 10000)
+			local id = allocateId("ground")
 			local yScale = map_gravity <= 0 and -1 or 1
 			local img = tfm.exec.addImage("17459a230e9.png", "_101", x - 1, y + 10, nil, 1, yScale, 0, 1, 0.5, 0.5 * yScale)
 			tfm.exec.addPhysicObject(id, x - 5, y + 10 + 10 * yScale, {
@@ -804,17 +804,17 @@ powers = {
 		cooldown = 15000,
 
 		fnc = function(player, key, down, x, y)
-			local id = allocateId("textarea", 1000, 10000)
+			local id = allocateId("textarea")
 			local antiGrav = map_gravity <= 0
 			local img = tfm.exec.addImage("1507c1da0e8.png", "_101", x, y - 10, nil, 0.8, 0.8 * (antiGrav and -1 or 1), 0, 1, 0.5, antiGrav and -0.5 or 0.5)
 			local img2 = tfm.exec.addImage("img@194284eba8d", "!101", x, y - 10, nil, 0.5, 0.5, math.random(400) / 100, 1, 0.5, 0.5)
 
-			local g1 = allocateId("ground", 1000, 10000)
-			local g2 = allocateId("ground", 1000, 10000)
-			local g3 = allocateId("ground", 1000, 10000)
-			local j1 = allocateId("joint", 1000, 10000)
-			local j2 = allocateId("joint", 1000, 10000)
-			local j3 = allocateId("joint", 1000, 10000)
+			local g1 = allocateId("ground")
+			local g2 = allocateId("ground")
+			local g3 = allocateId("ground")
+			local j1 = allocateId("joint")
+			local j2 = allocateId("joint")
+			local j3 = allocateId("joint")
 
 			tfm.exec.addPhysicObject(g1, x, y, {
 				type = 14,
@@ -892,7 +892,7 @@ powers = {
 		cooldown = 30000,
 
 		fnc = function(player, key, down, x, y)
-			local id = allocateId("textarea", 1000, 10000)
+			local id = allocateId("textarea")
 			local antiGrav = map_gravity <= 0
 			local img = tfm.exec.addImage("17426539be5.png", "_101", x, y, nil, 1, antiGrav and -1 or 1, 0, 1, 0.5, antiGrav and -0.5 or 0.5)
 			ui.addTextArea(id, "<a href='event:emote:11'>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", nil, x - 32, y - 26, 64, 56, 0, 0, 0)
@@ -917,7 +917,7 @@ powers = {
 
 		fnc = function(player, key, down, x, y, vx, vy)
 			local right = facing[player]
-			local id = allocateId("bonus", 1000, 10000)
+			local id = allocateId("bonus")
 			local angle = vx and vy and (vx ~= 0 or vy ~= 0) and math.atan2(vy, vx) or (right and 0 or math.pi)
 			x = x + (right and 20 or -20)
 			local img = {}

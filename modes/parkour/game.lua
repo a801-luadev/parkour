@@ -413,7 +413,6 @@ onEvent("NewPlayer", function(player, init)
 	end
 	lastUniquePlayerCount = room.uniquePlayers
 
-	ui.removeTextArea(987, nil)
 	spec_mode[player] = nil
 
 	player_count = player_count + 1

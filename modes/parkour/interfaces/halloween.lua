@@ -10,9 +10,9 @@ TR.style{
 
 function HalloweenInterface(halloween)
   local cauldron = {}
-  local CLEAR_ALL_BUTTON = allocateId("textarea", 40000)
-  local ADD_ALL_BUTTON = allocateId("textarea", 40000)
-  local READY_BUTTON = allocateId("textarea", 40000)
+  local CLEAR_ALL_BUTTON = allocateId("textarea")
+  local ADD_ALL_BUTTON = allocateId("textarea")
+  local READY_BUTTON = allocateId("textarea")
 
   local materials = halloween.materials
   local material_count = halloween.materialTypes
@@ -44,8 +44,8 @@ function HalloweenInterface(halloween)
   }
 
   for i=1, material_count do
-    cauldronTAs[i] = allocateId("textarea", 40000)
-    matCountTAs[i] = allocateId("textarea", 40000)
+    cauldronTAs[i] = allocateId("textarea")
+    matCountTAs[i] = allocateId("textarea")
     deposits[i] = {}
   end
 

@@ -73,17 +73,17 @@ do
 
     -- counter ta ids
     for i=EC.lemonade, EC.lemon do
-      lemonade.countTA[i][3] = allocateId("textarea", 40000)
+      lemonade.countTA[i][3] = allocateId("textarea")
     end
 
     -- button ta ids
     for _, ta in next, lemonade.buttonTA do
-      ta[7] = allocateId("textarea", 40000)
+      ta[7] = allocateId("textarea")
     end
 
     -- bonus id for item pickups
     for i=1, 3 do
-      lemonade.bonus_rev[i] = allocateId("bonus:event", 20000)
+      lemonade.bonus_rev[i] = allocateId("bonus")
       lemonade.bonus[lemonade.bonus_rev[i]] = i
     end
 

@@ -75,8 +75,8 @@ do
         readyCount = 0,
         depositCount = 0,
         labels = {
-          potTA = allocateId("textarea", 40000),
-          timerTA = allocateId("textarea", 40000),
+          potTA = allocateId("textarea"),
+          timerTA = allocateId("textarea"),
         },
       },
     }
@@ -254,7 +254,7 @@ do
         item = { x = math.random(50, 1580), y = math.random(50, 700), type = selectMaterial(difficulty) }
         halloween.collect.items[i] = item
         if not halloween.collect.bonus_rev[i] then
-          halloween.collect.bonus_rev[i] = allocateId("bonus:event", 20000)
+          halloween.collect.bonus_rev[i] = allocateId("bonus")
           halloween.collect.bonus[halloween.collect.bonus_rev[i]] = i
         end
       end
