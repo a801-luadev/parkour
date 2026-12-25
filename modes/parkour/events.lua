@@ -8,11 +8,20 @@ do
 	local Event = {}
 	Event.__index = Event
 
-	-- evt: the event's table, with name, ev (its coins' end date, see ecSync), the schedule and its own fields
+	-- every event's commands, run as !e <name>: next is !e's own
+	local commands = {next = true}
+
+	-- evt: the event's table, with name, ev (its coins' end date, see ecSync), the schedule, commands and its own fields
+	-- commands: name -> fn(evt, player, args), args[1] the command's name
 	function newEvent(evt)
 		setmetatable(evt, Event)
 		if evt.every_rounds then
 			evt:schedule()
+		end
+		assert(not commands[evt.name], "event name '" .. evt.name .. "' is a command")
+		for name, fn in next, evt.commands or {} do
+			assert(not commands[name] and not activeEvents[name], "event command '" .. name .. "' is taken")
+			commands[name] = function(player, args) fn(evt, player, args) end
 		end
 		activeEvents[evt.name] = evt
 		return evt
@@ -38,71 +47,65 @@ do
 		self:schedule()
 		return true
 	end
+
+	-- !e: the events on
+	-- !e <event>: its state and next run
+	-- !e next [event]: the next map runs them (all with a schedule, or one)
+	-- !e <command> ...: an event's command
+	-- !e <player>: their event coins
+	newCmd({ name = {"event", "e"},
+		rank = "admin",
+		fn = function(player, args)
+			local arg = args[1]
+			if not arg then
+				local names = {}
+				for name in next, activeEvents do
+					names[#names + 1] = name
+				end
+				return sendChatFmt("<j>Active events: <v>%s", player, table.concat(names, " "))
+			end
+
+			if arg == "next" then
+				local names = {}
+				for name, evt in next, activeEvents do
+					if evt.every_rounds and (not args[2] or args[2] == name) then
+						evt.forced = true
+						names[#names + 1] = name
+					end
+				end
+				return sendChatFmt("<j>On the next map: <n>%s", player, table.concat(names, " "))
+			end
+
+			local evt = activeEvents[arg]
+			if evt then
+				local next_run = "-"
+				if evt.timestamp then
+					next_run = string.format("%s rounds, %s min", evt.rounds, math.ceil((evt.timestamp - os.time()) / 60000))
+				end
+				return sendChatFmt("<j>%s: <n>%s<j>, next run: <n>%s", player, arg, tostring(evt.state), next_run)
+			end
+
+			if commands[arg] then
+				return commands[arg](player, args)
+			end
+
+			local file = players_file[arg]
+			if not file then
+				return sendChatFmt("<r>No event, event command or player %s", player, arg)
+			end
+
+			sendChatFmt("<j><v>%s</v>'s event coins:", player, arg)
+
+			local coins
+			for name, currency in next, shop_currencies do
+				coins = file:ecGet(currency.id)
+				if currency.id > 0 and coins > 0 then
+					sendChatFmt("<v>%s <n>%s", player, name, coins)
+				end
+			end
+		end
+	})
 end
-
-newCmd({ name = {"event", "e"},
-	rank = "admin",
-	fn = function(player, args)
-    if args._len == 0 then
-      local names = {}
-      for name in next, activeEvents do
-        names[#names + 1] = name
-      end
-      sendChatFmt('Active events: <j>%s', player, table.concat(names, ' '))
-      return
-    end
-
-    local name = args[1]
-    local evt = activeEvents[name]
-
-    if name == "next" and not evt then
-      local names = {}
-      for _name, _evt in next, activeEvents do
-        if _evt.every_rounds then
-          _evt.forced = true
-          names[#names + 1] = _name
-        end
-      end
-      return sendChatFmt('<j>On the next map: <n>%s', player, table.concat(names, ' '))
-    end
-
-    if args._len == 1 then
-      if evt then
-        local rel = '-'
-        if evt.timestamp then
-          rel = math.ceil((evt.timestamp - os.time()) / 1000) / 60
-          rel = ' (in ' .. rel .. ' minutes)'
-        end
-        sendChatFmt(
-          '<j>state: <n>%s\n<j>rounds: <n>%s\n<j>timestamp: <n>%s%s', player,
-          tostring(evt.state), tostring(evt.rounds), tostring(evt.timestamp), rel
-        )
-        return
-      end
-
-      local file = players_file[name]
-      if not file or not file.ec then
-        return sendChatFmt('<r>Player not found', player)
-      end
-      return sendChatFmt('%s event coins: <n>%s', player, name,  table.concat(file.ec, ' '))
-    end
-
-    if not evt then
-      return sendChatFmt('<r>Invalid event name', player)
-    end
-
-    if args[2] == "next" and evt.every_rounds then
-      evt.forced = true
-      return sendChatFmt('<j>%s runs on the next map', player, name)
-    end
-
-    if not evt.debug then
-      return sendChatFmt('<r>Event has no debug function', player)
-    end
-
-    evt.debug(player, args[0], args._len, args)
-  end
-})
 
 newCmd({ name = "snow",
 	fn = function()

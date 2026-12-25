@@ -80,6 +80,8 @@ do
     }
 
     local WAIT, COLLECT, DEPOSIT, DISTRIBUTING = "wait", "collect", "deposit", "distributing"
+    -- endTime: when the ritual or the wait for the next one ends
+    local ritual = { endTime = 0, ready = {}, readyCount = 0, depositCount = 0 }
 
     local halloween = newEvent({
       name = "halloween",
@@ -87,6 +89,21 @@ do
       every_minutes = {15, 30},
       ev = tonumber(os.date("%Y")) % 100 * 10000 + 1120, -- end date (yymmdd), see ecSync
       state = WAIT,
+      commands = {
+        -- the ritual's time left, to see its end without waiting
+        timer = function(halloween, player, args)
+          local seconds = tonumber(args[2])
+          if not seconds or seconds < 1 then
+            return tfm.exec.chatMessage("<R>Usage: !e timer <seconds>", player)
+          end
+          if halloween.state ~= DEPOSIT then
+            return tfm.exec.chatMessage("<R>No ritual running", player)
+          end
+          ritual.endTime = os.time() + seconds * 1000
+          tfm.exec.setGameTime(seconds)
+          tfm.exec.chatMessage("<J>Ritual timer set to " .. seconds .. " seconds", player)
+        end,
+      },
     })
 
     local materials = {
@@ -102,8 +119,6 @@ do
     local RITUAL_DURATION = 300000
 
     local collect = { items = {}, bonus = {}, bonus_rev = {}, images = {}, collected = {} }
-    -- endTime: when the ritual or the wait for the next one ends
-    local ritual = { endTime = 0, ready = {}, readyCount = 0, depositCount = 0 }
 
     local cauldron_room = string.find(room.lowerName, "cauldron", 1, true) and not string.find(room.lowerName, "village", 1, true)
 
@@ -376,105 +391,6 @@ do
         ui.setMapName("Halloween Ritual")
       end
     end
-
-    newCmd({ name = "halloween",
-      rank = "admin",
-      fn = function(player, args, cmd)
-        local subcmd = args[1]
-
-        if subcmd == "collect" then
-          halloween.forced = true
-          tfm.exec.chatMessage("<J>Halloween collection phase will be forced on next map", player)
-
-        elseif subcmd == "reset" then
-          halloween:schedule()
-          halloween.state = WAIT
-          halloween.forced = nil
-          tfm.exec.chatMessage("<J>Halloween event reseted.", player)
-
-        elseif subcmd == "timer" then
-        local duration = tonumber(args[2])
-        if not duration or duration < 1 then
-            tfm.exec.chatMessage("<R>Usage: !halloween timer <seconds>", player)
-          return
-        end
-
-        if halloween.state == DEPOSIT then
-          ritual.endTime = os.time() + (duration * 1000)
-          tfm.exec.setGameTime(duration)
-            tfm.exec.chatMessage("<J>Cauldron timer set to " .. duration .. " seconds.", player)
-          else
-            tfm.exec.chatMessage("<R>No active cauldron session!", player)
-          end
-
-        elseif subcmd == "give" then
-          local targetPlayer = args[2]
-          local amount = tonumber(args[3])
-
-          if not targetPlayer or not amount then
-            tfm.exec.chatMessage("<R>Usage: !halloween give <player> <amount>", player)
-            return
-          end
-
-          if not in_room[targetPlayer] then
-            tfm.exec.chatMessage("<R>Player not found in room!", player)
-            return
-          end
-
-          local file = players_file[targetPlayer]
-          if not file then
-            tfm.exec.chatMessage("<R>Player data not loaded!", player)
-            return
-          end
-
-          file:ecAdd(EC.halloween_potion, amount)
-          savePlayerData(targetPlayer)
-
-          tfm.exec.chatMessage("<J>Gave " .. amount .. " potions to " .. targetPlayer, player)
-
-        elseif subcmd == "setmat" then
-          local targetPlayer = args[2]
-
-          if not targetPlayer then
-            tfm.exec.chatMessage("<R>Usage: !halloween setmat <player>", player)
-            return
-          end
-
-          if not in_room[targetPlayer] then
-            tfm.exec.chatMessage("<R>Player not found in room!", player)
-            return
-          end
-
-          local file = players_file[targetPlayer]
-          if not file then
-            tfm.exec.chatMessage("<R>Player data not loaded!", player)
-            return
-          end
-
-          local count = tonumber(args[3]) or 99
-          local index = tonumber(args[4])
-
-          local material
-          for i = 1, material_count do
-            if not index or index == i then
-              material = materials[i]
-              file:ecAdd(material.ec, count)
-            end
-          end
-
-          savePlayerData(targetPlayer)
-          tfm.exec.chatMessage("<J>Set materials to " .. count .. " for " .. targetPlayer, player)
-
-        elseif subcmd == "status" then
-          local stateName = halloween.state
-          local roomName = room.lowerName or room.name or "unknown"
-          local isCauldronRoom = string.find(roomName, "cauldron", 1, true) ~= nil
-
-          tfm.exec.chatMessage("<J>State: " .. stateName .. " | Room: " .. roomName .. " (Cauldron: " .. tostring(isCauldronRoom) .. ") | Rounds: " .. tostring(halloween.rounds) .. " | Time: " .. tostring(halloween.timestamp) .. "/" .. tostring(os.time()), player)
-        else
-          tfm.exec.chatMessage("<J>!halloween [collect, reset, timer, give, setmat, status]", player)
-      end
-    end })
 
     local function selectMaterial(difficulty)
       local totalWeight = 0
