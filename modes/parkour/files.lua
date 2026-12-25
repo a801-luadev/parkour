@@ -94,6 +94,18 @@ badges = {
 	[9] = { -- Christmas Event
 		{"img@1a24e4b3c3a", "img@1a24e4b3617"},
 	},
+	[10] = { -- map reviews
+		{"img@1a2b29532ac", "img@1a2b294d26f", text = "help_badge_reviews", number = 10},
+		{"img@1a2b29507e7", "img@1a2b294cbea", text = "help_badge_reviews", number = 20},
+		{"img@1a2b2952981", "img@1a2b294c6d2", text = "help_badge_reviews", number = 30},
+		{"img@1a2b2952242", "img@1a2b294c1a9", text = "help_badge_reviews", number = 40},
+		{"img@1a2b294f600", "img@1a2b294bbb9", text = "help_badge_reviews", number = 50},
+		{"img@1a2b2951a72", "img@1a2b294b443", text = "help_badge_reviews", number = 60},
+		{"img@1a2b294f0e2", "img@1a2b294abf0", text = "help_badge_reviews", number = 70},
+		{"img@1a2b294ec01", "img@1a2b2947ceb", text = "help_badge_reviews", number = 80},
+		{"img@1a2b294e077", "img@1a2b2949a43", text = "help_badge_reviews", number = 90},
+		{"img@1a2b294db7b", "img@1a2b2948ba7", text = "help_badge_reviews", number = 100},
+	},
 }
 
 -- a badge's description in every language, styled by fn (TR.derive)

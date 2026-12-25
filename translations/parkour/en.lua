@@ -303,6 +303,7 @@ translations.en = {
 	help_badge_7_1 = "This player has bought this badge in Lemonade Festival.",
 	help_badge_8_1 = "This player has bought this badge in Halloween Event.",
 	help_badge_9_1 = "This player has bought this badge in Christmas Event.",
+	help_badge_reviews = "This player has made %s map reviews.",
 	make_public = "make public",
 	make_private = "make private",
 	moderators = "Moderators",

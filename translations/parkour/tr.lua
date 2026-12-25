@@ -301,6 +301,7 @@ translations.tr = {
 	help_badge_7_1 = "Bu oyuncu Limonata Festivalinde bu rozeti satın aldı.",
 	help_badge_8_1 = "Bu oyuncu Cadılar Bayramında bu rozeti satın aldı.",
 	help_badge_9_1 = "Bu oyuncu Yılbaşı Etkinliğinde bu rozeti satın aldı.",
+	help_badge_reviews = "Bu oyuncu %s harita değerlendirdi.",
 	make_public = "herkese açık",
 	make_private = "kişiye özel",
 	moderators = "Moderatörler",
