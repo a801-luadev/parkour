@@ -40,7 +40,6 @@ do
         { EC.lemon, "lemon", "img@197ed3a7e0a" },
       },
       jug = {
-        -- ids = {},
         -- progress = {},
         x = 571, y = 431,
         "img@198241a0cb3", -- empty
@@ -70,6 +69,8 @@ do
       state = WAIT,
     }
     activeEvents.lemonade = lemonade
+    -- the stall's counters, buttons and jug, per player
+    local stall = layers.new(true)
 
     -- counter ta ids
     for i=EC.lemonade, EC.lemon do
@@ -101,7 +102,6 @@ do
     function lemonade.resetWait()
       lemonade.state = WAIT
       lemonade.can_collect = nil
-      lemonade.jug.ids = nil
       lemonade.jug.progress = nil
       lemonade.items = nil
     end
@@ -124,13 +124,7 @@ do
 
     function lemonade.renderJug(player)
       local jug = lemonade.jug
-      if jug.ids[player] then
-        tfm.exec.removeImage(jug.ids[player], true)
-      end
-      jug.ids[player] = tfm.exec.addImage(
-        jug[jug.progress[player]], "!999",
-        jug.x, jug.y, player, 1, 1, 0, 1, 0.5, 0.5, true
-      )
+      layers.setImage(stall, player, "jug", jug[jug.progress[player]], "!999", jug.x, jug.y, 1, true, nil, nil, nil, true, true)
     end
 
     function lemonade.render(target)
@@ -175,17 +169,11 @@ do
         lemonade.renderJug(target)
 
         for ecIndex, ta in next, lemonade.countTA do
-          ui.addTextArea(
-            ta[3], "<vp><p align='center'><font color='#000000' size='18'>" .. file:ecGet(ecIndex),
-            target, ta[1], ta[2], ta[4] or 30, nil, 0, 0, 0, false
-          )
+          layers.setText(stall, target, ta[3], "<vp><p align='center'><font color='#000000' size='18'>" .. file:ecGet(ecIndex), ta[1], ta[2], ta[4] or 30)
         end
 
         for kind, ta in next, lemonade.buttonTA do
-          ui.addTextArea(
-            ta[7], "<a href='event:lemonade:" .. kind .. "'><font size='50'>  ",
-            target, ta[3], ta[4], ta[5], ta[6], 0, 0, 0, false
-          )
+          layers.setText(stall, target, ta[7], "<a href='event:lemonade:" .. kind .. "'><font size='50'>  ", ta[3], ta[4], ta[5], ta[6])
         end
       end
     end
@@ -194,13 +182,12 @@ do
       local ta = lemonade.countTA[ecIndex]
       local file = players_file[target]
       if not ta or not file then return end
-      ui.updateTextArea(ta[3], "<vp><p align='center'><font color='#000000' size='18'>" .. file:ecGet(ecIndex), target)
+      layers.setText(stall, target, ta[3], "<vp><p align='center'><font color='#000000' size='18'>" .. file:ecGet(ecIndex), ta[1], ta[2], ta[4] or 30)
     end
 
     function lemonade.initTrade()
       lemonade.reset()
       lemonade.state = TRADE
-      lemonade.jug.ids = {}
       lemonade.jug.progress = {}
       lemonade.render()
       tfm.exec.setGameTime(360)
@@ -305,13 +292,13 @@ do
       end
     end)
 
-    onClick("lemonade", function(player, param, id)
+    onClick("lemonade", function(player, param)
       if lemonade.state ~= TRADE or review_mode then return end
       local file = players_file[player]
 
       local btn = param and lemonade.buttonTA[param]
       local p = tfm.get.room.playerList[player]
-      if not btn or not p or btn[7] ~= id then return end
+      if not btn or not p then return end
 
       -- make sure it has the item
       if btn[2] and file:ecGet(btn[2]) < 1 then
