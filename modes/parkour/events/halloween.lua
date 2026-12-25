@@ -118,7 +118,22 @@ do
     local MIN_PLAYERS = 2
     local RITUAL_DURATION = 300000
 
-    local collect = { items = {}, bonus = {}, bonus_rev = {}, images = {}, collected = {} }
+    -- item.material: an entry of materials
+    local pickups = Collectibles.new({target = "!999", faded = 0.3, grab = function(player, item)
+      local pdata = players_file[player]
+      if not pdata then return end
+
+      local material = item.material
+      if pdata:ecFull(material.ec) then
+        TR.chat("halloween_material_limit", player)
+        return
+      end
+
+      pdata:ecAdd(material.ec, 1)
+      savePlayerData(player)
+      TR.chat("halloween_found_material", player, TR.get(material.name, player))
+      return true
+    end})
 
     local cauldron_room = string.find(room.lowerName, "cauldron", 1, true) and not string.find(room.lowerName, "village", 1, true)
 
@@ -425,20 +440,13 @@ do
 
     local function createCollectibles()
       local difficulty = current_difficulty or 1
-      local num = 3
-      local item
-
-      for i=1, num do
-        item = { x = math.random(50, 1580), y = math.random(50, 700), type = selectMaterial(difficulty) }
-        collect.items[i] = item
-        collect.images[i] = {}
-        collect.collected[i] = {}
-        if not collect.bonus_rev[i] then
-          collect.bonus_rev[i] = allocateId("bonus")
-          collect.bonus[collect.bonus_rev[i]] = i
-        end
+      local items, x, y, material = {}
+      for i=1, 3 do
+        x, y = math.random(50, 1580), math.random(50, 700)
+        material = materials[selectMaterial(difficulty)]
+        items[i] = {material = material, image = material.image, x = x, y = y}
       end
-      collect.items._len = num
+      pickups:spawn(items)
 
       local msgIndex = math.min(5, math.random(1, 5))
       TR.chat("halloween_msg_" .. msgIndex)
@@ -453,28 +461,13 @@ do
         return
       end
 
-      if halloween.state == COLLECT and collect.items._len then
-        local item, material
-        local images = collect.images
-        for i=1, collect.items._len do
-          item = collect.items[i]
-          material = materials[item.type]
-          if not collect.collected[i][target] then
-            images[i][target] = tfm.exec.addImage(material.image, "!999", item.x, item.y, target, 1, 1, 0, 1, 0.5, 0.5, true)
-            tfm.exec.addBonus(0, item.x, item.y, collect.bonus_rev[i], 0, false, target)
-          else
-            tfm.exec.addImage(material.image, "!999", item.x, item.y, target, 1, 1, 0, 0.3, 0.5, 0.5, true)
-          end
-        end
+      if halloween.state == COLLECT then
+        pickups:render(target)
       end
     end
 
     local function resetRound()
-      for i=1, 3 do
-        collect.images[i] = {}
-        collect.items[i] = {}
-        collect.collected[i] = {}
-      end
+      pickups:clear()
       halloween.state = WAIT
     end
 
@@ -673,40 +666,6 @@ do
       end
     end)
 
-    onEvent("PlayerBonusGrabbed", function(player, bonus)
-      if halloween.state ~= COLLECT then return end
-      local cindex = collect.bonus[bonus]
-      if not cindex then return end
-      local item = collect.items[cindex]
-      if not item then return end
-      if collect.collected[cindex][player] then return end
-
-      local pdata = players_file[player]
-      if not pdata then return end
-
-      local material = materials[item.type]
-
-      if pdata:ecFull(material.ec) then
-        TR.chat("halloween_material_limit", player)
-        return
-      end
-
-      collect.collected[cindex][player] = true
-      pdata:ecAdd(material.ec, 1)
-      savePlayerData(player)
-
-      local mat = materials[item.type]
-      local materialName = TR.get(mat.name, player)
-      TR.chat("halloween_found_material", player, materialName)
-
-      local images = collect.images[cindex]
-      if images[player] then
-        tfm.exec.removeImage(images[player], true)
-        tfm.exec.addImage(mat.image, "!999", item.x, item.y, player, 1, 1, 0, 0.3, 0.5, 0.5, true)
-        images[player] = nil
-      end
-    end)
-
     onEvent("PlayerDataParsed", function(player, init)
       if cauldron_room then
         if halloween.state == DEPOSIT then
@@ -731,12 +690,6 @@ do
     end)
 
     onEvent("PlayerLeft", function(player)
-      for i=1, 3 do
-        if collect.images[i] then
-          collect.images[i][player] = nil
-        end
-      end
-
       if halloween.state == DEPOSIT then
         if hasDeposits(player) then
           ritual.depositCount = ritual.depositCount - 1

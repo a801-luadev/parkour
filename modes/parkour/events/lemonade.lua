@@ -33,8 +33,6 @@ do
       ev = tonumber(os.date("%Y")) % 100 * 10000 + 930, -- end date (yymmdd), see ecSync
       hint = {},
       hint2 = {},
-      bonus = {},
-      bonus_rev = {},
       collectibles = {
         -- ec index, image
         { EC.ice, "ice", "img@197ed411401" },
@@ -84,12 +82,6 @@ do
       ta[7] = allocateId("textarea")
     end
 
-    -- bonus id for item pickups
-    for i=1, 3 do
-      lemonade.bonus_rev[i] = allocateId("bonus")
-      lemonade.bonus[lemonade.bonus_rev[i]] = i
-    end
-
     local xml = [[<C><P L="1500" H="600" PKAUTHOR="Lemonade Festival"/><Z><S><S T="0" X="750" Y="545" L="1502" H="10" P="0,0,0.3,0.2,0,0,0,0" N="" m=""/><S T="12" X="748" Y="274" L="1495" H="546" P="0,0,0.3,0.2,0,0,0,0" o="324650" c="4" i="0,0,19ecc87a0f6.png"/><S T="0" X="-5" Y="263" L="11" H="568" P="0,0,0.3,0.2,0,0,0,0" m=""/><S T="4" X="517" Y="479" L="33" H="10" P="0,0,20,0.2,0,0,0,0" m=""/><S T="4" X="560" Y="479" L="34" H="10" P="0,0,20,0.2,0,0,0,0" m=""/><S T="4" X="626" Y="479" L="33" H="10" P="0,0,20,0.2,0,0,0,0" m=""/><S T="4" X="692" Y="479" L="32" H="10" P="0,0,20,0.2,0,0,0,0" m=""/><S T="4" X="769" Y="479" L="68" H="10" P="0,0,20,0.2,0,0,0,0" m=""/><S T="0" X="666" Y="310" L="269" H="48" P="0,0,0.3,0.2,0,0,0,0" m=""/><S T="16" X="256" Y="374" L="10" H="116" P="0,0,0.3,0.2,55,0,0,0" m=""/><S T="16" X="311" Y="404" L="10" H="206" P="0,0,0.3,0.2,90,0,0,0" m=""/><S T="16" X="355" Y="369" L="10" H="128" P="0,0,0.3,0.2,120,0,0,0" m=""/><S T="16" X="305" Y="331" L="10" H="20" P="0,0,0.3,0.2,0,0,0,0" m=""/><S T="4" X="1040" Y="264" L="10" H="401" P="0,0,20,0.2,0,0,0,0" m=""/><S T="0" X="1140" Y="520" L="156" H="10" P="0,0,0.3,0.2,0,0,0,0" m=""/><S T="0" X="1338" Y="520" L="153" H="10" P="0,0,0.3,0.2,0,0,0,0" m=""/><S T="0" X="1507" Y="265" L="10" H="573" P="0,0,0.3,0.2,0,0,0,0" m=""/><S T="12" X="750" Y="-40" L="1500" H="70" P="0,0,0.3,0.2,0,0,0,0" o="6A7495" N=""/><S T="4" X="331" Y="223" L="10" H="238" P="0,0,20,0.2,0,0,0,0" m=""/></S><D><P X="142" Y="519" T="68" P="0,0"/><P X="157" Y="519" T="68" P="0,0"/><P X="800" Y="-15" T="19" C="329cd2" P="0,0"/><DS X="1454" Y="524"/></D><O><O X="600" Y="-40" C="22" P="0"/></O><L/></Z></C>]]
     lemonade.map = xml
 
@@ -101,11 +93,33 @@ do
       end
     end
 
+    -- item: its kind, an entry of lemonade.collectibles
+    local pickups = Collectibles.new({target = "!999", faded = 0.3, grab = function(player, item)
+      if review_mode then return end
+      local pdata = players_file[player]
+      if not pdata then return end
+
+      local ecIndex = item.kind[1]
+      if pdata:ecFull(ecIndex) then
+        TR.chat("lemonade_toomuch", player)
+        return
+      end
+
+      pdata:ecAdd(ecIndex, 1)
+      savePlayerData(player)
+      TR.chat("lemonade_found", player)
+
+      if not lemonade.hint[player] then
+        TR.chat("lemonade_craft_hint", player)
+        lemonade.hint[player] = true
+      end
+      return true
+    end})
+
     function lemonade.resetWait()
       lemonade.state = WAIT
-      lemonade.can_collect = nil
       lemonade.jug.progress = nil
-      lemonade.items = nil
+      pickups:clear()
     end
 
     function lemonade.renderJug(player)
@@ -129,22 +143,14 @@ do
       end
 
       if lemonade.state == COLLECT then
-        local items, item, collectible = lemonade.items
-        local seen = {}
-        for i=1, #items do
-          item = items[i]
-          collectible = lemonade.collectibles[item.i]
-
-          if lemonade.can_collect[i][target] ~= false then
-            lemonade.can_collect[i][target] = tfm.exec.addImage(collectible[3], "!999", item.x, item.y, target, 1, 1, 0, 1, 0.5, 0.5)
-            tfm.exec.addBonus(0, item.x, item.y, lemonade.bonus_rev[i], 0, false, target)
-
-            if not seen[item.i] then
-              seen[item.i] = true
-              TR.chat("lemonade_" .. collectible[2], target)
-            end
-          else
-            tfm.exec.addImage(collectible[3], "!999", item.x, item.y, target, 1, 1, 0, 0.3, 0.5, 0.5)
+        pickups:render(target)
+        -- a line for each kind still to find
+        local seen, kind = {}
+        for i=1, #pickups.items do
+          kind = pickups.items[i].kind
+          if not pickups:isTaken(target, i) and not seen[kind] then
+            seen[kind] = true
+            TR.chat("lemonade_" .. kind[2], target)
           end
         end
       elseif lemonade.state == TRADE then
@@ -181,44 +187,15 @@ do
 
     function lemonade.initRound()
       lemonade.state = COLLECT
-      lemonade.can_collect = {}
 
-      lemonade.generate(current_difficulty)
-
-      for i=1, 3 do
-        lemonade.can_collect[i] = {}
+      local items, kind = {}
+      for i=1, math.max(1, math.min(3, current_difficulty)) do
+        kind = lemonade.collectibles[math.random(1, #lemonade.collectibles)]
+        items[i] = {kind = kind, image = kind[3], x = math.random(50, 750), y = math.random(50, 350)}
       end
+      pickups:spawn(items)
 
       lemonade.render()
-    end
-
-    function lemonade.generate(difficulty)
-      difficulty = math.max(1, math.min(3, difficulty))
-
-      lemonade.items = {}
-      for i=1, difficulty do
-        lemonade.items[i] = {
-          i = math.random(1, #lemonade.collectibles),
-          x = math.random(50, 750),
-          y = math.random(50, 350),
-        }
-      end
-    end
-
-    function lemonade.getCollectible(player, index)
-      local item = lemonade.items[index]
-      if not item then return end
-      local img = lemonade.can_collect[index][player]
-      if not img then return end
-      local collectible = lemonade.collectibles[item.i]
-      return collectible, item, img
-    end
-
-    function lemonade.collect(player, index)
-      local collectible, item, img = lemonade.getCollectible(player, index)
-      tfm.exec.removeImage(img, true)
-      tfm.exec.addImage(collectible[3], "!999", item.x, item.y, player, 1, 1, 0, 0.3, 0.5, 0.5, true)
-      lemonade.can_collect[index][player] = false
     end
 
     lemonade.resetWait()
@@ -241,34 +218,6 @@ do
       lemonade.render(player)
     end)
 
-    onEvent("PlayerBonusGrabbed", function(player, bonus)
-      if lemonade.state ~= COLLECT or review_mode then return end
-
-      local index = lemonade.bonus[bonus]
-      if not index then return end
-
-      local pdata = players_file[player]
-      if not pdata then return end
-
-      local collectible = lemonade.getCollectible(player, index)
-      local ecIndex = collectible and collectible[1]
-      if not ecIndex then return end
-
-      if pdata:ecFull(ecIndex) then
-        TR.chat("lemonade_toomuch", player)
-        return
-      end
-
-      lemonade.collect(player, index)
-      pdata:ecAdd(ecIndex, 1)
-      savePlayerData(player)
-      TR.chat("lemonade_found", player)
-
-      if not lemonade.hint[player] then
-        TR.chat("lemonade_craft_hint", player)
-        lemonade.hint[player] = true
-      end
-    end)
 
     onClick("lemonade", function(player, param)
       if lemonade.state ~= TRADE or review_mode then return end

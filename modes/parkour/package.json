@@ -3,6 +3,7 @@
 	{"type": "require-file", "file": "modes/parkour/commands.lua"},
 	{"type": "require-file", "file": "modes/parkour/clicks.lua"},
 	{"type": "require-file", "file": "modes/parkour/events.lua"},
+	{"type": "require-file", "file": "modes/parkour/collectibles.lua"},
 
 	{"type": "require-file", "file": "modes/parkour/filemanagers.lua"},
 

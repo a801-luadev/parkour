@@ -62,60 +62,11 @@ do
       -- end date (yymmdd), see ecSync
       -- the run that starts in december ends in january of the next year
       ev = (tonumber(os.date("%Y")) % 100 + (month == 12 and 1 or 0)) * 10000 + 115,
-      bonusId = allocateId("bonus"),
-      imageName = "18c73e40d6d.png",
-      imageTarget = "!999",
       prizes = { 10, 50, 100, 250, 500, 750, 1000, 0 },
       chances = { 8600, 1000, 200, 139, 49, 10, 1, 1 },
     })
 
-    christmas.createGift = function(player)
-      if not christmas.isGiftRound then
-        return
-      end
-
-      if christmas.collected[player] then
-        tfm.exec.addImage(
-          christmas.imageName, christmas.imageTarget,
-          christmas.gift_x, christmas.gift_y, player,
-          1, 1, 0, 0.5, 0.5, 0.5, true
-        )
-        return
-      end
-
-      christmas.images[player] = tfm.exec.addImage(
-        christmas.imageName, christmas.imageTarget,
-        christmas.gift_x, christmas.gift_y, player,
-        1, 1, 0, 1, 0.5, 0.5, true
-      )
-      tfm.exec.addBonus(0, christmas.gift_x, christmas.gift_y, christmas.bonusId, 0, false, player)
-      TR.chat(christmas.msg, player)
-    end
-
-    christmas.resetRound = function()
-      christmas.isGiftRound = false
-    end
-
-    christmas.initRound = function()
-      christmas.isGiftRound = true
-      christmas.collected = {}
-      christmas.images = {}
-      christmas.gift_x = math.random(50, 1580) 
-      christmas.gift_y = math.random(50, 700)
-      christmas.msg = "find_gift" .. math.random(1, 5)
-
-      for player in next, in_room do
-        christmas.createGift(player)
-      end
-    end
-
-    christmas.collectGift = function(player)
-      if not christmas.isGiftRound or christmas.collected[player] then
-        return
-      end
-
-      christmas.collected[player] = true
-
+    local function openGift(player)
       local randomValue = math.random(0, 100 * 100)
       local totalChance = 0
       local prize = 0
@@ -144,43 +95,43 @@ do
         TR.chat("found_gift" .. msg, player, player, prize)
       end
 
-      tfm.exec.removeBonus(christmas.bonusId, player)
-      tfm.exec.removeImage(christmas.images[player], true)
-      tfm.exec.addImage(
-        christmas.imageName, christmas.imageTarget,
-        christmas.gift_x, christmas.gift_y, player,
-        1, 1, 0, 0.5, 0.5, 0.5, true
-      )
+      local pdata = players_file[player]
+      if pdata then
+        pdata.coins = pdata.coins + prize
+        pdata:ecAdd(EC.gifts, 1)
+        if pdata:ecGet(EC.gifts) >= 30 then
+          TR.chat("christmas_village", player)
+        end
+        savePlayerData(player)
+      end
+      return true
+    end
 
-      return prize
+    local gift = Collectibles.new({target = "!999", faded = 0.5, grab = openGift})
+
+    local function showGift(player)
+      gift:render(player)
+      if gift.items[1] and not gift:isTaken(player, 1) then
+        TR.chat(christmas.msg, player)
+      end
     end
 
     onEvent("NewGame", function()
-      if christmas:due(stats_enabled) then
-        christmas.initRound()
-      else
-        christmas.resetRound()
+      if not christmas:due(stats_enabled) then
+        gift:clear()
+        return
+      end
+
+      local x, y = math.random(50, 1580), math.random(50, 700)
+      christmas.msg = "find_gift" .. math.random(1, 5)
+      gift:spawn({{x = x, y = y, image = "18c73e40d6d.png"}})
+      for player in next, in_room do
+        showGift(player)
       end
     end)
 
     onEvent("NewPlayer", function(player, init)
-      christmas.createGift(player)
-    end)
-
-    onEvent("PlayerBonusGrabbed", function(player, bonus)
-      if christmas.bonusId == bonus then
-        local prize = christmas.collectGift(player)
-        local pdata = players_file[player]
-        if pdata and prize then
-          pdata.coins = pdata.coins + prize
-          pdata:ecAdd(EC.gifts, 1)
-          if pdata:ecGet(EC.gifts) >= 30 then
-            TR.chat("christmas_village", player)
-          end
-          savePlayerData(player)
-        end
-        return
-      end
+      showGift(player)
     end)
   end
 end
