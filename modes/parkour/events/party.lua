@@ -6,8 +6,7 @@ TR.style{
 do
 local function initParty()
 
-local party = {}
-activeEvents.party = party
+local party = newEvent({name = "party"})
 
 local partyHost = {}
 

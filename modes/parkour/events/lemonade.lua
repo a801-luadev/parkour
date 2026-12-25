@@ -25,8 +25,11 @@ do
   end
 
   if is_lemonade_time then
-    local WAIT, COLLECT, TRADE = 0, 1, 2
-    local lemonade = {
+    local WAIT, COLLECT, TRADE = "wait", "collect", "trade"
+    local lemonade = newEvent({
+      name = "lemonade",
+      every_rounds = {2, 4},
+      every_minutes = {15, 35},
       ev = tonumber(os.date("%Y")) % 100 * 10000 + 930, -- end date (yymmdd), see ecSync
       hint = {},
       hint2 = {},
@@ -67,8 +70,7 @@ do
         glass = { 6, nil, 704, 417, 23, 28 },
       },
       state = WAIT,
-    }
-    activeEvents.lemonade = lemonade
+    })
     -- the stall's counters, buttons and jug, per player
     local stall = layers.new(true)
 
@@ -104,22 +106,6 @@ do
       lemonade.can_collect = nil
       lemonade.jug.progress = nil
       lemonade.items = nil
-    end
-
-    function lemonade.resetRound()
-      lemonade.rounds = math.random(2, 4)
-      lemonade.timestamp = os.time() + math.random(15, 35) * 60 * 1000
-    end
-
-    function lemonade.reset()
-      lemonade.resetWait()
-      lemonade.resetRound()
-    end
-
-    function lemonade.debug(player, cmd, quantity, args)
-      lemonade.rounds = 0
-      lemonade.timestamp = 0
-      tfm.exec.chatMessage("<J>Lemonade items will appear next round", player)
     end
 
     function lemonade.renderJug(player)
@@ -186,7 +172,7 @@ do
     end
 
     function lemonade.initTrade()
-      lemonade.reset()
+      lemonade.resetWait()
       lemonade.state = TRADE
       lemonade.jug.progress = {}
       lemonade.render()
@@ -194,14 +180,6 @@ do
     end
 
     function lemonade.initRound()
-      lemonade.rounds = lemonade.rounds - 1
-
-      if lemonade.rounds > 0 or lemonade.timestamp > os.time() then
-        lemonade.resetWait()
-        return
-      end
-
-      lemonade.resetRound()
       lemonade.state = COLLECT
       lemonade.can_collect = {}
 
@@ -243,7 +221,7 @@ do
       lemonade.can_collect[index][player] = false
     end
 
-    lemonade.reset()
+    lemonade.resetWait()
 
     onEvent("NewGame", function()
       if isLemonadeRoom() then
@@ -251,7 +229,7 @@ do
         return
       end
 
-      if stats_enabled then
+      if lemonade:due(stats_enabled) then
         lemonade.initRound()
       else
         lemonade.resetWait()

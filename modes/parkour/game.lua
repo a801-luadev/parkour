@@ -44,7 +44,6 @@ local cp_img = {
 	[false] = "17797d860b6.png", -- no soulmate
 }
 local no_help, ghost, golem = {}, {}, {}
-activeEvents = {}
 local spec_mode = {}
 local checkpoints = {}
 review_mode = false

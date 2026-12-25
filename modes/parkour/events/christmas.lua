@@ -55,7 +55,10 @@ do
 
     table.findBy(shop_items[TAB.powers], "id", 2).hidden = false
 
-    local christmas = {
+    local christmas = newEvent({
+      name = "christmas",
+      every_rounds = {2, 4},
+      every_minutes = {15, 30},
       -- end date (yymmdd), see ecSync
       -- the run that starts in december ends in january of the next year
       ev = (tonumber(os.date("%Y")) % 100 + (month == 12 and 1 or 0)) * 10000 + 115,
@@ -64,19 +67,7 @@ do
       imageTarget = "!999",
       prizes = { 10, 50, 100, 250, 500, 750, 1000, 0 },
       chances = { 8600, 1000, 200, 139, 49, 10, 1, 1 },
-    }
-    activeEvents.christmas = christmas
-
-    christmas.reset = function()
-      christmas.rounds = math.random(2, 4)
-      christmas.timestamp = os.time() + math.random(15, 30) * 60 * 1000
-    end
-
-    christmas.debug = function(player, cmd, quantity, args)
-      christmas.rounds = 0
-      christmas.timestamp = 0
-      tfm.exec.chatMessage("<J>Christmas gifts will appear next round", player)
-    end
+    })
 
     christmas.createGift = function(player)
       if not christmas.isGiftRound then
@@ -106,13 +97,6 @@ do
     end
 
     christmas.initRound = function()
-      christmas.rounds = christmas.rounds - 1
-
-      if christmas.rounds > 0 or christmas.timestamp > os.time() then
-        christmas.resetRound()
-        return
-      end
-
       christmas.isGiftRound = true
       christmas.collected = {}
       christmas.images = {}
@@ -123,8 +107,6 @@ do
       for player in next, in_room do
         christmas.createGift(player)
       end
-
-      christmas.reset()
     end
 
     christmas.collectGift = function(player)
@@ -173,10 +155,8 @@ do
       return prize
     end
 
-    christmas.reset()
-
     onEvent("NewGame", function()
-      if stats_enabled then
+      if christmas:due(stats_enabled) then
         christmas.initRound()
       else
         christmas.resetRound()

@@ -79,13 +79,15 @@ do
       [false] = "img@19a087a2182", -- no soulmate
     }
 
-    local WAIT, COLLECT, DEPOSIT, DISTRIBUTING = 0, 1, 2, 3
+    local WAIT, COLLECT, DEPOSIT, DISTRIBUTING = "wait", "collect", "deposit", "distributing"
 
-    local halloween = {
+    local halloween = newEvent({
+      name = "halloween",
+      every_rounds = {2, 4},
+      every_minutes = {15, 30},
       ev = tonumber(os.date("%Y")) % 100 * 10000 + 1120, -- end date (yymmdd), see ecSync
       state = WAIT,
-    }
-    activeEvents.halloween = halloween
+    })
 
     local materials = {
       { name = "halloween_bone", ec = EC.bone, rarity = 1, weight = 30, image = "199f896d411.png" },
@@ -99,8 +101,6 @@ do
     local MIN_PLAYERS = 2
     local RITUAL_DURATION = 300000
 
-    -- the next map has collectibles (!halloween collect)
-    local force_collect = false
     local collect = { items = {}, bonus = {}, bonus_rev = {}, images = {}, collected = {} }
     -- endTime: when the ritual or the wait for the next one ends
     local ritual = { endTime = 0, ready = {}, readyCount = 0, depositCount = 0 }
@@ -370,12 +370,6 @@ do
       return a.value > b.value
     end
 
-    local function reset()
-      halloween.rounds = math.random(2, 4)
-      halloween.timestamp = os.time() + math.random(15, 30) * 60 * 1000
-      halloween.state = WAIT
-    end
-
     if cauldron_room then
       newMap = function()
         loadMap('<C><P PKAUTHOR="Halloween Ritual"/><Z><S><S T="12" X="400" Y="200" L="800" H="400" P="0,0,0.3,0.2,0,0,0,0" o="324650" c="4" i="0,0,199af526a9c.png"/><S T="12" X="408" Y="399" L="800" H="20" P="0,0,0.3,0.2,0,0,0,0" o="324650" m=""/><S T="12" X="359" Y="243" L="10" H="28" P="0,0,0.3,0.2,-20,0,0,0" o="324650" m=""/><S T="12" X="362" Y="322" L="10" H="28" P="0,0,0.5,0.2,20,0,0,0" o="324650" m=""/><S T="12" X="410" Y="328" L="10" H="28" P="0,0,0.3,0.2,0,0,0,0" o="324650" m=""/><S T="12" X="448" Y="323" L="10" H="32" P="0,0,0.5,0.2,-40,0,0,0" o="324650" m=""/><S T="12" X="460" Y="239" L="10" H="28" P="0,0,0.3,0.2,30,0,0,0" o="324650" m=""/><S T="13" X="380" Y="279" L="40" P="0,0,0.3,0.2,0,0,0,0" o="324650" m=""/><S T="13" X="434" Y="278" L="40" P="0,0,0.3,0.2,0,0,0,0" o="324650" m=""/><S T="13" X="406" Y="290" L="40" P="0,0,0.3,0.2,0,0,0,0" o="324650" m=""/><S T="12" X="407" Y="241" L="100" H="12" P="0,0,0.3,0,0,0,0,0" o="324650" m=""/><S T="12" X="400" Y="-5" L="1500" H="10" P="0,0,0.3,0.2,0,0,0,0" o="324650" m=""/><S T="13" X="155" Y="301" L="31" P="0,0,0.3,0.2,0,0,0,0" o="324650" m=""/><S T="13" X="631" Y="299" L="29" P="0,0,0.3,0.2,0,0,0,0" o="324650" m=""/><S T="13" X="675" Y="346" L="24" P="0,0,0.3,0.2,0,0,0,0" o="324650" m=""/><S T="12" X="223" Y="349" L="19" H="38" P="0,0,0.3,0.2,-10,0,0,0" o="324650" m=""/><S T="12" X="564" Y="323" L="19" H="38" P="0,0,0.3,0.2,10,0,0,0" o="324650" m=""/><S T="12" X="60" Y="238" L="20" H="101" P="0,0,0.3,0.2,-10,0,0,0" o="324650" m=""/></S><D><P X="428" Y="-316" T="19" C="329cd2" P="0,0"/><DS X="408" Y="225"/></D><O/><L/></Z></C>')
@@ -389,12 +383,13 @@ do
         local subcmd = args[1]
 
         if subcmd == "collect" then
-          force_collect = true
+          halloween.forced = true
           tfm.exec.chatMessage("<J>Halloween collection phase will be forced on next map", player)
 
         elseif subcmd == "reset" then
-          reset()
-          force_collect = false
+          halloween:schedule()
+          halloween.state = WAIT
+          halloween.forced = nil
           tfm.exec.chatMessage("<J>Halloween event reseted.", player)
 
         elseif subcmd == "timer" then
@@ -471,8 +466,7 @@ do
           tfm.exec.chatMessage("<J>Set materials to " .. count .. " for " .. targetPlayer, player)
 
         elseif subcmd == "status" then
-          local stateNames = {"WAIT", "COLLECT", "DEPOSIT", "DISTRIBUTING"}
-          local stateName = stateNames[halloween.state + 1] or "UNKNOWN"
+          local stateName = halloween.state
           local roomName = room.lowerName or room.name or "unknown"
           local isCauldronRoom = string.find(roomName, "cauldron", 1, true) ~= nil
 
@@ -568,19 +562,6 @@ do
       halloween.state = WAIT
     end
 
-    local function initRound()
-      halloween.rounds = halloween.rounds - 1
-
-      if halloween.rounds > 0 or halloween.timestamp > os.time() then
-        resetRound()
-        return
-      end
-
-      reset()
-      halloween.state = COLLECT
-      createCollectibles()
-      render()
-    end
 
     local function startCauldronSession()
       halloween.state = DEPOSIT
@@ -761,21 +742,16 @@ do
       end
     end
 
-    reset()
-
     onEvent("NewGame", function()
       if cauldron_room then
         startCauldronSession()
         return
       end
 
-      if force_collect then
-        force_collect = false
+      if halloween:due(stats_enabled) then
         halloween.state = COLLECT
         createCollectibles()
         render()
-      elseif stats_enabled then
-        initRound()
       else
         resetRound()
       end
