@@ -54,6 +54,21 @@ function layers.setSafeText(layer, player, id, text, x, y, width, height)
 	return layers.setText(layer, player, id, text and limitText(breakLinks(text), id), x, y, width, height)
 end
 
+-- replaces the text of a textarea every player who has it sees the same, in
+-- one call for the room
+function layers.setTextAll(layer, id, text)
+	local changed
+	for _, texts in next, layer.texts do
+		if texts[id] and texts[id] ~= text then
+			texts[id] = text
+			changed = true
+		end
+	end
+	if changed then
+		ui.updateTextArea(id, text)
+	end
+end
+
 -- sends a shown textarea again, so it's on top of those sent after it
 function layers.raise(layer, player, id, x, y, width, height)
 	local texts = layer.texts[player]
