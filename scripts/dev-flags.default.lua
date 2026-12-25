@@ -2,10 +2,10 @@
 -- builder.py copies scripts/dev-flags.default.lua to dev-flags.lua (not tracked) when that's missing:
 -- edit that one.
 DEBUG = {
-  -- Events on, whatever the date
-  christmas = false,
-  halloween = false,
-  lemonade = false,
+  -- Events: true on and false off whatever the date, nil by the date
+  christmas = nil,
+  halloween = nil,
+  lemonade = nil,
 
   -- Stats count with any number of players
   always_stats = true,

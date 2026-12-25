@@ -16,7 +16,10 @@ TR.style{
 do
   local day = tonumber(os.date("%d"))
   local month = tonumber(os.date("%m"))
-  local is_christmas_time = DEBUG.christmas or (month == 12 and day >= 15) or (month == 1 and day <= 15)
+  local is_christmas_time = DEBUG.christmas
+  if is_christmas_time == nil then
+    is_christmas_time = (month == 12 and day >= 15) or (month == 1 and day <= 15)
+  end
 
   if is_christmas_time then
     cp_img = {

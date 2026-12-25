@@ -58,7 +58,7 @@ end
 
 do
   local function is_halloween_time()
-    if DEBUG.halloween then return true end
+    if DEBUG.halloween ~= nil then return DEBUG.halloween end
     local month = tonumber(os.date("%m"))
     local day = tonumber(os.date("%d"))
     return month == 10 and day >= 20 or month == 11 and day <= 20

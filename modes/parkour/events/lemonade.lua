@@ -15,7 +15,10 @@ TR.style{
 do
   local day = tonumber(os.date("%d"))
   local month = tonumber(os.date("%m"))
-  local is_lemonade_time = DEBUG.lemonade or month == 8 or month == 9
+  local is_lemonade_time = DEBUG.lemonade
+  if is_lemonade_time == nil then
+    is_lemonade_time = month == 8 or month == 9
+  end
 
   local function isLemonadeRoom()
     local roomName = room.lowerName
