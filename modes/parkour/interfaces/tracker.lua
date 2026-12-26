@@ -4,7 +4,7 @@
 PowerTracker = Window.new()
 PowerTracker.passive = true
 do
-	local background = "img@1a25190da1c" -- 450x375, the title, boxes and buttons drawn in
+	local background = "1a2b361bd26.png" -- 450x375, the title, boxes and buttons drawn in
 	local rows = 13 -- the list box 14-437, 55-325: a 23px row, then 12 of ~20px
 	local list_font = "<textformat leading='5'><font size='12'>" -- ~20px lines
 	-- the place buttons' x: centered on the left border, the screen's

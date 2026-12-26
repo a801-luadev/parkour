@@ -387,7 +387,7 @@ powers = {
 		id = 6, slot = 6,
 
 		icon = "1752b1b1cc6.png",
-		lockedIcon = "img@1a26d4130db",
+		lockedIcon = "1a2b3622b5c.png",
 
 		cooldown_img = "17127e77dbe.jpg",
 
@@ -450,7 +450,7 @@ powers = {
 
 		cooldown = 25000,
 		default = "Ctrl",
-		extra = {slot = 17, variant = "flat", label = "chocoFlat", icon = "img@1a27b2a845c"},
+		extra = {slot = 17, variant = "flat", label = "chocoFlat", icon = "1a2b36517e1.png"},
 
 		-- variant "flat": lying under the player (the extra key)
 		fnc = function(player, key, down, x, y, vx, vy, variant)
@@ -640,7 +640,7 @@ powers = {
 		id = 15, slot = 28,
 
 		icon = "173db3f2c95.png",
-		lockedIcon = "img@1a26d62bca6",
+		lockedIcon = "1a2b3624aba.png",
 
 		cooldown_img = "171cd9e02d3.png",
 
@@ -671,7 +671,7 @@ powers = {
 		id = 16, slot = 29,
 
 		icon = "173deeb8924.png",
-		lockedIcon = "img@1a26d62b51a",
+		lockedIcon = "1a2b3623afd.png",
 
 		cooldown_img = "1741cfd8396.png",
 
@@ -702,11 +702,11 @@ powers = {
 		name = "ladder", ranking = 28,
 		id = 17, slot = 15,
 
-		icon = "img@19461bc077d",
-		lockedIcon = "img@19530ca5bbe",
+		icon = "1a2b355303f.png",
+		lockedIcon = "1a2b355a2b4.png",
 		iconScale = 0.6,
 
-		cooldown_img = "img@19461bc077d",
+		cooldown_img = "1a2b355303f.png",
 		cooldown_scale = 0.4,
 
 		cooldown = 30000,
@@ -721,7 +721,7 @@ powers = {
 				miceCollision = false,
 			})
 			addRunnersFlag(64)
-			local img = tfm.exec.addImage("img@19461bc077d", "+" .. id, 0, 0, nil, 1, 1, 0, 1, 0.5, 0.5)
+			local img = tfm.exec.addImage("1a2b355303f.png", "+" .. id, 0, 0, nil, 1, 1, 0, 1, 0.5, 0.5)
 			addNewTimer(5000, despawnGround, id, img)
 		end
 	},
@@ -807,7 +807,7 @@ powers = {
 			local id = allocateId("textarea")
 			local antiGrav = map_gravity <= 0
 			local img = tfm.exec.addImage("1507c1da0e8.png", "_101", x, y - 10, nil, 0.8, 0.8 * (antiGrav and -1 or 1), 0, 1, 0.5, antiGrav and -0.5 or 0.5)
-			local img2 = tfm.exec.addImage("img@194284eba8d", "!101", x, y - 10, nil, 0.5, 0.5, math.random(400) / 100, 1, 0.5, 0.5)
+			local img2 = tfm.exec.addImage("1a2b354becb.png", "!101", x, y - 10, nil, 0.5, 0.5, math.random(400) / 100, 1, 0.5, 0.5)
 
 			local g1 = allocateId("ground")
 			local g2 = allocateId("ground")
@@ -837,7 +837,7 @@ powers = {
 				mass = 1,
 			})
 
-			tfm.exec.addImage("img@194284eba8d", "+" .. g2, 0, 0, nil, 0.5, 0.5, math.random(400) / 100, 1, 0.5, 0.5)
+			tfm.exec.addImage("1a2b354becb.png", "+" .. g2, 0, 0, nil, 0.5, 0.5, math.random(400) / 100, 1, 0.5, 0.5)
 
 			tfm.exec.addJoint(j1, g2, g1, {type = 1, axis = "0,1"})
 			tfm.exec.addJoint(j2, g3, g1, {
@@ -909,8 +909,8 @@ powers = {
 		noRunFlag = true,
 		id = 23, slot = 33,
 
-		booster_image = "img@1943409e46e",
-		cooldown_img = "img@1943409e46e",
+		booster_image = "1a2b354df4b.png",
+		cooldown_img = "1a2b354df4b.png",
 		cooldown_scale = 0.5,
 		cooldown = 10 * 1000,
 		despawn_time = 30 * 1000,
@@ -961,7 +961,7 @@ powers = {
 		noRunFlag = true,
 		id = 25, slot = 35,
 
-		cooldown_img = "img@199beb124bf",
+		cooldown_img = "1a2b35a6e9f.png",
 		cooldown_scale = 0.5,
 		cooldown = 2 * 60 * 1000,
 		despawn_time = 30 * 1000,
@@ -977,7 +977,7 @@ powers = {
 			local skin = skinID and (shop_skins[skinID] or file_skins[skinID] or room_skins[skinID])
 			if not skin then return end
 			local imgID = tfm.exec.addImage(
-				skin.img or "img@196c5a94386",
+				skin.img or "1a2b356c8ec.png",
 				"$" .. player,
 				0, 0, nil,
 				skin.scale or 1, skin.scale or 1, 0, 1,
@@ -1010,7 +1010,7 @@ powers = {
 		noRunFlag = true,
 		id = 26, slot = 36,
 
-		cooldown_img = "img@199beb0acb7",
+		cooldown_img = "1a2b35a5e36.png",
 		cooldown_scale = 0.5,
 		cooldown = 2 * 60 * 1000,
 		despawn_time = 30 * 1000,
@@ -1281,7 +1281,7 @@ function showPowerTouches(player, entry)
 	addNewTimer(
 		1000,
 		tfm.exec.removeImage,
-		tfm.exec.addImage("img@19aea039025", "!9999", x, y, player, 1, 1, 0, 1, 0.5, 0.5),
+		tfm.exec.addImage("1a2b35b6516.png", "!9999", x, y, player, 1, 1, 0, 1, 0.5, 0.5),
 		true
 	)
 	local cols = power_users[power]

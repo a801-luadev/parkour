@@ -48,12 +48,12 @@ do
       local hint = {}
       local jug = {
         x = 571, y = 431,
-        "img@198241a0cb3", -- empty
-        "img@198241a1567", -- lemon
-        "img@198241a22cd", -- water
-        "img@198241a2d2a", -- sugar
-        "img@198241a380c", -- mix
-        "img@198241a4666", -- ice
+        "1a2b3584507.png", -- empty
+        "1a2b35854a9.png", -- lemon
+        "1a2b358644a.png", -- water
+        "1a2b35873eb.png", -- sugar
+        "1a2b358841b.png", -- mix
+        "1a2b35893bf.png", -- ice
       }
       -- each player's step in making a lemonade, an index of jug
       local progress = {}
@@ -194,10 +194,10 @@ do
       local hint = {}
       local collectibles = {
         -- ec index, name, image
-        { EC.ice, "ice", "img@197ed411401" },
-        { EC.sugar, "sugar", "img@197ed41077c" },
-        { EC.water, "water", "img@197ed410214" },
-        { EC.lemon, "lemon", "img@197ed3a7e0a" },
+        { EC.ice, "ice", "1a2b357ab67.png" },
+        { EC.sugar, "sugar", "1a2b3579bc4.png" },
+        { EC.water, "water", "1a2b3578b91.png" },
+        { EC.lemon, "lemon", "1a2b3577bef.png" },
       }
 
       -- item: its kind, an entry of collectibles

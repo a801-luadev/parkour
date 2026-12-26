@@ -2,11 +2,11 @@
 -- draw(player, page, data): data is the player's file.
 do
 	local X, Y = 174, 25 -- centered, under the 25px top bar
-	local BACKGROUND = "img@1a277b15c5a" -- 452x375
-	local TAB_HIGHLIGHT = {"img@1a277b19cf6", "img@1a277b20035", "img@1a277b18c20"} -- 145x32 and 143x32, per tab
+	local BACKGROUND = "1a2b364b97c.png" -- 452x375
+	local TAB_HIGHLIGHT = {"1a2b364d923.png", "1a2b364e8c5.png", "1a2b364c982.png"} -- 145x32 and 143x32, per tab
 	local TAB_X = {10, 155, 298}
 	local COIN = "18b29f6977c.png"
-	local SKIP, SKIPPED, COMPLETED = "18bab04d3a9.png", "img@199ac2e9c66", "18bdfe01bb3.png"
+	local SKIP, SKIPPED, COMPLETED = "18bab04d3a9.png", "1a2b359abdd.png", "18bdfe01bb3.png"
 	local MILESTONE_DONE, MILESTONE_LEFT = "17797d878fa.png", "17797d860b6.png"
 	local ids = {
 		title = allocateId("textarea"), reset = allocateId("textarea"),

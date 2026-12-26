@@ -7,12 +7,12 @@ do
 	-- in a function of its own: its locals would go over the build's 200
 	local function init()
 		local IMG = {
-			bar = "img@1a23ca2fba6", -- 800x32, the currency bar
-			bg = "img@1a23ca3025a", -- 800x339: menu slots, header boxes, cards and page boxes drawn in
-			menu = "img@1a23ca2d955", -- 39x28, over the shown view's menu slot
-			page = "img@1a23ca2d225", -- 42x28, over the shown page's box
-			buy = "img@1a23ca2e252", -- 78x129, around a card in the cart to buy
-			refund = "img@1a23ca2f22f", -- 78x129, around a card in the cart to refund
+			bar = "1a2b3616cbb.png", -- 800x32, the currency bar
+			bg = "1a2b3617db9.png", -- 800x339: menu slots, header boxes, cards and page boxes drawn in
+			menu = "1a2b3613bf1.png", -- 39x28, over the shown view's menu slot
+			page = "1a2b3612892.png", -- 42x28, over the shown page's box
+			buy = "1a2b3614c47.png", -- 78x129, around a card in the cart to buy
+			refund = "1a2b3615c7c.png", -- 78x129, around a card in the cart to refund
 		}
 
 		-- where things are in the images (shop coordinates are from the shop's top left)

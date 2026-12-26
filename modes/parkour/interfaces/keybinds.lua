@@ -2,15 +2,15 @@
 -- selected one's info, and the keyboard to put it on a key.
 do
 	local X, Y = 0, 23
-	local BACKGROUND = "img@1a27126421f"
-	local CELL_HIGHLIGHT = "img@1a26d6851f6"
-	local MODE_HIGHLIGHT = {"img@1a26d67ed42", "img@1a26d67beb3"}
-	local PROGRESS = "img@1a26d68a0a5"
-	local HOTKEY_ICONS = "img@1a26d954e13"
+	local BACKGROUND = "1a2b3639b36.png"
+	local CELL_HIGHLIGHT = "1a2b3627b69.png"
+	local MODE_HIGHLIGHT = {"1a2b3626bc7.png", "1a2b3625a59.png"}
+	local PROGRESS = "1a2b3628b08.png"
+	local HOTKEY_ICONS = "1a2b3632814.png"
 	-- a key's highlight by the key's width
 	local KEY_HIGHLIGHT = {
-		[26] = "img@1a26d6a931e", [30] = "img@1a26d6ae301", [33] = "img@1a26d6b294a", [35] = "img@1a26d6b6f84", [39] = "img@1a26d6b7465",
-		[43] = "img@1a26d6be7de", [59] = "img@1a26d6c9572", [63] = "img@1a26d6bfed0", [214] = "img@1a26d68e32f",
+		[26] = "1a2b362aa4b.png", [30] = "1a2b362b9ec.png", [33] = "1a2b362c98d.png", [35] = "1a2b362d92e.png", [39] = "1a2b362e8cd.png",
+		[43] = "1a2b362f86f.png", [59] = "1a2b3631858.png", [63] = "1a2b3630811.png", [214] = "1a2b3629aa9.png",
 	}
 	local COLOR = {free = "#c8d3e0", power = "#4ad98a", hotkey = "#6fa8ff", none = "#4a5568"}
 	local KEYS_X = 279 -- the keyboard's left edge

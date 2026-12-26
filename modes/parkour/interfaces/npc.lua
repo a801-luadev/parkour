@@ -3,7 +3,7 @@
 -- It closes the open windows, Esc closes it.
 do
 	local X, Y = 170, 57 -- centered, under the currency bar (interfaces/shop.lua, 25-57)
-	local BACKGROUND = "img@1a28d1509e2" -- 460x340
+	local BACKGROUND = "1a2b3652783.png" -- 460x340
 	local ids = {
 		name = allocateId("textarea"), close = allocateId("textarea"), message = allocateId("textarea"),
 		pay = allocateId("textarea"), get = allocateId("textarea"),

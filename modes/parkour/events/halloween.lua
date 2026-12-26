@@ -51,17 +51,17 @@ do
 
   if is_halloween_time() then
     local chairs = {
-      "img@1a15cf3bfd0",
-      "img@1a15bbd740f",
-      "img@1a15bc745ba",
-      "img@1a15bd92cf6",
-      "img@1a15bf4b06f",
+      "1a2b3609fe6.png",
+      "1a2b360614c.png",
+      "1a2b36070ed.png",
+      "1a2b36080a8.png",
+      "1a2b3609047.png",
     }
 
     chair_img = chairs[math.random(#chairs)]
     cp_img = {
-      [true] = "img@19a0879fecd", -- soulmate
-      [false] = "img@19a087a2182", -- no soulmate
+      [true] = "1a2b35b40c6.png", -- soulmate
+      [false] = "1a2b35b54ef.png", -- no soulmate
     }
 
     local WAIT, COLLECT, DEPOSIT, DISTRIBUTING = "wait", "collect", "deposit", "distributing"

@@ -1,7 +1,7 @@
 do
 	local X, Y = 0, 25 -- under the 25px top bar
-	local BACKGROUND = "img@1a2712122a7" -- 800x375, the menu icons and the X drawn in
-	local HIGHLIGHTER = "img@1a270a18129" -- 114x28, over the active menu row
+	local BACKGROUND = "1a2b3637a71.png" -- 800x375, the menu icons and the X drawn in
+	local HIGHLIGHTER = "1a2b3633839.png" -- 114x28, over the active menu row
 	local ids = {
 		menu = allocateId("textarea"), sub = allocateId("textarea"),
 		version = allocateId("textarea"), page = allocateId("textarea"), close = allocateId("textarea"),

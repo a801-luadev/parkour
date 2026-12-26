@@ -2,7 +2,7 @@
 -- Passive, so Esc leaves it and powers fire while it's open.
 do
 	local X, Y = 420, 325 -- bottom right, 20 from the right, 10 from the bottom
-	local BACKGROUND = "img@1a277e93cbd" -- 360x65
+	local BACKGROUND = "1a2b3650841.png" -- 360x65
 	local COIN = "18b29f6977c.png" -- 30x30
 	local ids = {prize = allocateId("textarea"), text = allocateId("textarea")}
 

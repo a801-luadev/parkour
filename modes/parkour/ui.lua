@@ -21,7 +21,7 @@ local interfaces = {
 -- icon: the keybinds window's (the interface buttons' images and others).
 hotkeys = {
 	help = {name = "help", slot = 19, default = "H", interface = HelpInterface, icon = "17136f9eefd.png"},
-	leaderboard = {name = "leaderboard", slot = 20, default = "L", interface = LeaderboardInterface, icon = "img@199eabf292b"},
+	leaderboard = {name = "leaderboard", slot = 20, default = "L", interface = LeaderboardInterface, icon = "1a2b35a9ebd.png"},
 	options = {name = "settings", slot = 21, default = "O", interface = OptionsInterface, icon = "1713705576b.png"},
 	powers = {name = "powers", slot = 22, default = "P", interface = KeybindsInterface, icon = "17136ef539e.png"},
 	shop = {name = "hotkey_shop", slot = 23, default = ".", interface = ShopInterface, icon = "18b597a932a.png"},

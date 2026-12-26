@@ -1,7 +1,7 @@
 local shop_skins = {
   {
     id = 6,
-    img = 'img@1943a239205',
+    img = '1a2b354fe89.png',
     price = 8500,
     shop_scale = 0.8,
     tab = 4
@@ -27,7 +27,7 @@ local shop_skins = {
   },
   {
     id = 11,
-    img = 'img@1941613fa3d',
+    img = '1a2b3549ef3.png',
     price = 1000,
     shop_scale = 0.7,
     tab = 6
@@ -74,13 +74,13 @@ local shop_skins = {
   },
   {
     id = 18,
-    img = 'img@196b3750757',
+    img = '1a2b356a7e6.png',
     price = 100,
     tab = 7
   },
   {
     id = 19,
-    img = 'img@194f8638d35',
+    img = '1a2b35560b2.png',
     price = 100,
     tab = 4
   },
@@ -120,7 +120,7 @@ local shop_skins = {
   },
   {
     id = 25,
-    img = 'img@19915f83e3b',
+    img = '1a2b3597c3b.png',
     price = 1540,
     shop_img = '18b53fc35cd.png',
     tab = 5,
@@ -136,7 +136,7 @@ local shop_skins = {
   },
   {
     id = 27,
-    img = 'img@1950ff9de7d',
+    img = '1a2b355930d.png',
     price = 9000,
     shop_scale = 0.7,
     tab = 6,
@@ -145,7 +145,7 @@ local shop_skins = {
   },
   {
     id = 29,
-    img = 'img@194f83fb43d',
+    img = '1a2b355508b.png',
     price = 100,
     shop_scale = 0.7,
     tab = 6
@@ -201,13 +201,13 @@ local shop_skins = {
   },
   {
     id = 38,
-    img = 'img@196b3666fab',
+    img = '1a2b35697ad.png',
     price = 700,
     tab = 7
   },
   {
     id = 39,
-    img = 'img@1943a4d7328',
+    img = '1a2b3552025.png',
     price = 4000,
     tab = 4
   },
@@ -240,7 +240,7 @@ local shop_skins = {
   },
   {
     id = 44,
-    img = 'img@19405c72d7f',
+    img = '1a2b352f941.png',
     price = 12000,
     tab = 4
   },
@@ -248,7 +248,7 @@ local shop_skins = {
     id = 45,
     img = '18b401225c5.png',
     price = 6000,
-    shop_img = 'img@1941031b5c8',
+    shop_img = '1a2b3536c7c.png',
     shop_scale = 0.75,
     tab = 2,
     x = 0.6,
@@ -258,18 +258,18 @@ local shop_skins = {
     id = 47,
     img = '18b40107833.png',
     price = 400,
-    shop_img = 'img@196aef579bf',
+    shop_img = '1a2b3562448.png',
     tab = 3
   },
   {
     id = 48,
-    img = 'img@19405ced563',
+    img = '1a2b3534b99.png',
     price = 5000,
     tab = 4
   },
   {
     id = 49,
-    img = 'img@19405eeddfe',
+    img = '1a2b3535c00.png',
     price = 7000,
     shop_scale = 0.9,
     tab = 4
@@ -310,7 +310,7 @@ local shop_skins = {
   },
   {
     id = 55,
-    img = 'img@1975793006f',
+    img = '1a2b356ea15.png',
     price = 3000,
     tab = 4
   },
@@ -338,7 +338,7 @@ local shop_skins = {
   },
   {
     id = 60,
-    img = 'img@19405c4d494',
+    img = '1a2b352d8a4.png',
     price = 9000,
     tab = 4
   },
@@ -357,7 +357,7 @@ local shop_skins = {
   },
   {
     id = 63,
-    img = 'img@19414bb8b28',
+    img = '1a2b3547aa8.png',
     price = 4000,
     shop_scale = 0.7,
     tab = 6
@@ -399,7 +399,7 @@ local shop_skins = {
   },
   {
     id = 69,
-    img = 'img@19414c686fc',
+    img = '1a2b3548acf.png',
     price = 2000,
     shop_scale = 0.7,
     tab = 6
@@ -414,7 +414,7 @@ local shop_skins = {
   },
   {
     id = 71,
-    img = 'img@19758475406',
+    img = '1a2b356f9b6.png',
     price = 3500,
     tab = 4
   },
@@ -427,28 +427,28 @@ local shop_skins = {
   },
   {
     id = 73,
-    img = 'img@194b09c105e',
+    img = '1a2b355405e.png',
     price = 3000,
-    shop_img = 'img@19530dfc068',
+    shop_img = '1a2b355b264.png',
     tab = 3
   },
   {
     id = 74,
     img = '18b401273e8.png',
     price = 5000,
-    shop_img = 'img@1941032103f',
+    shop_img = '1a2b3537c1e.png',
     shop_scale = 0.9,
     tab = 2
   },
   {
     id = 75,
-    img = 'img@1943a307b36',
+    img = '1a2b3550e2b.png',
     price = 6500,
     tab = 4
   },
   {
     id = 76,
-    img = 'img@194106e4426',
+    img = '1a2b3546a7b.png',
     price = 5500,
     scale = 0.5,
     shop_scale = 0.5,
@@ -513,9 +513,9 @@ local shop_skins = {
   },
   {
     id = 85,
-    img = 'img@193d0ba33aa',
+    img = '1a2b352a610.png',
     price = 5000,
-    shop_img = 'img@193d0bdee01',
+    shop_img = '1a2b352b5b1.png',
     shop_scale = 0.1,
     tab = 1
   },
@@ -563,7 +563,7 @@ local shop_skins = {
   },
   {
     id = 92,
-    img = 'img@19405cab7bc',
+    img = '1a2b3532b30.png',
     price = 10000,
     shop_scale = 0.9,
     tab = 4
@@ -577,7 +577,7 @@ local shop_skins = {
   },
   {
     id = 94,
-    img = 'img@193c5d9f045',
+    img = '1a2b35286ce.png',
     price = 850,
     tab = 8
   },
@@ -630,14 +630,14 @@ local shop_skins = {
   },
   {
     id = 102,
-    img = 'img@1968a228731',
+    img = '1a2b355e1d2.png',
     price = 7000,
     shop_scale = 0.7,
     tab = 6
   },
   {
     id = 103,
-    img = 'img@19784fc011b',
+    img = '1a2b3571976.png',
     price = 3000,
     tab = 1
   },
@@ -650,7 +650,7 @@ local shop_skins = {
   },
   {
     id = 105,
-    img = 'img@1941033203c',
+    img = '1a2b3539bfd.png',
     price = 7000,
     shop_scale = 0.8,
     tab = 2,
@@ -672,7 +672,7 @@ local shop_skins = {
   },
   {
     id = 108,
-    img = 'img@19405c9b390',
+    img = '1a2b3531ab3.png',
     price = 7500,
     shop_scale = 0.9,
     tab = 4,
@@ -702,7 +702,7 @@ local shop_skins = {
     id = 112,
     img = '18b400ea34c.png',
     price = 500,
-    shop_img = 'img@196aef89969',
+    shop_img = '1a2b35634d2.png',
     tab = 3
   },
   {
@@ -721,7 +721,7 @@ local shop_skins = {
   },
   {
     id = 115,
-    img = 'img@19784b8916b',
+    img = '1a2b35709d3.png',
     price = 2500,
     scale = 0.92,
     shop_scale = 0.7,
@@ -754,14 +754,14 @@ local shop_skins = {
     id = 119,
     img = '18b400e5535.png',
     price = 300,
-    shop_img = 'img@196aefaaf03',
+    shop_img = '1a2b3565485.png',
     tab = 3
   },
   {
     id = 120,
     img = '18b400d6acd.png',
     price = 250,
-    shop_img = 'img@196aefaa45a',
+    shop_img = '1a2b3564472.png',
     tab = 3
   },
   {
@@ -849,7 +849,7 @@ local shop_skins = {
   },
   {
     id = 132,
-    img = 'img@1943a219514',
+    img = '1a2b354eeea.png',
     price = 5250,
     shop_scale = 0.9,
     tab = 2,
@@ -891,13 +891,13 @@ local shop_skins = {
   },
   {
     id = 138,
-    img = 'img@194103433ec',
+    img = '1a2b353e2eb.png',
     price = 8500,
     tab = 2
   },
   {
     id = 139,
-    img = 'img@194103c3eea',
+    img = '1a2b3544624.png',
     price = 7000,
     tab = 1
   },
@@ -916,13 +916,13 @@ local shop_skins = {
   },
   {
     id = 142,
-    img = 'img@19405c6163d',
+    img = '1a2b352e901.png',
     price = 11000,
     tab = 4
   },
   {
     id = 143,
-    img = 'img@19405c83dc8',
+    img = '1a2b3530a76.png',
     price = 8000,
     scale = 0.8,
     shop_scale = 0.8,
@@ -936,7 +936,7 @@ local shop_skins = {
   },
   {
     id = 145,
-    img = 'img@19416277202',
+    img = '1a2b354ae94.png',
     price = 3000,
     shop_scale = 0.7,
     tab = 6
@@ -1006,9 +1006,9 @@ local shop_skins = {
   },
   {
     id = 155,
-    img = 'img@196aeed5a8f',
+    img = '1a2b3560506.png',
     price = 900,
-    shop_img = 'img@196aeed4fe4',
+    shop_img = '1a2b355f562.png',
     tab = 3
   },
   {
@@ -1020,7 +1020,7 @@ local shop_skins = {
   },
   {
     id = 157,
-    img = 'img@1941033f671',
+    img = '1a2b353cf4e.png',
     price = 8000,
     tab = 2
   },
@@ -1034,7 +1034,7 @@ local shop_skins = {
   },
   {
     id = 159,
-    img = 'img@194103b8808',
+    img = '1a2b3541545.png',
     price = 5500,
     tab = 1
   },
@@ -1090,7 +1090,7 @@ local shop_skins = {
   },
   {
     id = 167,
-    img = 'img@194103b4ea2',
+    img = '1a2b35402dc.png',
     price = 7500,
     tab = 1
   },
@@ -1105,7 +1105,7 @@ local shop_skins = {
     id = 169,
     img = '18b400fdcbc.png',
     price = 750,
-    shop_img = 'img@196aef3a7ff',
+    shop_img = '1a2b35614a7.png',
     tab = 3
   },
   {
@@ -1132,13 +1132,13 @@ local shop_skins = {
   },
   {
     id = 173,
-    img = 'img@195a2571468',
+    img = '1a2b355c205.png',
     price = 4500,
     tab = 4
   },
   {
     id = 174,
-    img = 'img@194103bc560',
+    img = '1a2b35425ce.png',
     price = 6000,
     tab = 1
   },
@@ -1168,7 +1168,7 @@ local shop_skins = {
   },
   {
     id = 178,
-    img = 'img@1941041eb1e',
+    img = '1a2b3545a35.png',
     price = 10000,
     shop_scale = 0.7,
     tab = 6,
@@ -1176,7 +1176,7 @@ local shop_skins = {
   },
   {
     id = 179,
-    img = 'img@194103c0751',
+    img = '1a2b3543603.png',
     price = 6500,
     tab = 1
   },
@@ -1199,7 +1199,7 @@ local shop_skins = {
   {
     hidden = true,
     id = 182,
-    img = 'img@193cd8077a3',
+    img = '1a2b3529671.png',
     scale = 0.25,
     shop_scale = 0.2,
     tab = 1,
@@ -1209,13 +1209,13 @@ local shop_skins = {
     id = 183,
     img = '18b4012c205.png',
     price = 5500,
-    shop_img = 'img@19410329b00',
+    shop_img = '1a2b3538c51.png',
     shop_scale = 0.9,
     tab = 2
   },
   {
     id = 184,
-    img = 'img@19405cc23fa',
+    img = '1a2b3533b6d.png',
     price = 6000,
     tab = 4
   },
@@ -1250,7 +1250,7 @@ local shop_skins = {
   },
   {
     id = 189,
-    img = 'img@19410339b6b',
+    img = '1a2b353bb3e.png',
     price = 7500,
     tab = 2
   },
@@ -1264,7 +1264,7 @@ local shop_skins = {
   },
   {
     id = 191,
-    img = 'img@1942f8d266f',
+    img = '1a2b354cef1.png',
     price = 4000,
     shop_scale = 0.9,
     tab = 2,
@@ -1281,14 +1281,14 @@ local shop_skins = {
   {
     hidden = true,
     id = 193,
-    img = 'img@196b59ef6a3',
+    img = '1a2b356b852.png',
     scale = 0.75,
     shop_scale = 0.8,
     tab = 7
   },
   {
     id = 194,
-    img = 'img@194103472c9',
+    img = '1a2b353f2c8.png',
     price = 9000,
     tab = 2
   },
@@ -1300,7 +1300,7 @@ local shop_skins = {
   },
   {
     id = 196,
-    img = 'img@194103363f6',
+    img = '1a2b353ab9c.png',
     price = 6500,
     tab = 2
   },
@@ -1312,14 +1312,14 @@ local shop_skins = {
   },
   {
     id = 198,
-    img = 'img@196b352834b',
+    img = '1a2b356666d.png',
     price = 200,
     tab = 7,
     y = 0.55
   },
   {
     id = 199,
-    img = 'img@1940598ffcb',
+    img = '1a2b352c86f.png',
     price = 5000,
     shop_scale = 0.7,
     tab = 6,
@@ -1355,41 +1355,41 @@ local shop_skins = {
   },
   {
     id = 204,
-    img = 'img@194f875f282',
+    img = '1a2b3557226.png',
     price = 100,
     tab = 4
   },
   {
     id = 205,
-    img = 'img@196b362c7f4',
+    img = '1a2b35685af.png',
     price = 800,
     tab = 7
   },
   {
     hidden = true,
     id = 206,
-    img = 'img@196b35d55d8',
+    img = '1a2b356760c.png',
     size = 1.2,
     tab = 7,
     y = 0.4
   },
   {
     id = 207,
-    img = 'img@1974d859e00',
+    img = '1a2b356d909.png',
     price = 3500,
     shop_scale = 0.7,
     tab = 6
   },
   {
     id = 208,
-    img = 'img@1968a225b50',
+    img = '1a2b355d231.png',
     price = 6000,
     shop_scale = 0.7,
     tab = 6
   },
   {
     id = 209,
-    img = 'img@1950c2b3fe4',
+    img = '1a2b35581c5.png',
     price = 9001,
     scale = 0.9,
     shop_scale = 0.6,
@@ -1421,42 +1421,42 @@ local shop_skins = {
   },
   {
     id = 216,
-    img = 'img@1983034c811',
+    img = '1a2b35917a3.png',
     price = 4500,
     shop_scale = 0.7,
     tab = 6,
   },
   {
     id = 217,
-    img = 'img@198302259f6',
+    img = '1a2b35906e4.png',
     price = 1500,
     shop_scale = 0.7,
     tab = 6,
   },
   {
     id = 218,
-    img = 'img@198302242f9',
+    img = '1a2b358f744.png',
     price = 10001,
     shop_scale = 0.7,
     tab = 6,
   },
   {
     id = 219,
-    img = 'img@19830222adb',
+    img = '1a2b358e6f8.png',
     price = 3250,
     shop_scale = 0.7,
     tab = 6,
   },
   {
     id = 220,
-    img = 'img@198302200f5',
+    img = '1a2b358d6ce.png',
     price = 1750,
     shop_scale = 0.7,
     tab = 6,
   },
   {
     id = 221,
-    img = 'img@1983021eb2e',
+    img = '1a2b358c72d.png',
     price = 4500,
     shop_scale = 0.7,
     tab = 6,
@@ -1464,63 +1464,63 @@ local shop_skins = {
   {
     hidden = true,
     id = 222,
-    img = 'img@198299bd98f',
+    img = '1a2b358b6f9.png',
     price = -1,
     tab = 2,
   },
   {
     id = 223,
-    img = 'img@19825f0bf31',
+    img = '1a2b358a4c6.png',
     price = 3750,
     shop_scale = 0.7,
     tab = 6,
   },
   {
     id = 224,
-    img = 'img@19816a5052f',
+    img = '1a2b35825b1.png',
     price = 5500,
     shop_scale = 0.7,
     tab = 6,
   },
   {
     id = 225,
-    img = 'img@19816994826',
+    img = '1a2b3581596.png',
     price = 3900,
     shop_scale = 0.7,
     tab = 6,
   },
   {
     id = 226,
-    img = 'img@1981696737d',
+    img = '1a2b35805f1.png',
     price = 2900,
     shop_scale = 0.7,
     tab = 6,
   },
   {
     id = 227,
-    img = 'img@198168a9c15',
+    img = '1a2b357f64e.png',
     price = 2800,
     shop_scale = 0.7,
     tab = 6,
   },
   {
     id = 228,
-    img = 'img@19839733112',
-    shop_img = 'img@19839732c2e',
+    img = '1a2b3594c14.png',
+    shop_img = '1a2b3593bf0.png',
     price = 4000,
     tab = 3,
     y = 0.4,
   },
   {
     id = 229,
-    img = 'img@197edbff9b0',
+    img = '1a2b357bef0.png',
     price = 8000,
     shop_scale = 0.7,
     tab = 6,
   },
   {
     id = 230,
-    img = 'img@198c9786028',
+    img = '1a2b3595c6c.png',
     price = 1500,
     tab = 7,
     x = 0.55,
@@ -1528,7 +1528,7 @@ local shop_skins = {
   },
   {
     id = 231,
-    img = 'img@198cd50b191',
+    img = '1a2b3596c91.png',
     price = 1000,
     tab = 7,
   },

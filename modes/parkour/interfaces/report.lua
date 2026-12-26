@@ -1,10 +1,10 @@
 ReportValidReasons = { "troll", "force", "hack", "bug" }
 do
 	local X, Y = 120, 37 -- centered under the 25px top bar
-	local BACKGROUND = "img@1a273c50f38" -- 560x350
-	local TAB_HIGHLIGHT = {"img@1a273c5a755", "img@1a273c591fe", "img@1a273c591fe", "img@1a273c597fc"} -- 135/136x28, per tab
+	local BACKGROUND = "1a2b3641c6e.png" -- 560x350
+	local TAB_HIGHLIGHT = {"1a2b3645bb5.png", "1a2b3643bb1.png", "1a2b3643bb1.png", "1a2b3644be5.png"} -- 135/136x28, per tab
 	local TAB_X = {11, 145, 279, 414}
-	local PLAYER_HIGHLIGHT = "img@1a273c55978" -- 252x28
+	local PLAYER_HIGHLIGHT = "1a2b3642c11.png" -- 252x28
 	local ROWS = 4 -- 25px rows over the 28px player highlighter
 	local reasons = ReportValidReasons
 	local ids = {
