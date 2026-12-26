@@ -225,16 +225,16 @@ do
 
 
   -- Parkour Files
-  {% require-package "tech/filemanager" %}
-  {% require-file "modes/parkour/filemanagers.lua" %}
+  -- filemanagers.lua calls this, so the seeds use the module's own file managers
+  function DEBUG.seedFiles(files, filemanagers)
+    local function saveFile(id, data)
+      system.saveFile(filemanagers[tostring(id)]:dump(data), id)
+    end
 
-  local function saveFile(id, data)
-    system.saveFile(filemanagers[tostring(id)]:dump(data), id)
+    {% require-file "scripts/file_init.lua" %}
+    {% require-file "scripts/file_leaderboard.lua" %}
+    {% require-file "scripts/file_sanction.lua" %}
+    {% require-file "scripts/file_shop.lua" %}
+    {% require-file "scripts/file_npc.lua" %}
   end
-
-  {% require-file "scripts/file_init.lua" %}
-  {% require-file "scripts/file_leaderboard.lua" %}
-  {% require-file "scripts/file_sanction.lua" %}
-  {% require-file "scripts/file_shop.lua" %}
-  {% require-file "scripts/file_npc.lua" %}
 end
