@@ -6,6 +6,7 @@ DEBUG = {
   christmas = nil,
   halloween = nil,
   lemonade = nil,
+  valentine = nil,
 
   -- Stats count with any number of players
   always_stats = true,

@@ -16,6 +16,7 @@
 - A new map poll replaces "Do you like this map?": rate the map you finished from 1 to 5 stars on fun, creativity and balance. In review rooms you also rate each checkpoint as you pass it, on difficulty, smoothness and fairness, before you can go on, and the button at the bottom right opens it again. Once you've sent a map's rating, you aren't asked to rate it again.
 - Fixed a player name with "http" in it hiding every name on its leaderboard page and in the report window.
 - The leaderboard and the report window show a name's #tag smaller and grey, like the profile and staff windows.
+- Valentine's Day event (January 31 to March 1): on some maps, finish and blow a kiss for gifts, then turn them into rings with other players at the Fountain of Love in /room #parkour0valentine.
 
 ### `2026-12-14+0e448065ae96`
 

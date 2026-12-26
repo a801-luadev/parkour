@@ -105,6 +105,37 @@ shop_currencies = {
 		id = 13,
 		event = "halloween",
 	},
+	-- Valentine
+	rose = {
+		price = 1,
+		img = "img@19bd39f4739",
+		id = 14,
+		event = "valentine",
+	},
+	ribbon = {
+		price = 3,
+		img = "img@19bd39f3249",
+		id = 15,
+		event = "valentine",
+	},
+	chocolate = {
+		price = 3,
+		img = "img@19bd39f5ba6",
+		id = 16,
+		event = "valentine",
+	},
+	envelope = {
+		price = 5,
+		img = "img@19bd39efef5",
+		id = 17,
+		event = "valentine",
+	},
+	ring = {
+		price = 10,
+		img = "img@19bd39f1a67",
+		id = 18,
+		event = "valentine",
+	},
 }
 -- the skin tabs (1 to SKIN_TABS, saved in the shop file), then powers;
 -- the shop interface's views come after them
