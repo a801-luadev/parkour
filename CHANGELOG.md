@@ -2,7 +2,7 @@
 
 ## 2026
 
-### Upcoming
+### `2026-12-26+efa354aa2489`
 
 - Fixed skins, badges and other images showing a wrong picture.
 - A power key that does nothing now tells you why: powers disabled in the room, near the chair right after you finish, or the snowball on a map where it's off.
@@ -15,6 +15,7 @@
 - Window pages and tabs (shop, leaderboard, powers and others) change at most once a second, and wait a moment when the room is busy, so rooms freeze less.
 - The shop's equipped button, clicked again, shows every skin you bought (Owned Items), equipped first. Items you take out of the cart or unequip stay on the page, so you can put them back.
 - A new map poll replaces "Do you like this map?": rate the map you finished from 1 to 5 stars on fun, creativity and balance. In review rooms you also rate each checkpoint as you pass it, on difficulty, smoothness and fairness, before you can go on, and the button at the bottom right opens it again. Once you've sent a map's rating, you aren't asked to rate it again.
+- New badges for rating 10 to 100 maps.
 - Fixed a player name with "http" in it hiding every name on its leaderboard page and in the report window.
 - The leaderboard and the report window show a name's #tag smaller and grey, like the profile and staff windows.
 - Valentine's Day event (January 31 to March 1): on some maps, finish and blow a kiss for gifts, then turn them into rings with other players at the Fountain of Love in /room #parkour0valentine.
