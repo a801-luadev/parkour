@@ -34,27 +34,12 @@ TR.style{
   halloween_crystal_shard = {"<FC>", "</FC>"},
 }
 
--- the cauldron panel's texts
-do
-  local function button(callback, color)
-    return function(text)
-      return "<p align='center'><a href='event:" .. callback .. "'><font size='12' color='" .. color .. "'><B>" .. text .. "</B></font></a>"
-    end
-  end
-  TR.style{
-    -- the ritual's time left, after its label
-    halloween_ritual = function(text)
-      return "<p align='center'><font size='13'><B><N>" .. string.gsub(text, "%%", "%%%%") .. ": %02d:%02d</B></font></p>"
-    end,
-    halloween_deposits_disabled_ui = function(text)
-      return "<p align='center'><font size='12' color='#ffffff'><B>" .. text .. "</B></font></p>"
-    end,
-    halloween_add_all = button("cauldron_add_all", "#ffffff"),
-    halloween_remove_all = button("cauldron_clear_all", "#ffffff"),
-    halloween_ready = button("cauldron_ready", "#ffffff"),
-    halloween_cancel = button("cauldron_ready", "#32CD32"),
-  }
-end
+TR.style{
+  -- the ritual's time left, after its label
+  halloween_ritual = function(text)
+    return "<p align='center'><font size='13'><B><N>" .. string.gsub(text, "%%", "%%%%") .. ": %02d:%02d</B></font></p>"
+  end,
+}
 
 do
   local function is_halloween_time()
@@ -159,6 +144,22 @@ do
       sums[i] = 0
     end
 
+    -- derived, as valentine's fountain shows these keys with its own links
+    local function button(callback, color)
+      return function(text)
+        return "<p align='center'><a href='event:" .. callback .. "'><font size='12' color='" .. color .. "'><B>" .. text .. "</B></font></a>"
+      end
+    end
+    local texts = {
+      sealed = TR.derive("halloween_deposits_disabled_ui", function(text)
+        return "<p align='center'><font size='12' color='#ffffff'><B>" .. text .. "</B></font></p>"
+      end),
+      add_all = TR.derive("halloween_add_all", button("cauldron_add_all", "#ffffff")),
+      remove_all = TR.derive("halloween_remove_all", button("cauldron_clear_all", "#ffffff")),
+      ready = TR.derive("halloween_ready", button("cauldron_ready", "#ffffff")),
+      cancel = TR.derive("halloween_cancel", button("cauldron_ready", "#32CD32")),
+    }
+
     local function totalText(i)
       return "<p align='left'><font size='10'><B>" .. sums[i] .. "</B></font></p>"
     end
@@ -182,11 +183,11 @@ do
       end
 
       local slot = 1 + material_count * 2
-      layers.setText(layer, player, ADD_ALL_BUTTON, TR.get(disabled and "halloween_deposits_disabled_ui" or "halloween_add_all", player), 90, 127, 120, 30)
+      layers.setText(layer, player, ADD_ALL_BUTTON, TR.get(disabled and texts.sealed or texts.add_all, player), 90, 127, 120, 30)
       layers.setImage(layer, player, slot + 1, "199c8c5ece8.png", "!10", 50, 100, 1, nil, nil, nil, nil, true)
-      layers.setText(layer, player, CLEAR_ALL_BUTTON, TR.get(disabled and "halloween_deposits_disabled_ui" or "halloween_remove_all", player), 640, 127, 120, 30)
+      layers.setText(layer, player, CLEAR_ALL_BUTTON, TR.get(disabled and texts.sealed or texts.remove_all, player), 640, 127, 120, 30)
       layers.setImage(layer, player, slot + 2, "199c8c6076f.png", "!10", 600, 100, 1, nil, nil, nil, nil, true)
-      layers.setText(layer, player, READY_BUTTON, TR.get(ritual.ready[player] and "halloween_cancel" or "halloween_ready", player), 365, 117, 80, 30)
+      layers.setText(layer, player, READY_BUTTON, TR.get(ritual.ready[player] and texts.cancel or texts.ready, player), 365, 117, 80, 30)
       layers.setImage(layer, player, slot + 3, "19a07dad74e.png", "!10", 332, 110, 1, nil, nil, nil, nil, true)
     end)
     cauldron.passive = true
