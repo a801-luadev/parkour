@@ -10,13 +10,11 @@ import sys
 # Evaluating tags (building the code)
 def eval_tag(data, indent):
 	if data["type"] == "require-file":
-		content = b"--[[ File {file_name} ]]--\n".replace(b"{file_name}", data["file"].encode())
 		with open(data["file"], "rb") as file:
-			content += file.read()
-		content = content.strip() + b"\n--[[ End of file {file_name} ]]--".replace(b"{file_name}", data["file"].encode())
+			content = file.read().strip()
 
 	elif data["type"] == "require-dir":
-		content = b"--[[ Directory {dir_name} ]]--".replace(b"{dir_name}", data["dir"].encode())
+		content = b""
 		for file in os.listdir(data["dir"]):
 			path = data["dir"] + "/" + file
 
@@ -24,13 +22,11 @@ def eval_tag(data, indent):
 				content += b"\n" + eval_tag({"type": "require-file", "file": path}, b"")
 			elif data["recursive"]:
 				content += b"\n" + eval_tag({"type": "require-dir", "dir": path, "recursive": True}, b"")
-		content += b"\n--[[ End of directory {dir_name} ]]--".replace(b"{dir_name}", data["dir"].encode())
 
 	elif data["type"] == "require-package":
-		content = b"--[[ Package {pkg_name} ]]--".replace(b"{pkg_name}", data["package"].encode())
+		content = b""
 		for tag in json.load(open(data["package"] + "/package.json", "rb")):
 			content += b"\n" + eval_tag(tag, b"")
-		content += b"\n--[[ End of package {pkg_name} ]]--".replace(b"{pkg_name}", data["package"].encode())
 
 	else:
 		raise TypeError("Unknown tag in package: {}".format(data["type"]))
@@ -51,8 +47,21 @@ def build(script):
 		else:
 			raise TypeError("Unknown tag in init.lua: {}".format(cmd))
 
-	# Trim spaces before newlines
-	return re.sub(rb"[\t ]+\n", b"\n", script.strip())
+	return LUA_TOKENS.sub(strip_gap, script).strip()
+
+# Strings and long strings stay as they are.
+# A gap is whitespace and comments between two tokens.
+LUA_TOKENS = re.compile(
+	rb'"(?:\\.|[^"\\])*"' rb"|'(?:\\.|[^'\\])*'" rb"|\[(=*)\[.*?\]\1\]"
+	rb"|(?P<gap>(?:\s|--\[(?P<eq>=*)\[.*?\](?P=eq)\]|--[^\n]*)+)",
+	re.S
+)
+
+def strip_gap(match):
+	gap = match.group("gap")
+	if gap is None:
+		return match.group(0)
+	return b"\n" if b"\n" in gap else b" "
 
 if '--migrate' in sys.argv:
 	# scripts/migrations/<name>.lua -> builds/migrations/<name>.lua, for the
