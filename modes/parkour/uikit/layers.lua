@@ -1,7 +1,9 @@
 -- What an interface shows each player (a layer), so an update only makes the
 -- game calls for what changed.
--- Textareas have no background (the images are the background), so adding
--- one again can't cover an image.
+-- Windows with art have textareas without a background (the images are the
+-- background), so adding one again can't cover an image.
+-- A window without art can give a textarea a background: it's the box, sent
+-- before what goes over it.
 layers = {}
 
 do
@@ -30,9 +32,10 @@ do
 end
 
 -- adds, replaces or (text nil) removes a textarea.
+-- background, border, alpha: none by default, sent again only with a new text.
 -- Returns true when it sent it: a textarea sent again goes on top, over the
 -- links of any added before it (see layers.raise).
-function layers.setText(layer, player, id, text, x, y, width, height)
+function layers.setText(layer, player, id, text, x, y, width, height, background, border, alpha)
 	local texts = layer.texts[player]
 	if not texts then
 		texts = {}
@@ -41,7 +44,7 @@ function layers.setText(layer, player, id, text, x, y, width, height)
 	if texts[id] == text then return end
 	texts[id] = text
 	if text then
-		ui.addTextArea(id, text, player, x, y, width, height, 0, 0, 0, layer.fixed)
+		ui.addTextArea(id, text, player, x, y, width, height, background or 0, border or 0, alpha or 0, layer.fixed)
 	else
 		ui.removeTextArea(id, player)
 	end
@@ -70,11 +73,11 @@ function layers.setTextAll(layer, id, text)
 end
 
 -- sends a shown textarea again, so it's on top of those sent after it
-function layers.raise(layer, player, id, x, y, width, height)
+function layers.raise(layer, player, id, x, y, width, height, background, border, alpha)
 	local texts = layer.texts[player]
 	local text = texts and texts[id]
 	if text then
-		ui.addTextArea(id, text, player, x, y, width, height, 0, 0, 0, layer.fixed)
+		ui.addTextArea(id, text, player, x, y, width, height, background or 0, border or 0, alpha or 0, layer.fixed)
 	end
 end
 
