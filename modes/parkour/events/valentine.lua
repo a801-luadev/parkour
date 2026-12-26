@@ -77,7 +77,7 @@ do
       local MIN_PLAYERS = 2
       local SESSION_DURATION = 300000
       local RESULT_DURATION = 30000
-      local BACKGROUND = "img@19bc98e97af"
+      local BACKGROUND = "1a2b33f216a.png"
       local NPC_X, NPC_Y = 680, 249
 
       -- deposits[player] = {amount of each material}

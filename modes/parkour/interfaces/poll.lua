@@ -3,9 +3,9 @@
 -- Staff with start_round_poll see the room's average stars, and `!poll see` opens it for them anytime.
 do
 	local X, Y = 220, 29 -- centered under the 25px top bar
-	local BACKGROUND = "img@1a2a1229b3a" -- 360x367, the 15 grey stars drawn in
-	local STAR = "img@1a2a122a080" -- 32x32, over a grey star
-	local ICON = "img@1a2a122aa42" -- 26x26
+	local BACKGROUND = "1a2b3653749.png" -- 360x367, the 15 grey stars drawn in
+	local STAR = "1a2b3654845.png" -- 32x32, over a grey star
+	local ICON = "1a2b36557e5.png" -- 26x26
 	local STAR_X = {24, 94, 164, 233, 303}
 	local STAR_Y = {127, 202, 277}
 	-- a checkpoint's options, and the whole map's (checkpoint 0)

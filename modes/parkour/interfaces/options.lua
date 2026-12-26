@@ -1,7 +1,7 @@
 do
 	local X, Y = 210, 25
-	local BACKGROUND = "img@1a27121a555"
-	local KNOB_ON, KNOB_OFF = "img@1a270b73ca0", "img@1a270b745ce" -- 12x12
+	local BACKGROUND = "1a2b3638b96.png"
+	local KNOB_ON, KNOB_OFF = "1a2b3634a4f.png", "1a2b3635a9a.png" -- 12x12
 	local ids = {header = allocateId("textarea"), labels = allocateId("textarea")}
 
 	-- row n: settings[n] for 1-6, private_maps for 7, 8 is empty

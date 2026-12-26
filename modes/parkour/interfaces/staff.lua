@@ -1,7 +1,7 @@
 do
 	local X, Y = 120, 37 -- centered under the 25px top bar
-	local BACKGROUND = "img@1a2740d2b6c" -- 560x350
-	local TAB_HIGHLIGHT = {"img@1a2740d39c8", "img@1a2740d4282", "img@1a2740d4282", "img@1a2740d3062"} -- 28x24, per tab
+	local BACKGROUND = "1a2b3646b56.png" -- 560x350
+	local TAB_HIGHLIGHT = {"1a2b3648a98.png", "1a2b3649a3a.png", "1a2b3649a3a.png", "1a2b3647af7.png"} -- 28x24, per tab
 	local ROWS, COLUMNS = 16, 2
 	local ids = {header = allocateId("textarea"), power = allocateId("textarea")}
 	local tabs = {

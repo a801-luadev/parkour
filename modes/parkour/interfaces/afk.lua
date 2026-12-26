@@ -3,7 +3,7 @@
 -- Closed by closeAllInterfaces (ui.lua), shown again by the Loop once no window is open.
 do
 	local X, Y = 140, 68 -- centered under the 25px top bar
-	local BACKGROUND = "img@1a277389ced" -- 520x289
+	local BACKGROUND = "1a2b364a9da.png" -- 520x289
 	local ids = {title = allocateId("textarea"), text = allocateId("textarea"), links = allocateId("textarea")}
 
 	TR.style{

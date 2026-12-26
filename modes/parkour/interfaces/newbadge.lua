@@ -3,7 +3,7 @@
 NewBadgeInterface = Window.new()
 do
 	local X, Y = 280, 80 -- centered on the 800x400 screen
-	local BACKGROUND = "img@1a2720d20e7" -- 240x240
+	local BACKGROUND = "1a2b3640b42.png" -- 240x240
 	local ids = {text = allocateId("textarea"), close = allocateId("textarea")}
 	local layer = NewBadgeInterface.layer
 

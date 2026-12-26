@@ -5,9 +5,9 @@ TR.style{
 
 do
 	local X, Y = 150, 25 -- under the 25px top bar
-	local BACKGROUND = "img@1a2714ca61a" -- 500x375
-	local TAB_HIGHLIGHT = {"img@1a2714c5330", "img@1a2714c0fa7", "img@1a2714c0fa7", "img@1a2714c5826"} -- 28x24, per tab
-	local PAGE_HIGHLIGHT = "img@1a2714b9d86" -- 24x24
+	local BACKGROUND = "1a2b363ea56.png" -- 500x375
+	local TAB_HIGHLIGHT = {"1a2b363cb11.png", "1a2b363bb4f.png", "1a2b363bb4f.png", "1a2b363dab4.png"} -- 28x24, per tab
+	local PAGE_HIGHLIGHT = "1a2b363abad.png" -- 24x24
 	local ROWS = 14 -- badges are given per page
 	local MAX_PAGES = 9
 	local ids = {

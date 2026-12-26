@@ -23,19 +23,19 @@ do
 
   if is_christmas_time then
     cp_img = {
-      [true] = "img@19af1ca9ec8", -- soulmate
-      [false] = "img@19af1cac163", -- no soulmate
+      [true] = "1a2b35b7532.png", -- soulmate
+      [false] = "1a2b35b8558.png", -- no soulmate
     }
 
     powers[12].piggies = {
-      "img@19b2f18bd83", -- angry
-      "img@19b2f18570e", -- crying
-      "img@19b2f186f79", -- love
-      "img@19b2f183ee9", -- normal
-      "img@19b2f188e0b", -- glasses
-      "img@19b2f18a327", -- roasted
+      "1a2b35be6b3.png", -- angry
+      "1a2b35ba5f3.png", -- crying
+      "1a2b35bb6a9.png", -- love
+      "1a2b35b9588.png", -- normal
+      "1a2b35bc65d.png", -- glasses
+      "1a2b35bd714.png", -- roasted
     }
-    powers[12].cooldown_img = "img@19b2f344c4d"
+    powers[12].cooldown_img = "1a2b35bf654.png"
     powers[12].circlesPhysics = {
       type = 14,
       friction = 0.3,
