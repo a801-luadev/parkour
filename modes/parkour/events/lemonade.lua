@@ -157,9 +157,6 @@ do
           end
         end
       elseif lemonade.state == TRADE then
-        map_name = nil
-        ui.setMapName("Lemonade Festival")
-
         lemonade.jug.progress[target] = 1
         lemonade.renderJug(target)
 

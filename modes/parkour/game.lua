@@ -671,7 +671,9 @@ onEvent("NewGame", function()
   local info = room.xmlMapInfo
   local xml = info and info.xml
   local code = room.currentMap
-  local smolified = info and info.author == '#Module'
+  local module_xml = info and info.author == '#Module'
+  -- in smol rooms only the tinyfier loads an xml
+  local smolified = module_xml and submode == "smol"
 	-- a plain find first: only the events' maps have it, and a pattern searched over
 	-- the whole xml costs several times more in TFM
 	local original_author = xml and string.find(xml, 'PKAUTHOR="', 1, true)
@@ -688,7 +690,8 @@ onEvent("NewGame", function()
 
   -- xmlMapInfo doesn't reset if the map doesn't have an xml
   if xml and tostring(info.mapCode) == code and not smolified then
-		map_name = ("<J>%s <BL>- %s"):format(map_author:gsub('#0000$', ''), room.currentMap)
+		-- an xml the module loaded has no code of its own (@0)
+		map_name = module_xml and "<J>" .. map_author or ("<J>%s <BL>- %s"):format(map_author:gsub('#0000$', ''), room.currentMap)
 		-- most maps have no G: a plain find first, like PKAUTHOR
 		map_gravity = string.find(xml, 'G="', 1, true)
 		map_gravity = tonumber(map_gravity and xml:match('G=".-,(.-)"', map_gravity)) or 10
