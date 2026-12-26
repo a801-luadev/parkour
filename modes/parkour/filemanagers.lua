@@ -191,3 +191,9 @@ local filemanagers = {
 		}
 	}):disableValidityChecks():prepare(),
 }
+
+-- Dev builds seed the files here.
+-- Migrations load this file without DEBUG.
+if DEBUG and DEBUG.seedFiles then
+	DEBUG.seedFiles(files, filemanagers)
+end
