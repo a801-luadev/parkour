@@ -2,6 +2,10 @@
 
 ## 2026
 
+### Upcoming
+
+- Fixed smol rooms crashing when the shrunk map is flipped.
+
 ### `2026-12-26+efa354aa2489`
 
 - Fixed skins, badges and other images showing a wrong picture.

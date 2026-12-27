@@ -635,10 +635,13 @@ onEvent("NewGame", function()
 			levels[index].x = map_width - levels[index].x
 		end
 
-		chair_pos[1] = map_width - chair_pos[1]
+		-- a #Module map may have no chair (smol's halved map)
+		if chair_pos then
+			chair_pos[1] = map_width - chair_pos[1]
+		end
 	end
 
-	if chair_img and submode ~= "smol" then
+	if chair_img and chair_pos and submode ~= "smol" then
 		tfm.exec.addImage(chair_img, chair_pos[3], chair_pos[1], chair_pos[2] + 10, nil, 1, 1, 0, 1, 0.5, 0.5)
 	end
 
