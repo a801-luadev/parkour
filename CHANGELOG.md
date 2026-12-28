@@ -4,7 +4,7 @@
 
 ### Upcoming
 
-- Fixed smol rooms crashing when the shrunk map is flipped.
+- Fixed smol rooms crashing when the shrunk map is flipped, and its chair showing on the wrong side.
 
 ### `2026-12-26+efa354aa2489`
 

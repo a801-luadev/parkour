@@ -2,6 +2,8 @@ local next_xml
 local chair_x, chair_y
 -- the halved map is playing with its chair
 local chair_shown
+-- the chair's x on screen: the game flips the map, not what the module adds
+local shown_x
 local chair_prop = {
 	type = 14,
 	width = 32,
@@ -22,10 +24,10 @@ onEvent("NewPlayer", function(player)
 	if chair_shown then
 		tfm.exec.addImage(
 			"176c51d7288.png", "_51",
-			chair_x - 18, chair_y - 31,
+			shown_x - 18, chair_y - 31,
 			player
 		)
-		tfm.exec.addPhysicObject(0, chair_x, chair_y - 7, chair_prop)
+		tfm.exec.addPhysicObject(0, shown_x, chair_y - 7, chair_prop)
 	end
 	if not string.find(room.name, "test", 1, true) then
 		-- has to be disabled, because size is already handled by normal parkour
@@ -81,10 +83,12 @@ onEvent("NewGame", function()
 	-- the halved map: in smol rooms only the tinyfier loads an xml (#Module)
 	elseif chair_x and chair_y and room.xmlMapInfo and room.xmlMapInfo.author == "#Module" then
 		chair_shown = true
+		-- the chair's nail, the last level, flipped with the map by maps.lua
+		shown_x = levels[#levels].x
 		tfm.exec.addImage(
 			"176c51d7288.png", "_51",
-			chair_x - 18, chair_y - 31
+			shown_x - 18, chair_y - 31
 		)
-		tfm.exec.addPhysicObject(0, chair_x, chair_y - 7, chair_prop)
+		tfm.exec.addPhysicObject(0, shown_x, chair_y - 7, chair_prop)
 	end
 end)
