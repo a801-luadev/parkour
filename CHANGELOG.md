@@ -4,6 +4,7 @@
 
 ### Upcoming
 
+- Fixed maps coming back before the rest of the rotation had played.
 - Fixed smol rooms crashing when the shrunk map is flipped, and its chair showing on the wrong side.
 
 ### `2026-12-26+efa354aa2489`

@@ -1,30 +1,11 @@
 --[[
-	The map quantity is HUGE (over 300). We need a system that:
-	- Picks a random map quickly
-	- Does NOT repeat maps unless the whole rotation has played
-	- Is able to switch the map list quickly (add/remove maps)
-
-	This system uses sections:
-	Every section is a pointer to the index of a map, depending
-	on the maps per section quantity. If it is 10, section 0
-	points to the maps 1-10, section 1 to the maps 11-20 and so
-	on.
-
-	The sections do NOT point to the map, but to the index.
-	This way we can update the maps easily.
-
-	We shuffle these sections when they're calculated, and keep
-	a pointer to the next section, which we increase every time
-	we want to select a map. Every section has an internal
-	counter too, and it works the same way.
-
-	When a section is selected, if the maps it contains weren't
-	shuffled, they will be shuffled at that moment. When all
-	the maps are played, the sections will reshuffle and their
-	maps will be flagged as unshuffled.
-	This way we can do small shuffles without the need of
-	shuffling a big array with a lot of elements. Due to the
-	runtime limitations in transformice lua, this is way better
+	Each list has a rotation that plays every map once per cycle, in a
+	shuffled order: its bag is the list's indices, bag[1..left] the ones
+	left to play this cycle. A cycle costs one shuffle of the list
+	(0.45 ms for 1000 maps in TFM).
+	A list changed mid-cycle keeps the bag: an index past its end wraps
+	around, so the rest of the cycle may repeat or skip a few maps, and
+	the next cycle plays the new list.
 ]]
 
 -- the colour each chat line starts with
@@ -40,14 +21,9 @@ TR.style{
 
 global_poll = false
 first_data_load = true
-maps_per_section = math.random(10, 20)
 local maps = {
 	polls = {_count = 0},
-	poll_sections = {
-		_count = 0,
-		_pointer = 0,
-		_map_pointer = 1,
-	},
+	poll_rotation = {bag = {}, left = 0},
 	-- review rooms play only the poll maps, or this map (not a parkour map)
 	-- while there are none
 	polls_only = string.find(room.lowerName, "review", 1, true) and true,
@@ -55,18 +31,13 @@ local maps = {
 }
 local current_difficulty = 0
 local inreview_map = false
-local maplist_index = 0
 local mapIsAboutToChange
 local map_features = {}
 local chair_img
 
 for i=1,5 do
 	maps[i] = {
-		sections = {
-			_count = 0,
-			_pointer = 0,
-			_map_pointer = 1,
-		},
+		rotation = {bag = {}, left = 0},
 		list = {7171137},
 		count = 1,
 		odds = 100,
@@ -108,81 +79,32 @@ local review_mode
 local smol_completions = submode == "smol" and { _max = 0, _maxName = nil }
 local isAieMap
 
-function selectMap(sections, list, count)
-	if sections._map_pointer > maps_per_section then
-		-- All maps played, reset sections
-		sections._map_pointer = 1
-		sections._pointer = 0
-		sections._count = 0
+local function shuffle(t, n)
+	local random, j = math.random
+	for i = n, 2, -1 do
+		j = random(i)
+		t[i], t[j] = t[j], t[i]
 	end
+end
 
-	if sections._count == 0 then
-		-- No sections, calculate them
-		local quantity = math.ceil(count / maps_per_section)
-
-		local section, start, limit
-		for i = 1, quantity do
-			start = maps_per_section * (i - 1)
-			limit = math.min(maps_per_section * i, count)
-
-			section = {}
-			for j = 1, limit - start do
-				section[j] = j + start
-			end
-
-			sections[i] = section
+function selectMap(rotation, list)
+	local bag, left, count = rotation.bag, rotation.left, #list
+	if left == 0 then
+		left = count
+		for i = 1, left do
+			bag[i] = i
 		end
-
-		-- shuffle sections
-		local current, swap
-		for index = 1, quantity do
-			swap = math.random(index, quantity)
-
-			current = sections[index]
-			sections[index] = sections[swap]
-			sections[swap] = current
-		end
-
-		sections._count = quantity
-	end
-
-	-- make pointer go through 1 to _count
-	-- 0 -> 1, _count -> 1, x -> x + 1
-	sections._pointer = sections._pointer % sections._count + 1
-
-	local section = sections[sections._pointer]
-	if not section._count then -- the section has not been shuffled!
-		section._count = #section
-
-		local current, swap
-		for index = 1, section._count do
-			swap = math.random(index, section._count)
-
-			current = section[index]
-			section[index] = section[swap]
-			section[swap] = current
+		shuffle(bag, left)
+		-- the map that just played doesn't start the next cycle
+		if left > 1 and list[bag[left]] == rotation.last then
+			bag[1], bag[left] = bag[left], bag[1]
 		end
 	end
 
-	-- the short section (sections are shuffled, so it can be anywhere) has no
-	-- map left at this pointer: move on to the next section
-	if sections._map_pointer > section._count then
-		if sections._pointer == sections._count then
-			-- the last section moves the map pointer, as below
-			sections._map_pointer = sections._map_pointer + 1
-		end
-		return selectMap(sections, list, count)
-	end
-
-	local map = section[sections._map_pointer]
-
-	if sections._pointer == sections._count then
-		-- if it is the last section, the next map pointer has to be increased
-		sections._map_pointer = sections._map_pointer + 1
-	end
-
-	maplist_index = map
-	return list[map]
+	local map = list[(bag[left] - 1) % count + 1]
+	rotation.left = left - 1
+	rotation.last = map
+	return map
 end
 
 function newMap(difficulty, max_difficulty, no_stats)
@@ -196,7 +118,7 @@ function newMap(difficulty, max_difficulty, no_stats)
 
 	if not difficulty and maps.polls_only then
 		if maps.polls._count > 0 then
-			map = selectMap(maps.poll_sections, maps.polls, maps.polls._count)
+			map = selectMap(maps.poll_rotation, maps.polls)
 		else
 			map = maps.no_polls_map
 		end
@@ -217,7 +139,7 @@ function newMap(difficulty, max_difficulty, no_stats)
 		end
 	end
 
-	map = selectMap(maps[difficulty].sections, maps[difficulty].list, maps[difficulty].count)
+	map = selectMap(maps[difficulty].rotation, maps[difficulty].list)
 
 	loadMap(map, math.random(3000000) <= 1000000, no_stats)
 end
@@ -403,29 +325,6 @@ local function applyMapChanges(data)
 	changes._count = 0
 end
 
--- the list behind these sections now has count maps: reset the sections if
--- they no longer fit it
-local function fitSections(sections, count)
-	if sections._count == 0 then return end
-
-	if sections._count ~= math.ceil(count / maps_per_section) then
-		sections._map_pointer = maps_per_section + 1 -- reset everything
-
-	else
-		-- same number of sections, but the last one has to match the new length
-		-- (# since _count is only set once a section is shuffled)
-		local modulo = count % maps_per_section
-
-		if modulo == 0 then
-			modulo = maps_per_section
-		end
-
-		if #sections[sections._count] ~= modulo then
-			sections._map_pointer = maps_per_section + 1
-		end
-	end
-end
-
 onEvent("GameDataLoaded", function(data)
 	-- before the maps, so the first map of a review room is a poll map
 	if data.map_polls then
@@ -434,7 +333,6 @@ onEvent("GameDataLoaded", function(data)
 		-- even if we are modifying the file object, internally it's an array
 		-- so _count will be ignored
 		maps.polls._count = #data.map_polls
-		fitSections(maps.poll_sections, maps.polls._count)
 
 		-- poll maps came: leave the map played while there were none
 		if (maps.polls_only and not first_data_load and not review_mode
@@ -460,8 +358,6 @@ onEvent("GameDataLoaded", function(data)
 					memory.list = {7171137}
 					memory.count = 1
 				end
-
-				fitSections(memory.sections, memory.count)
 			end
 		end
 
@@ -810,7 +706,7 @@ newCmd({ name = "map",
 		if difficulty then
 			newMap(difficulty, difficulty, true)
 		elseif poll then
-			loadMap(selectMap(maps.poll_sections, maps.polls, maps.polls._count), mirrored, true)
+			loadMap(selectMap(maps.poll_rotation, maps.polls), mirrored, true)
 		elseif code then
 			loadMap(code, mirrored, true)
 		else
