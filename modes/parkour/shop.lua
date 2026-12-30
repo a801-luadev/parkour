@@ -645,7 +645,7 @@ shop_skins = {
 [2020] = {
 	currency = 'gifts',
 	date = 202612,
-	img = '1a2b361fc7a.png',
+	img = '1a2c461d1be.png',
 	price = 60,
 	tab = TAB.rip,
 },
@@ -666,7 +666,7 @@ shop_skins = {
 [2023] = {
 	currency = 'gifts',
 	date = 202612,
-	img = '1a2b361ecd8.png',
+	img = '1a2c461b3c5.png',
 	shop_scale = 0.8,
 	price = 30,
 	tab = TAB.cloud,
