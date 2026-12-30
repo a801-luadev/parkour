@@ -256,7 +256,7 @@ translations.en = {
 	lemonade_craft_hint = "Collect ingredients and go to <b><u>/room #parkour0lemonade</u></b> to make lemonades!",
 	lemonade_reward_hint = "You can go to <b><u>/room #parkour0village</u></b> to trade your lemonades for exclusive rewards!",
 
-	-- Valentine
+	-- Valentines
 	valentine_event_name = "Valentine's Day",
 	valentine_msg_1 = "♥ Love is in the air! Finish the map, then blow a <b>kiss</b> to receive Valentine's gifts!",
 	valentine_msg_2 = "♥ Cupid is feeling generous today... Complete the map and send a <b>kiss</b> to claim your gifts!",

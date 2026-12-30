@@ -254,7 +254,7 @@ translations.tr = {
 	lemonade_craft_hint = "Malzemeleri topa ve <b><u>/room #parkour0lemonade</u></b> odasına giderek limonata yap!",
 	lemonade_reward_hint = "Şimdi <b><u>/room #parkour0village</u></b> odasına giderek limonataları özel ödüllerle takas edebilirsin.",
 
-	-- Valentine
+	-- Valentines
 	valentine_event_name = "Sevgililer Günü",
 	valentine_msg_1 = "♥ Havada aşk kokusu var! Haritayı bitir, sonra <b>öpücük</b> at ve Sevgililer Günü hediyelerini kap!",
 	valentine_msg_2 = "♥ Cupid bugün cömert davranıyor... Haritayı tamamla ve hediyelerini almak için bir <b>öpücük</b> gönder!",
@@ -340,10 +340,7 @@ translations.tr = {
 	close = "Kapat",
 	cant_load_bot_profile = "#Parkour'un düzgün çalışması için dahil edildiğinden bu botun profilini göremezsiniz.",
 	cant_load_profile = "Oyuncu <b>%s</b> çevrimdışı gözüküyor veya böyle bir kullanıcı yok.",
-	like_map = "Bu haritayı beğendin mi?",
 	yes = "Evet",
-	no = "Hayır",
-	idk = "Bilmiyorum",
 	unknown = "Bilinmiyor",
 	hidden_player = "Anonim Oyuncu",
 	powers = "Beceriler",
