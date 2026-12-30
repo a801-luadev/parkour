@@ -2,10 +2,11 @@
 
 ## 2026
 
-### Upcoming
+### `2026-12-30+4a34448ce1a8`
 
 - Fixed maps coming back before the rest of the rotation had played.
 - Fixed smol rooms crashing when the shrunk map is flipped, and its chair showing on the wrong side.
+- New pictures for the Christmas grave and cloud skins.
 
 ### `2026-12-26+efa354aa2489`
 
